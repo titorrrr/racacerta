@@ -194,9 +194,12 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .faq summary:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
 .faq details[open]{padding-bottom:clamp(22px,3.5vw,30px)}
 .faq details[open]>summary{padding-top:20px;padding-bottom:6px}
-.faq details>:not(summary){margin-inline:var(--disclosure-respiro)}
+/* [open] sobe a especificidade do respiro acima das regras dos
+   filhos; .faq p usa só margin-top, sem shorthand que zere as
+   laterais (mesma regressão do recomendador, 23/12/2026). */
+.faq details[open]>:not(summary){margin-inline:var(--disclosure-respiro)}
 .faq details>:last-child{margin-bottom:0}
-.faq p{margin:12px 0 0;color:var(--muted)}
+.faq p{margin-top:12px;color:var(--muted)}
 @media(max-width:640px){.faq details{--disclosure-respiro:20px}.faq summary{padding-inline:46px}.faq summary::after{right:18px}}
 @media(prefers-reduced-motion:reduce){.faq summary::after{transition:none}}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
