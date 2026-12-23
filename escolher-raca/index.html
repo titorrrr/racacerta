@@ -5,8 +5,17 @@
   foto, na home ../).
 
   Estrutura:
-    - Este arquivo: página, textos (introdução honesta, metodologia,
-      FAQ) e SEO no mesmo padrão da home.
+    - Este arquivo: página, textos (introdução honesta, bloco curto
+      de metodologia em destaque no topo, detalhamento técnico
+      recolhido em <details> e FAQ) e SEO no mesmo padrão da home.
+      O bloco do topo resume a base da análise sem prometer o que
+      ainda não roda: hoje o percentual vem de regras ponderadas
+      testadas sobre fichas sintetizadas de fontes oficiais
+      (FCI/CBKC/AKC e outros órgãos, fontes em cada página de
+      raça); rede neural aprendendo com feedback consentido é fase
+      futura e a página diz apenas que o modelo está em evolução
+      para isso (feedback do Thiago em 23/12/2026: os 3 cards
+      técnicos extensos ninguém lia e prejudicavam a UX).
     - ../css/recomendador.css: identidade visual (mesmos tokens da
       home) e estilos do módulo (classes rec-*).
     - ../js/recomendador-dados.js: base de raças gerada de
@@ -70,7 +79,7 @@
 <meta name="twitter:image" content="https://racacerta.com.br/og-image.png">
 <link rel="manifest" href="../site.webmanifest">
 <link rel="preconnect" href="https://www.googletagmanager.com">
-<link rel="stylesheet" href="../css/recomendador.css?v=4c4b28c2">
+<link rel="stylesheet" href="../css/recomendador.css?v=d855e469">
 <!--
   Dados estruturados (schema.org) para buscadores entenderem a página:
   WebApplication descreve a ferramenta gratuita; FAQPage espelha
@@ -81,7 +90,7 @@
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebApplication","name":"RaçaCerta — Qual raça combina com a sua casa","url":"https://racacerta.com.br/escolher-raca/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"pt-BR","description":"Recomendador de raças de cachorro a partir de 18 perguntas sobre casa, rotina e preferências, com percentual de compatibilidade explicado e cálculo 100% no navegador.","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"featureList":"18 perguntas; raças rankeadas por compatibilidade; pontos a favor e de atenção por raça; selo de presença no Brasil; respostas 100% no navegador"},
 {"@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Como funciona o recomendador de raças do RaçaCerta?","acceptedAnswer":{"@type":"Answer","text":"Você responde 18 perguntas sobre moradia (do apartamento pequeno à fazenda), clima da sua cidade, porte que você prefere, se o cão fica dentro ou fora de casa, tempo sozinho, exercício, crianças, outros animais, alergia, pelo, latido, experiência, condição de adestrar, objetivo, aparência, importância da longevidade, se você aceita o destaque de adoção de vira-lata (SRD) e orçamento (opcional) — várias aceitam mais de uma resposta, como ter bebê e criança maior, cachorro e gato, ou procurar companhia e alerta ao mesmo tempo. Raças incompatíveis com respostas críticas são eliminadas com o motivo explicado; as demais recebem uma nota de compatibilidade ponderada — rotina e espaço pesam mais — e aparecem em cards rankeados, 5 por vez, com pontos a favor e de atenção. O vira-lata (SRD) fica fora do ranking: para quem aceita adoção, ele aparece num bloco de destaque logo acima dos cards."}},
+{"@type":"Question","name":"Como funciona o recomendador de raças do RaçaCerta?","acceptedAnswer":{"@type":"Answer","text":"Você responde 18 perguntas sobre moradia (do apartamento pequeno à fazenda), clima da sua cidade, porte que você prefere, se o cão fica dentro ou fora de casa, tempo sozinho, exercício, crianças, outros animais, alergia, pelo, latido, experiência, condição de adestrar, objetivo, aparência, importância da longevidade, se você aceita o destaque de adoção de vira-lata (SRD) e orçamento (opcional) — várias aceitam mais de uma resposta, como ter bebê e criança maior, cachorro e gato, ou procurar companhia e alerta ao mesmo tempo. Raças incompatíveis com respostas críticas são eliminadas com o motivo explicado; as demais recebem uma nota de compatibilidade ponderada — rotina e espaço pesam mais — e aparecem em cards rankeados, 5 por vez, com pontos a favor e de atenção. O vira-lata (SRD) fica fora do ranking: para quem aceita adoção, ele aparece num bloco de destaque logo acima dos cards. As características de cada raça são sintetizadas dos padrões e fichas de órgãos oficiais (FCI, CBKC, AKC e outros), com as fontes na página de cada raça; o modelo está em evolução para aprender com o feedback de quem usa, mas hoje o percentual vem de regras transparentes e testadas."}},
 {"@type":"Question","name":"O que significa o percentual de compatibilidade?","acceptedAnswer":{"@type":"Answer","text":"É o quanto a raça combina com o que você respondeu no formulário, numa escala de 0 a 100%. Não é probabilidade de dar certo nem garantia sobre um cão específico: temperamento varia por indivíduo, criação e socialização. Diferenças de até 2 pontos entre as primeiras são tratadas como empate técnico."}},
 {"@type":"Question","name":"Minhas respostas são enviadas para algum servidor?","acceptedAnswer":{"@type":"Answer","text":"Não. O cálculo roda 100% no seu navegador, sem cadastro e sem cookie de perfil. Suas respostas ficam guardadas só nesta aba do navegador (sessionStorage), para você poder abrir a página de uma raça e voltar ao mesmo ponto do resultado; recarregar a página abre no começo, como qualquer página, e só oferece retomar o que estava salvo. Elas somem ao fechar a aba e nunca são enviadas. Só contamos, de forma agregada e anônima, quantas pessoas concluem o formulário e se o resultado fez sentido para elas."}},
 {"@type":"Question","name":"E se nenhuma raça combinar bem comigo?","acceptedAnswer":{"@type":"Answer","text":"A página diz isso com todas as letras quando a melhor compatibilidade fica abaixo de 60%, em vez de coroar um vencedor fraco. Costuma indicar rotina apertada para um cachorro agora — por exemplo, mais de 8 horas sozinho por dia — ou respostas que vale rever."}},
@@ -98,6 +107,7 @@
     <li><span data-total-perguntas>18</span> perguntas</li><li>Compatibilidade explicada</li><li>Sem cadastro</li>
     <li>Nada sai do navegador</li><li>Em português</li>
   </ul>
+  <p class="metodo-destaque"><strong>Sem achismo: base oficial, conta explicada.</strong> Suas respostas são cruzadas com as fichas de 41 raças — padrões e fichas da FCI, CBKC, AKC e outros órgãos oficiais, com fontes em cada página. Percentual de regras transparentes e testadas, com o modelo em evolução para aprender com o feedback de quem usa.</p>
   <a class="voltar-classificador" href="../">Já tem um cachorro? Descubra a raça pela foto →</a>
 </div></header>
 
@@ -111,19 +121,25 @@
 </div></section>
 
 <section id="metodologia"><div class="wrap">
-  <h2>Como a conta é feita</h2>
-  <p class="lead">Regras transparentes, sem caixa-preta: primeiro eliminamos o incompatível, depois pontuamos o que sobrou. A mesma lógica que roda aqui é testada fora do navegador, com perfis conhecidos.</p>
-  <div class="cols">
-    <div class="card"><h3>1. Eliminação com motivo</h3><p class="muted">Apartamento pequeno elimina porte grande/gigante e energia máxima; alergia forte elimina quem solta muito pelo; bebê em casa elimina raça sem paciência com crianças (miniatura paciente, como Shih Tzu, não é eliminada só pelo tamanho); necessidade de silêncio elimina quem late muito; mais de 8 horas sozinho elimina quem sofre com solidão. As eliminadas ficam visíveis, com o motivo, para você conferir.</p></div>
-    <div class="card"><h3>2. Pontuação ponderada</h3><p class="muted">Cada característica comparável — espaço, energia, solidão, crianças, outros animais, pelo, latido, experiência, objetivo, longevidade, custo e adaptação ao clima da sua cidade — vira uma nota de 0 a 1. Rotina e espaço pesam mais que o resto. Energia conta dos dois lados: cão agitado sem gasto destrói a casa; cão calmo forçado a correr sofre. Pergunta que não se aplica a você (sem crianças, orçamento pulado) sai da conta. Quando você marca mais de uma opção — bebê e criança maior, cachorro e gato, alergia leve e forte em pessoas diferentes, companhia e guarda — a conta combina o conjunto uma vez só, sem punir duas vezes pelo mesmo motivo; na alergia, vale a mais forte da casa.</p></div>
-    <div class="card"><h3>3. Número honesto</h3><p class="muted">Diferença de até 2 pontos entre as primeiras é empate técnico, não ranking de precisão falsa. Cada card lista pontos a favor e de atenção gerados das maiores e menores notas, e um selo de presença no Brasil com fonte e data — incluindo o aviso explícito quando não localizamos canil oficial da raça no país, caso em que provavelmente seria preciso importar.</p></div>
-  </div>
-  <p class="small muted" style="margin-top:16px">Limites que vale saber: as características são típicas da raça, não de um cão específico; filhote muda ao crescer; saúde e custo variam por linhagem e cidade. Antes de decidir, conheça cães adultos da raça pessoalmente, converse com criador responsável e, em dúvida de saúde, com um médico-veterinário. E considere o caminho que o ranking não mede: adotar um vira-lata adulto em ONG ou abrigo, escolhendo tamanho, temperamento e pelagem conhecendo o cão — é o bloco de destaque que aparece acima do resultado para quem aceita a ideia.</p>
+  <!-- Detalhamento técnico recolhido: fora da vista principal
+       (feedback de 23/12/2026), mas no HTML — indexável,
+       acessível por teclado e coerente com a FAQ/JSON-LD. -->
+  <details class="metodologia-detalhe">
+    <summary><h2>Como a conta é feita, em detalhe</h2></summary>
+    <p>Regras transparentes, sem caixa-preta: primeiro eliminamos o incompatível, depois pontuamos o que sobrou. A mesma lógica que roda aqui é testada fora do navegador, com perfis conhecidos.</p>
+    <h3>1. Eliminação com motivo</h3>
+    <p>Apartamento pequeno elimina porte grande/gigante e energia máxima; alergia forte elimina quem solta muito pelo; bebê em casa elimina raça sem paciência com crianças (miniatura paciente, como Shih Tzu, não é eliminada só pelo tamanho); necessidade de silêncio elimina quem late muito; mais de 8 horas sozinho elimina quem sofre com solidão. As eliminadas ficam visíveis, com o motivo, para você conferir.</p>
+    <h3>2. Pontuação ponderada</h3>
+    <p>Cada característica comparável — espaço, energia, solidão, crianças, outros animais, pelo, latido, experiência, objetivo, longevidade, custo e adaptação ao clima da sua cidade — vira uma nota de 0 a 1. Rotina e espaço pesam mais que o resto. Energia conta dos dois lados: cão agitado sem gasto destrói a casa; cão calmo forçado a correr sofre. Pergunta que não se aplica a você (sem crianças, orçamento pulado) sai da conta. Quando você marca mais de uma opção — bebê e criança maior, cachorro e gato, alergia leve e forte em pessoas diferentes, companhia e guarda — a conta combina o conjunto uma vez só, sem punir duas vezes pelo mesmo motivo; na alergia, vale a mais forte da casa.</p>
+    <h3>3. Número honesto</h3>
+    <p>Diferença de até 2 pontos entre as primeiras é empate técnico, não ranking de precisão falsa. Cada card lista pontos a favor e de atenção gerados das maiores e menores notas, e um selo de presença no Brasil com fonte e data — incluindo o aviso explícito quando não localizamos canil oficial da raça no país, caso em que provavelmente seria preciso importar.</p>
+    <p class="small">Limites que vale saber: as características são típicas da raça, não de um cão específico; filhote muda ao crescer; saúde e custo variam por linhagem e cidade. Antes de decidir, conheça cães adultos da raça pessoalmente, converse com criador responsável e, em dúvida de saúde, com um médico-veterinário. E considere o caminho que o ranking não mede: adotar um vira-lata adulto em ONG ou abrigo, escolhendo tamanho, temperamento e pelagem conhecendo o cão — é o bloco de destaque que aparece acima do resultado para quem aceita a ideia.</p>
+  </details>
 </div></section>
 
 <section id="perguntas" class="faq"><div class="wrap">
   <h2>Perguntas frequentes</h2>
-  <details><summary>Como funciona o recomendador de raças do RaçaCerta?</summary><p>Você responde <span data-total-perguntas>18</span> perguntas sobre moradia (do apartamento pequeno à fazenda), clima da sua cidade, porte que você prefere, se o cão fica dentro ou fora de casa, tempo sozinho, exercício, crianças, outros animais, alergia, pelo, latido, experiência, condição de adestrar, objetivo, aparência, importância da longevidade, se você aceita o destaque de adoção de vira-lata (SRD) e orçamento (opcional) — várias aceitam mais de uma resposta, como ter bebê e criança maior, cachorro e gato, ou procurar companhia e alerta ao mesmo tempo. Raças incompatíveis com respostas críticas são eliminadas com o motivo explicado; as demais recebem uma nota de compatibilidade ponderada — rotina e espaço pesam mais — e aparecem em cards rankeados, 5 por vez, com pontos a favor e de atenção. O vira-lata (SRD) fica fora do ranking: para quem aceita adoção, ele aparece num bloco de destaque logo acima dos cards.</p></details>
+  <details><summary>Como funciona o recomendador de raças do RaçaCerta?</summary><p>Você responde <span data-total-perguntas>18</span> perguntas sobre moradia (do apartamento pequeno à fazenda), clima da sua cidade, porte que você prefere, se o cão fica dentro ou fora de casa, tempo sozinho, exercício, crianças, outros animais, alergia, pelo, latido, experiência, condição de adestrar, objetivo, aparência, importância da longevidade, se você aceita o destaque de adoção de vira-lata (SRD) e orçamento (opcional) — várias aceitam mais de uma resposta, como ter bebê e criança maior, cachorro e gato, ou procurar companhia e alerta ao mesmo tempo. Raças incompatíveis com respostas críticas são eliminadas com o motivo explicado; as demais recebem uma nota de compatibilidade ponderada — rotina e espaço pesam mais — e aparecem em cards rankeados, 5 por vez, com pontos a favor e de atenção. O vira-lata (SRD) fica fora do ranking: para quem aceita adoção, ele aparece num bloco de destaque logo acima dos cards. As características de cada raça são sintetizadas dos padrões e fichas de órgãos oficiais (FCI, CBKC, AKC e outros), com as fontes na página de cada raça; o modelo está em evolução para aprender com o feedback de quem usa, mas hoje o percentual vem de regras transparentes e testadas.</p></details>
   <details><summary>O que significa o percentual de compatibilidade?</summary><p>É o quanto a raça combina com o que você respondeu no formulário, numa escala de 0 a 100%. Não é probabilidade de dar certo nem garantia sobre um cão específico: temperamento varia por indivíduo, criação e socialização. Diferenças de até 2 pontos entre as primeiras são tratadas como empate técnico.</p></details>
   <details><summary>Minhas respostas são enviadas para algum servidor?</summary><p>Não. O cálculo roda 100% no seu navegador, sem cadastro e sem cookie de perfil. Suas respostas ficam guardadas só nesta aba do navegador (sessionStorage), para você poder abrir a página de uma raça e voltar ao mesmo ponto do resultado; recarregar a página abre no começo, como qualquer página, e só oferece retomar o que estava salvo. Elas somem ao fechar a aba e nunca são enviadas. Só contamos, de forma agregada e anônima, quantas pessoas concluem o formulário e se o resultado fez sentido para elas.</p></details>
   <details><summary>E se nenhuma raça combinar bem comigo?</summary><p>A página diz isso com todas as letras quando a melhor compatibilidade fica abaixo de 60%, em vez de coroar um vencedor fraco. Costuma indicar rotina apertada para um cachorro agora — por exemplo, mais de 8 horas sozinho por dia — ou respostas que vale rever.</p></details>
