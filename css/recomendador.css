@@ -63,6 +63,13 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 @media(min-width:1920px){.wrap{max-width:1240px}}
 
 /* --- Formulário passo a passo (contrato com js/recomendador.js) --- */
+/* Aviso discreto de retomada: F5/link com estado salvo nesta aba.
+   Fica acima do formulário novo, sem sequestrar a tela — a página
+   abre no topo e a pessoa escolhe retomar ou começar de novo. */
+.rec-retomar{background:var(--accent-soft);border:1px solid var(--accent);
+  border-radius:var(--radius);padding:16px 20px;max-width:820px;margin:0 auto 16px}
+.rec-retomar-texto{margin:0;font-weight:700;color:var(--accent-ink)}
+.rec-retomar-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .rec-form{background:var(--surface);border:1px solid var(--line);
   border-radius:var(--radius);padding:22px;max-width:820px;margin:0 auto}
 .rec-progresso-texto{margin:0 0 6px;font-weight:700;color:var(--accent-ink)}
