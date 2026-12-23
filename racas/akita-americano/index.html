@@ -7,15 +7,8 @@
 -->
 <html lang="pt-BR">
 <head>
-<!-- Google Analytics 4 — mesmo ID da home: mede visitas e uso com
-     identificadores de medição; não recebe respostas do questionário. -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-PHYLZWSZH8"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-PHYLZWSZH8');
-</script>
+<!-- Medição sob consentimento (LGPD fase 0): js/consentimento.js
+     só injeta o Google Analytics após o aceite no banner. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akita Americano: temperamento, cuidados e se combina com você | RaçaCerta</title>
@@ -32,6 +25,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../css/recomendador.css">
+<link rel="stylesheet" href="../../css/consentimento.css">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Akita Americano: temperamento, cuidados e se combina com você | RaçaCerta", "url": "https://racacerta.com.br/racas/akita-americano/", "inLanguage": "pt-BR", "description": "Grande guardião leal e imponente; solta muito pelo e exige experiência e socialização. Porte grande, 31,8–59 kg, energia 3/5, expectativa de vida de 10–13 anos. Veja se combina com a sua casa no teste do RaçaCerta.", "isPartOf": {"@type": "WebSite", "name": "RaçaCerta", "url": "https://racacerta.com.br/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Akita Americano combina com apartamento?", "acceptedAnswer": {"@type": "Answer", "text": "Não é o ideal: porte grande (31,8–59 kg) e energia 3/5 pedem espaço e exercício que apartamento pequeno raramente oferece."}}, {"@type": "Question", "name": "Akita Americano pode ficar sozinho em casa?", "acceptedAnswer": {"@type": "Answer", "text": "Tolerância a ficar sozinho 3/5 na nossa ficha. Tolera algumas horas, mas nenhum cão deveria passar o dia inteiro sozinho todos os dias."}}, {"@type": "Question", "name": "Quanto custa manter um Akita Americano?", "acceptedAnswer": {"@type": "Answer", "text": "Custo mensal relativo 4/5 entre as raças da nossa base (ração pelo porte, tosa/escovação 2/5 e saúde). Não publicamos valor em reais porque varia demais por cidade e padrão de cuidado; o nível serve para comparar raças."}}, {"@type": "Question", "name": "Onde encontrar Akita Americano no Brasil?", "acceptedAnswer": {"@type": "Answer", "text": "Presença provável no Brasil, sem confirmação recente. Presença provável no Brasil, sem confirmação recente localizada Não existe base pública aberta da CBKC com todos os canis e contatos, então não indicamos canil específico aqui; procure criador com afixo registrado e pedigree CBKC/FCI conferível, ou considere adoção."}}]}]}
 </script>
@@ -143,6 +137,10 @@
 <footer><div class="wrap">
   <p><strong>RaçaCerta</strong> — identificação de raças por foto e
   recomendador de raças para a sua casa.</p>
+  <p><a href="../../privacidade/">Privacidade e cookies</a> ·
+  <button type="button" data-rc-abrir-preferencias>Preferências de
+  cookies</button></p>
 </div></footer>
+<script src="../../js/consentimento.js" data-base="../../" defer></script>
 </body>
 </html>
