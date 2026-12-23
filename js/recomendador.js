@@ -3,12 +3,14 @@
  * na minha casa?" (motor de pontuação + interface).
  *
  * Propósito
- *   A partir de 16 respostas sobre moradia, rotina e preferências
- *   (15 + orçamento opcional; segundo feedback do Thiago em
+ *   A partir de 17 respostas sobre moradia, rotina e preferências
+ *   (16 + orçamento opcional; segundo feedback do Thiago em
  *   23/12/2026 acrescentou porte preferido, dentro/fora de casa,
  *   adestramento e aparência, e deu granularidade à moradia; o
  *   feedback seguinte, no mesmo dia — "TEMPERATURA da cidade onde
- *   mora!" — acrescentou o clima da cidade),
+ *   mora!" — acrescentou o clima da cidade; e o seguinte —
+ *   "expectativa de vida! se a pessoa se importa ou não" —
+ *   acrescentou a longevidade, também exibida nos cards),
  *   ordenar as raças da base por compatibilidade com o que a pessoa
  *   respondeu, explicando em português de leigo por que cada raça
  *   entrou (pontos a favor), onde ela perde pontos (atenções) e quais
@@ -33,13 +35,18 @@
  *         aparencia: ['lobo'|'focinho-curto'|'pelo-longo'|'pelo-curto'|
  *           'orelhas-em-pe'|'visual-fofo'] (curadoria visual editorial,
  *           registrada na metodologia de racas.json; SRD = []),
- *         vidaAnos: [min, max], saude, temperamento, resumo,
+ *         vidaAnos: [min, max] (expectativa de vida típica em anos;
+ *           faixa da ficha da raça citada em fontes — em geral AKC — ou
+ *           estimativa marcada em `estimativas` quando a fonte não
+ *           publica longevidade; ver metodologia de racas.json),
+ *         saude, temperamento, resumo,
  *         presenca: { nivel: 1|2|3, texto, fonte, data },
  *         fontes: [{ rotulo, url? }], estimativas: [...],
  *         foto: { src, autor, licenca, fonteUrl } | null }
  *   - Respostas: { moradia, clima, portePreferido, dentroFora, solidao,
  *       exercicio, criancas, outrosAnimais, alergia, pelo, latido,
- *       experiencia, adestramento, objetivo, aparencia, orcamento? }
+ *       experiencia, adestramento, objetivo, aparencia, longevidade,
+ *       orcamento? }
  *       com os valores definidos em PERGUNTAS abaixo (orcamento é
  *       opcional; ausente ou 'pular' = sem pontuação de custo).
  *       Perguntas de múltipla escolha (portePreferido, criancas,
@@ -298,6 +305,24 @@ var PERGUNTAS = [
     ]
   },
   {
+    /* Longevidade (feedback do Thiago em 23/12/2026: "expectativa de
+       vida! se a pessoa se importa ou não. e ter essa info nos cards
+       tb"). Fica no bloco do desejo, entre aparência e orçamento:
+       é preferência sobre a relação, não sobre a rotina. Quem faz
+       muita questão ordena por vida longa com peso real; quem não se
+       importa tira a dimensão da conta; nunca elimina sozinha —
+       raça de vida curta pode ser exatamente a certa para a casa, só
+       precisa ser escolha informada (o card sempre mostra a faixa). */
+    id: 'longevidade',
+    titulo: 'Você se importa com a expectativa de vida do cachorro?',
+    ajuda: 'Raça grande e algumas raças específicas vivem menos, em média. É média de raça, não promessa: linhagem, saúde e cuidado pesam muito. A faixa de cada raça aparece nos cards, responda o que responder.',
+    opcoes: [
+      { valor: 'muita-questao', rotulo: 'Faço muita questão', descricao: 'Quero um companheiro por muitos anos; longevidade pesa de verdade na escolha' },
+      { valor: 'prefiro', rotulo: 'Prefiro, mas não é decisivo', descricao: 'Vida longa é bem-vinda, mas não troco o encaixe com a minha rotina por isso' },
+      { valor: 'nao-me-importo', rotulo: 'Não me importo', descricao: 'Longevidade não entra na minha decisão' }
+    ]
+  },
+  {
     id: 'orcamento',
     titulo: 'Orçamento mensal para o cachorro (opcional)',
     ajuda: 'Ração, tosa e veterinário: raça grande ou de pelo exigente custa mais. Pode pular.',
@@ -327,8 +352,14 @@ var PERGUNTAS = [
  *    a cidade declarada, tolerância a calor/frio × exposição
  *    dentro/fora é bem-estar, não detalhe — mas continua abaixo de
  *    rotina e espaço, porque sombra, água, abrigo e horário de
- *    passeio administram parte do problema. Os valores são
- *    relativos, não percentuais — a renormalização cuida da escala.
+ *    passeio administram parte do problema. Longevidade pesa 12
+ *    (acima de aparência e objetivo): para quem declara fazer muita
+ *    questão, a diferença entre viver em média 8–10 e 14–16 anos é
+ *    emocionalmente maior que qualquer função ou visual — mas a nota
+ *    é comprimida para quem só "prefere" e a dimensão sai da conta
+ *    para quem não se importa (ver parcialLongevidade). Os valores
+ *    são relativos, não percentuais — a renormalização cuida da
+ *    escala.
  * ===================================================================== */
 var PESOS = {
   espaco: 14,        // porte × moradia (contexto, não prisão)
@@ -344,6 +375,7 @@ var PESOS = {
   adestramento: 8,   // teimosia/guarda × condição de adestrar
   objetivo: 10,      // guarda/energia/companhia × o que a pessoa procura
   aparencia: 8,      // visual da raça × preferência estética declarada
+  longevidade: 12,   // expectativa de vida × importância declarada (fora da conta se não se importa)
   custo: 6,          // custo mensal × orçamento (só se respondido)
   clima: 8           // clima da cidade × tolerância a calor/frio × dentro/fora
 };
@@ -408,6 +440,10 @@ function normalizarRespostas(respostas) {
   if (!copia.dentroFora) copia.dentroFora = 'ambos';
   if (!copia.adestramento) copia.adestramento = 'basico';
   if (!copia.aparencia) copia.aparencia = ['nao-me-importo'];
+  /* Sem longevidade declarada (resposta anterior à pergunta), não se
+     inventa preferência: a dimensão sai da conta, como se a pessoa
+     tivesse dito que não se importa. */
+  if (!copia.longevidade) copia.longevidade = 'nao-me-importo';
   PERGUNTAS.forEach(function (p) {
     if (!p.multipla) return;
     var bruto = copia[p.id];
@@ -899,6 +935,39 @@ function parcialClima(raca, r) {
   return clamp01(Math.max(0.05, 1 - (1 - nota) * fator));
 }
 
+/* Longevidade (feedback do Thiago, 23/12/2026): expectativa de vida
+   típica da ficha (vidaAnos) × importância declarada.
+   - 'nao-me-importo' (ou resposta antiga sem a pergunta): null, a
+     dimensão sai da conta — a faixa continua visível no card.
+   - 'muita-questao': nota cheia a partir do ponto médio da faixa,
+     mapeado de 7 anos (piso, nota 0,10) a 16 anos (topo da base,
+     nota 1,00). Na base atual isso separa de verdade: Bernês/Dogue
+     Alemão (7–10, média 8,5) ≈ 0,17; Golden (10–12) ≈ 0,44; Shiba
+     (13–16) ≈ 0,83; Poodle pequeno (14–18) = 1,00.
+   - 'prefiro': a mesma nota comprimida para 0,60–1,00 — ordena a
+     favor de vida longa sem punir quem combina em todo o resto.
+   Nunca elimina: vida curta é escolha informada, não veto. Ficha
+   sem vidaAnos válido sai da conta em vez de inventar faixa. */
+function mediaVidaAnos(raca) {
+  var v = raca && raca.vidaAnos;
+  if (!Array.isArray(v) || v.length < 2 ||
+      !(v[0] > 0) || !(v[1] >= v[0])) return null;
+  return (v[0] + v[1]) / 2;
+}
+function formatarVidaAnos(raca) {
+  if (mediaVidaAnos(raca) === null) return '';
+  var v = raca.vidaAnos;
+  return v[0] === v[1] ? v[0] + ' anos' : v[0] + '–' + v[1] + ' anos';
+}
+function parcialLongevidade(raca, r) {
+  if (r.longevidade !== 'muita-questao' && r.longevidade !== 'prefiro') return null;
+  var media = mediaVidaAnos(raca);
+  if (media === null) return null;
+  var nota = clamp01(Math.max(0.10, (media - 7) / 9));
+  if (r.longevidade === 'prefiro') nota = 0.60 + 0.40 * nota;
+  return clamp01(nota);
+}
+
 /* Mapa dimensão → função parcial, na ordem de leitura do card. */
 var PARCIAIS = {
   espaco: parcialEspaco,
@@ -914,6 +983,7 @@ var PARCIAIS = {
   adestramento: parcialAdestramento,
   objetivo: parcialObjetivo,
   aparencia: parcialAparencia,
+  longevidade: parcialLongevidade,
   custo: parcialCusto,
   clima: parcialClima
 };
@@ -1137,6 +1207,31 @@ var TEXTOS = {
       return 'Aparência é o que menos importa no dia a dia: temperamento e rotina pesam mais que o visual.';
     }
   },
+  longevidade: {
+    pro: function (raca) {
+      var faixa = formatarVidaAnos(raca);
+      if (raca.porte === 'variavel') {
+        return 'Expectativa de vida típica de ' + faixa + ' — em SRD varia muito por porte e indivíduo, então conhecer o cão adulto e o histórico dele ajuda mais que a média.';
+      }
+      if (mediaVidaAnos(raca) >= 13) {
+        return 'Expectativa de vida longa para um cão: em média ' + faixa + '. Mais anos de companhia, se a saúde ajudar.';
+      }
+      return 'Expectativa de vida de ' + faixa + ', na média das raças da base.';
+    },
+    atencao: function (raca, r) {
+      var faixa = formatarVidaAnos(raca);
+      if (raca.porte === 'variavel') {
+        return 'A faixa típica de ' + faixa + ' é estimativa ampla: em SRD, porte, saúde e histórico do indivíduo mandam mais que a média.';
+      }
+      if (mediaVidaAnos(raca) <= 10) {
+        return 'Expectativa de vida curta para um cão: em média ' + faixa + '. É média de raça, não promessa — linhagem, peso, saúde e cuidado veterinário pesam muito' +
+          (r.longevidade === 'muita-questao'
+            ? ' — mas, para quem faz muita questão de longevidade, é o ponto fraco dele.'
+            : '.');
+      }
+      return 'Expectativa de vida de ' + faixa + ' é média de raça, não promessa: indivíduo, linhagem e cuidado pesam tanto quanto a raça.';
+    }
+  },
   custo: {
     pro: function (raca) {
       if (raca.custo <= 2) return 'Custo mensal tende a ser dos mais baixos.';
@@ -1229,11 +1324,30 @@ function montarProsEAtencoes(raca, respostas, parciais) {
   if (parciais.clima !== null && parciais.clima <= 0.35) {
     forcadas.push('clima');
   }
+  /* Longevidade curta para quem declarou fazer muita questão sempre
+     é dita (feedback de 23/12/2026), mesmo se o resto do card for
+     ótimo: despedida cedo é exatamente o que a pessoa pediu para
+     evitar. Entra por último porque o unshift coloca a última
+     forçada na frente das atenções. */
+  if (respostas.longevidade === 'muita-questao' &&
+      parciais.longevidade !== null && parciais.longevidade <= 0.45) {
+    forcadas.push('longevidade');
+  }
   forcadas.forEach(function (d) {
     if (atencoesDims.indexOf(d) === -1) atencoesDims.unshift(d);
     prosDims = prosDims.filter(function (p) { return p !== d; });
   });
   atencoesDims = atencoesDims.slice(0, 2);
+  /* Simétrico: quem faz muita questão de longevidade e a raça é
+     longeva vê isso como pró, mesmo se outras dimensões também
+     tirarem nota máxima e ocuparem o top 3. */
+  if (respostas.longevidade === 'muita-questao' &&
+      parciais.longevidade !== null && parciais.longevidade >= 0.75 &&
+      prosDims.indexOf('longevidade') === -1) {
+    prosDims.unshift('longevidade');
+    prosDims = prosDims.slice(0, 3);
+    atencoesDims = atencoesDims.filter(function (d) { return d !== 'longevidade'; });
+  }
   return {
     pros: prosDims.map(function (d) { return TEXTOS[d].pro(raca, respostas); }),
     atencoes: atencoesDims.map(function (d) { return TEXTOS[d].atencao(raca, respostas); })
@@ -1258,7 +1372,7 @@ function validarRespostas(respostas) {
       /* Orçamento sempre foi opcional; as perguntas do segundo
          feedback também aceitam ausência (padrão neutro na
          normalização), para respostas antigas continuarem válidas. */
-      if (['orcamento', 'clima', 'portePreferido', 'dentroFora', 'adestramento', 'aparencia']
+      if (['orcamento', 'clima', 'portePreferido', 'dentroFora', 'adestramento', 'aparencia', 'longevidade']
           .indexOf(p.id) !== -1) return;
       throw new TypeError('recomendador: falta a resposta de "' + p.id + '".');
     }
@@ -1594,6 +1708,17 @@ function iniciarInterface() {
     var meta = [ROTULO_PORTE[raca.porte] || raca.porte, formatarPeso(raca)]
       .filter(Boolean).join(' · ');
     card.appendChild(el('p', 'rec-card-meta', meta));
+    /* Expectativa de vida sempre no card (pedido do Thiago em
+       23/12/2026), responda a pessoa o que responder sobre
+       longevidade: é informação para decidir, não só critério de
+       ordenação. Sem sensacionalismo: faixa típica da raça, com a
+       ressalva de variação no SRD. */
+    var faixaVida = formatarVidaAnos(raca);
+    if (faixaVida) {
+      card.appendChild(el('p', 'rec-card-vida',
+        'Vive em média ' + faixaVida +
+        (raca.porte === 'variavel' ? ' (varia muito por indivíduo)' : '')));
+    }
     if (raca.resumo) card.appendChild(el('p', 'rec-card-resumo', raca.resumo));
 
     /* Barrinha: comprimento + número + palavra (cor é reforço). */
@@ -1802,6 +1927,7 @@ var RCRecomendador = {
   PESOS: PESOS,
   MARGEM_EMPATE_TECNICO: MARGEM_EMPATE_TECNICO,
   rotuloCompatibilidade: rotuloCompatibilidade,
+  formatarVidaAnos: formatarVidaAnos,
   normalizarRespostas: normalizarRespostas,
   motivosEliminacao: motivosEliminacao,
   avaliarRaca: avaliarRaca,
