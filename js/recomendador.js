@@ -1892,7 +1892,10 @@ function criarPersistencia(storage) {
  *                                     (selo por card; sem respostas
  *                                     do questionário atreladas)
  *    Se window.gtag não existir (bloqueador, file://, teste), nada
- *    acontece — a ferramenta funciona igual.
+ *    acontece — a ferramenta funciona igual. Desde a fase 0 de
+ *    LGPD (23/12/2026), o gtag só é injetado após o aceite de
+ *    analytics no banner (js/consentimento.js) e dispararEvento
+ *    descarta o evento sem esse aceite.
  *
  *    Acessibilidade: opções são radios/checkboxes de verdade (teclado
  *    nativo; múltipla escolha usa checkbox com "marque todas que se
@@ -1916,7 +1919,16 @@ function criarPersistencia(storage) {
  * ===================================================================== */
 function dispararEvento(nome, parametros) {
   try {
-    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+    if (typeof window === 'undefined') return;
+    /* Consentimento (LGPD fase 0): com o módulo de consentimento
+       na página, evento só sai com aceite de analytics — sem
+       aceite, é descartado aqui, sem quebrar a experiência. O
+       caminho direto ao gtag fica para teste/bloqueador, onde o
+       módulo não carregou (e, sem ele, o gtag nem é injetado). */
+    if (window.RCConsentimento &&
+        typeof window.RCConsentimento.registrarEvento === 'function') {
+      window.RCConsentimento.registrarEvento(nome, parametros || {});
+    } else if (typeof window.gtag === 'function') {
       window.gtag('event', nome, parametros || {});
     }
   } catch (e) { /* medição nunca pode quebrar a ferramenta */ }
