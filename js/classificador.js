@@ -20,6 +20,15 @@
  *   3) Toca em "Iniciar análise". Só então o modelo roda — a declaração
  *      fica registrada antes do resultado, sem viés de espiar o ranking.
  *
+ * Estado ocupado (aguarde + bloqueio):
+ *   Do clique em "Iniciar análise" até o resultado (ou erro), a
+ *   interface mostra barra de progresso e bloqueia todos os controles
+ *   — a primeira análise baixa o modelo inteiro e pode demorar, e sem
+ *   esse sinal a pessoa acha que deu erro e clica várias vezes.
+ *   Progresso determinado por etapas (partes do modelo, quadros do
+ *   vídeo) e indeterminado animado quando não há medida; o download
+ *   via <script> não expõe bytes, e fetch quebraria o uso em file://.
+ *
  * Método do Índice de Dominância Relativa:
  *   Com 330 raças, o sinal de certeza é a concentração do resultado:
  *   confiança da 1ª raça + dominância dela sobre a 2ª (p1/(p1+p2)).
@@ -59,6 +68,8 @@
   var pendingVideo=null;        // {url,duration} do video aguardando analise
   var videoRun=0;               // token p/ cancelar analise de video em curso
   var analyzing=false;          // analise liberada (compromisso feito)
+  var busy=false;               // ocupado: baixando modelo / analisando (bloqueia a interface)
+  var predictingLive=false;     // inferencia da camera em curso (evita sobreposicao)
   var $=function(id){return document.getElementById(id)};
   function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
   function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -79,6 +90,78 @@
   }
   function hideProof(){var p=$('clf-proof'); if(p) p.classList.remove('show');}
 
+  // ---------- estado "ocupado": barra de aguarde + bloqueio ----------
+  // A primeira analise baixa o modelo inteiro e pode demorar; sem um
+  // sinal claro, a pessoa acha que deu erro e clica varias vezes.
+  // Enquanto busy=true: barra de progresso visivel (determinada quando
+  // ha medida — partes do modelo, quadros do video — e indeterminada
+  // animada quando nao ha), todos os controles desabilitados, cursor
+  // de espera e guardas no codigo impedindo analises concorrentes.
+  // Quem liga o estado e responsavel por desligar no fim, inclusive
+  // em erro (padrao catch + then(endBusy) nos fluxos abaixo).
+  // Acessibilidade: aria-busy no bloco do classificador, barra com
+  // role=progressbar e o texto da etapa anunciado via #clf-status
+  // (role=status); o texto visual da barra e aria-hidden para nao
+  // anunciar em dobro, e quadros do video nao sao anunciados um a um.
+  function setControlsDisabled(disabled){
+    ['clf-mode-unknown','clf-mode-known','clf-breed','clf-file',
+     'clf-video-input','clf-cam-btn','clf-start'].forEach(function(id){
+      var el=$(id); if(el) el.disabled=disabled;
+    });
+    // Os botoes de envio sao <label> de inputs ocultos: sem disabled
+    // proprio, ganham classe visual + pointer-events:none (CSS) e
+    // aria-disabled; o input desabilitado ja barra o clique no rotulo.
+    Array.prototype.forEach.call(
+      document.querySelectorAll('label[for="clf-file"],label[for="clf-video-input"]'),
+      function(l){
+        l.classList.toggle('clf-disabled',disabled);
+        if(disabled) l.setAttribute('aria-disabled','true');
+        else l.removeAttribute('aria-disabled');
+      });
+    if(disabled&&breedList) breedList.style.display='none';
+  }
+  // Mostra/atualiza a barra. percent=null => indeterminada animada.
+  // announce=true tambem escreve a etapa no #clf-status (leitor de tela).
+  function showBusy(text,percent,announce){
+    var box=$('clf-progress'); if(!box) return;
+    box.style.display='block';
+    var bar=$('clf-progress-bar'), fill=$('clf-progress-fill');
+    if(percent===null||percent===undefined){
+      box.classList.add('clf-progress-indeterminate');
+      fill.style.width='';
+      if(bar){bar.removeAttribute('aria-valuenow');
+        bar.setAttribute('aria-valuetext',text);}
+    }else{
+      box.classList.remove('clf-progress-indeterminate');
+      var p=Math.max(0,Math.min(100,Math.round(percent)));
+      fill.style.width=p+'%';
+      if(bar){bar.setAttribute('aria-valuenow',p);
+        bar.setAttribute('aria-valuetext',text+' ('+p+'%)');}
+    }
+    $('clf-progress-txt').textContent=text;
+    if(announce) setStatus(text);
+  }
+  function beginBusy(text,percent){
+    if(busy) return false; // ja ocupado: clique repetido nao faz nada
+    busy=true;
+    var root=document.querySelector('.clf');
+    if(root){root.classList.add('clf-busy');root.setAttribute('aria-busy','true');}
+    setControlsDisabled(true);
+    $('clf-start').textContent='Aguarde…';
+    showBusy(text,percent,true);
+    return true;
+  }
+  function updateBusy(text,percent){ if(busy) showBusy(text,percent,true); }
+  function endBusy(){
+    if(!busy) return;
+    busy=false;
+    var root=document.querySelector('.clf');
+    if(root){root.classList.remove('clf-busy');root.removeAttribute('aria-busy');}
+    setControlsDisabled(false);
+    hideProgress();
+    updateStartButton(); // restaura texto/disabled sem mexer no status
+  }
+
   function registerNormalization(){
     if(window.__akitaNormRegistered) return; window.__akitaNormRegistered=true;
     class Normalization extends tf.layers.Layer{
@@ -93,21 +176,30 @@
   function ensureModel(){
     if(model) return Promise.resolve(model);
     if(loading) return loading;
-    $('clf-status').textContent='Carregando o modelo de IA (primeira vez pode demorar alguns segundos)…';
-    // Pesos fatiados em duas partes (limite de 25 MiB por arquivo no
+    // Progresso por etapas (parte 1/2/3), nao por bytes: o carregador
+    // via <script> nao expoe bytes baixados, e trocar para fetch
+    // quebraria o uso via file://. Os percentuais acompanham o tamanho
+    // de cada parte (~16+16+12 MB) para a barra andar de forma honesta.
+    updateBusy('Baixando o modelo de IA (primeira vez, ~44 MB)…',2);
+    // Pesos fatiados em tres partes (limite de 25 MiB por arquivo no
     // upload pelo navegador do GitHub): carregar EM ORDEM, remontar o
     // JSON e liberar a string grande depois do parse.
-    loading=loadScript('js/tf.min.js').then(function(){registerNormalization();return loadScript('js/modelo-parte1.js');})
-    .then(function(){return loadScript('js/modelo-parte2.js');})
-    .then(function(){return loadScript('js/modelo-parte3.js');}).then(function(){
+    loading=loadScript('js/tf.min.js').then(function(){registerNormalization();
+      updateBusy('Baixando o modelo de IA (primeira vez, ~44 MB) — parte 1 de 3…',5);
+      return loadScript('js/modelo-parte1.js');})
+    .then(function(){updateBusy('Baixando o modelo de IA (primeira vez, ~44 MB) — parte 2 de 3…',40);
+      return loadScript('js/modelo-parte2.js');})
+    .then(function(){updateBusy('Baixando o modelo de IA (primeira vez, ~44 MB) — parte 3 de 3…',75);
+      return loadScript('js/modelo-parte3.js');}).then(function(){
+      updateBusy('Montando o modelo de IA…',92);
       var p=JSON.parse(window.AKITA_MODEL_JSON);
       window.AKITA_MODEL_JSON=null;
       var bin=atob(p.weights_b64); var buf=new ArrayBuffer(bin.length); var view=new Uint8Array(buf);
       for(var i=0;i<bin.length;i++) view[i]=bin.charCodeAt(i);
       var handler={load:function(){return Promise.resolve({modelTopology:p.modelTopology,weightSpecs:p.weightSpecs,weightData:buf});}};
       return tf.loadLayersModel(handler);
-    }).then(function(m){model=m;$('clf-status').textContent='Modelo pronto.';return m;})
-    .catch(function(e){loading=null;$('clf-status').textContent='Não foi possível carregar o modelo: '+e.message;throw e;});
+    }).then(function(m){model=m;updateBusy('Modelo pronto — analisando…',null);return m;})
+    .catch(function(e){loading=null;throw e;}); // quem chamou mostra o erro e libera a interface
     return loading;
   }
   // Recorta o quadrado central da fonte (foto, quadro de video ou camera)
@@ -150,16 +242,20 @@
   // ---------- fluxo / compromisso previo ----------
   function setStatus(t){$('clf-status').textContent=t;}
   function clearResult(msg){
-    hideProof(); hideProgress();
+    hideProof(); if(!busy) hideProgress();
     $('clf-badge').textContent=''; $('clf-badge').className='';
     $('clf-meter').style.display='none';
     $('clf-results').innerHTML='<p class="muted">'+(msg||'O resultado aparece aqui depois que você iniciar a análise.')+'</p>';
   }
-  function refreshStart(){
+  function updateStartButton(){
     var btn=$('clf-start');
     var ready=(pendingImg||pendingVideo||stream)&&(mode==='unknown'||declaredIdx>=0);
-    btn.disabled=!ready;
-    btn.textContent=stream?'Iniciar análise ao vivo':'Iniciar análise';
+    btn.disabled=busy||!ready;
+    btn.textContent=busy?'Aguarde…':(stream?'Iniciar análise ao vivo':'Iniciar análise');
+  }
+  function refreshStart(){
+    updateStartButton();
+    if(busy) return; // durante a analise, o status e a etapa atual
     if(mode==='known'&&declaredIdx<0) setStatus('Passo 1: escolha a raça que você sabe que é o seu cão. Depois envie a foto e inicie a análise.');
     else if(!pendingImg&&!pendingVideo&&!stream) setStatus(mode==='known'
       ?'Raça declarada: '+LABELS[declaredIdx]+'. Passo 2: envie uma foto, um vídeo ou ligue a câmera. Passo 3: inicie a análise.'
@@ -167,6 +263,7 @@
     else if(!analyzing) setStatus('Tudo pronto. Toque em “Iniciar análise” — a declaração fica registrada antes do resultado.');
   }
   function setMode(m){
+    if(busy) return;
     mode=m; analyzing=false;
     $('clf-mode-unknown').classList.toggle('sel',m==='unknown');
     $('clf-mode-known').classList.toggle('sel',m==='known');
@@ -190,6 +287,7 @@
     breedList.innerHTML=html||'<p class="small muted" style="margin:6px 2px">Nenhuma raça encontrada com esse nome entre as 330 do modelo.</p>';
     Array.prototype.forEach.call(breedList.querySelectorAll('.clf-breed-opt'),function(b){
       b.addEventListener('click',function(){
+        if(busy) return;
         declaredIdx=parseInt(b.getAttribute('data-idx'),10);
         breedInput.value=LABELS[declaredIdx];
         breedList.style.display='none'; analyzing=false;
@@ -198,8 +296,9 @@
       });
     });
   }
-  breedInput.addEventListener('focus',function(){fillBreeds(breedInput.value=== (declaredIdx>=0?LABELS[declaredIdx]:'')?'':breedInput.value);breedList.style.display='block';});
+  breedInput.addEventListener('focus',function(){if(busy) return;fillBreeds(breedInput.value=== (declaredIdx>=0?LABELS[declaredIdx]:'')?'':breedInput.value);breedList.style.display='block';});
   breedInput.addEventListener('input',function(){
+    if(busy) return;
     if(declaredIdx>=0&&breedInput.value!==LABELS[declaredIdx]){declaredIdx=-1;analyzing=false;clearResult();}
     fillBreeds(breedInput.value);breedList.style.display='block';refreshStart();
   });
@@ -208,11 +307,40 @@
   });
 
   $('clf-start').addEventListener('click',function(){
+    if(busy) return; // clique repetido durante a analise: ignorar
     if(mode==='known'&&declaredIdx<0){setStatus('Escolha primeiro a raça declarada na lista.');return;}
-    analyzing=true;
-    if(stream){setStatus('Análise ao vivo'+(mode==='known'?' da raça declarada ('+LABELS[declaredIdx]+')':'')+' — aponte a câmera para o cachorro.');return;}
-    if(pendingVideo){analyzeVideo().catch(function(e){setStatus('Não consegui analisar o vídeo: '+e.message);});return;}
-    if(pendingImg){setStatus('Analisando…');predictFrom(pendingImg,pendingImg.naturalWidth,pendingImg.naturalHeight).catch(function(){});}
+    var downloadTxt='Baixando o modelo de IA (primeira vez, ~44 MB)…';
+    if(stream){
+      // Ao vivo: o bloqueio cobre so a preparacao (download do modelo).
+      // Depois a interface libera — inclusive "Desligar a camera" — e o
+      // loop de inferencia roda com guarda propria (predictingLive).
+      if(!beginBusy(model?'Iniciando a análise ao vivo…':downloadTxt,model?null:2)) return;
+      analyzing=true;
+      ensureModel().then(function(){
+        endBusy();
+        setStatus('Análise ao vivo'+(mode==='known'?' da raça declarada ('+LABELS[declaredIdx]+')':'')+' — aponte a câmera para o cachorro.');
+      }).catch(function(){
+        analyzing=false; endBusy();
+        setStatus('Não consegui carregar o modelo de IA. Confira sua conexão e toque em “Iniciar análise ao vivo” de novo.');
+      });
+      return;
+    }
+    if(pendingVideo){
+      if(!beginBusy(model?'Analisando o vídeo…':downloadTxt,model?null:2)) return;
+      analyzing=true;
+      analyzeVideo().catch(function(e){
+        setStatus('Não consegui analisar o vídeo: '+e.message);
+      }).then(endBusy); // libera a interface no sucesso e no erro
+      return;
+    }
+    if(pendingImg){
+      if(!beginBusy(model?'Analisando a foto…':downloadTxt,model?null:2)) return;
+      analyzing=true;
+      predictFrom(pendingImg,pendingImg.naturalWidth,pendingImg.naturalHeight)
+        .catch(function(){
+          setStatus('Não consegui analisar essa foto. Confira sua conexão (na primeira vez o modelo é baixado) e toque em “Iniciar análise” de novo.');
+        }).then(endBusy); // libera a interface no sucesso e no erro
+    }
   });
 
   // ---------- render ----------
@@ -335,7 +463,7 @@
 
   // ---------- foto / camera ----------
   function handleFile(f){
-    if(!f) return;
+    if(!f||busy) return;
     if(f.type&&f.type.indexOf('video/')===0){handleVideoFile(f);return;}
     if(!f.type||f.type.indexOf('image/')!==0){
       setStatus('Esse arquivo não é uma foto nem um vídeo. Envie uma foto (JPG, PNG, WebP…) ou um vídeo (MP4, WebM, MOV).');
@@ -356,6 +484,7 @@
     ['dragenter','dragover'].forEach(function(ev){
       drop.addEventListener(ev,function(e){
         e.preventDefault(); e.stopPropagation();
+        if(busy){if(e.dataTransfer) e.dataTransfer.dropEffect='none';return;}
         if(e.dataTransfer) e.dataTransfer.dropEffect='copy';
         drop.classList.add('dragover');
       });
@@ -369,6 +498,7 @@
     drop.addEventListener('drop',function(e){
       e.preventDefault(); e.stopPropagation();
       drop.classList.remove('dragover');
+      if(busy) return; // analise em curso: nao trocar a foto no meio
       var files=e.dataTransfer&&e.dataTransfer.files;
       handleFile(files&&files[0]);
     });
@@ -379,24 +509,36 @@
     $('clf-cam-btn').textContent='Ligar a câmera';
   }
   $('clf-cam-btn').addEventListener('click',function(){
+    if(busy) return;
     if(stream){stopCamera();analyzing=false;clearResult();refreshStart();setStatus('Câmera desligada.');return;}
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
       setStatus('Este navegador não liberou a câmera nesta página (ao abrir o arquivo localmente, alguns navegadores bloqueiam). Envie uma foto ou sirva a pasta por um servidor local.');return;
     }
+    if(!beginBusy('Ligando a câmera…',null)) return;
     navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(s){
       stream=s; pendingImg=null; clearPendingVideo(); analyzing=false;
       var v=$('clf-video'); v.srcObject=s; v.style.display='block'; $('clf-img').style.display='none';
       $('clf-cam-btn').textContent='Desligar a câmera';
       clearResult('Câmera ligada. Confira o modo'+(mode==='known'?' e a raça declarada':'')+' e toque em “Iniciar análise ao vivo”.');
+      endBusy();
       refreshStart();
       var last=0;
       var loop=function(ts){
         if(!stream) return;
-        if(analyzing&&ts-last>700&&v.videoWidth){last=ts;predictFrom(v,v.videoWidth,v.videoHeight).catch(function(){});}
+        // Uma inferencia por vez: em aparelho lento, a analise de um
+        // quadro pode passar dos 700 ms e nao deve empilhar com a proxima.
+        if(analyzing&&!predictingLive&&ts-last>700&&v.videoWidth){
+          last=ts; predictingLive=true;
+          predictFrom(v,v.videoWidth,v.videoHeight).catch(function(){
+            analyzing=false;
+            setStatus('A análise ao vivo parou porque o modelo não carregou. Confira sua conexão e toque em “Iniciar análise ao vivo” de novo.');
+            updateStartButton();
+          }).then(function(){predictingLive=false;});
+        }
         raf=requestAnimationFrame(loop);
       };
       raf=requestAnimationFrame(loop);
-    }).catch(function(e){setStatus('Câmera não liberada: '+e.message);});
+    }).catch(function(e){endBusy();setStatus('Câmera não liberada: '+e.message);});
   });
 
   // ---------- video enviado: analise multi-quadros ----------
@@ -421,13 +563,19 @@
     var vf=$('clf-video-file'); if(vf){vf.pause();vf.removeAttribute('src');vf.load();vf.style.display='none';}
     hideProgress();
   }
+  // Progresso dos quadros do video, na mesma barra do estado ocupado.
+  // Sem anuncio a cada quadro (announce=false): o status ja diz a etapa.
   function showProgress(done,total){
-    var box=$('clf-progress'); if(!box) return;
-    box.style.display='block';
-    $('clf-progress-fill').style.width=Math.round(done/total*100)+'%';
-    $('clf-progress-txt').textContent='Analisando o vídeo… quadro '+done+' de '+total+' (vários ângulos, sem sair do aparelho).';
+    showBusy('Analisando o vídeo… quadro '+done+' de '+total+' (vários ângulos, sem sair do aparelho).',
+      total?done/total*100:null,false);
   }
-  function hideProgress(){var box=$('clf-progress'); if(box) box.style.display='none';}
+  function hideProgress(){
+    var box=$('clf-progress'); if(!box) return;
+    box.style.display='none';
+    box.classList.remove('clf-progress-indeterminate');
+    var bar=$('clf-progress-bar');
+    if(bar){bar.removeAttribute('aria-valuenow');bar.removeAttribute('aria-valuetext');}
+  }
 
   // Instantes (segundos) dos quadros a ler, conforme a duracao.
   function planFrameTimes(duration){
@@ -504,9 +652,9 @@
     var video=document.createElement('video');
     video.muted=true;video.playsInline=true;video.preload='auto';video.src=url;
     var times=planFrameTimes(duration), frames=[];
-    setStatus('Analisando o vídeo quadro a quadro…');
-    showProgress(0,times.length);
     return ensureModel().then(function(){
+      updateBusy('Analisando o vídeo quadro a quadro…',null);
+      showProgress(0,times.length);
       return new Promise(function(res,rej){
         video.addEventListener('loadeddata',res,{once:true});
         video.addEventListener('error',function(){rej(new Error('formato de vídeo não suportado neste navegador. Tente MP4 ou WebM.'));},{once:true});
@@ -534,7 +682,6 @@
       });
       return chain;
     }).then(function(){
-      hideProgress();
       if(run!==videoRun) return;
       if(!frames.length) throw new Error('nenhum quadro aproveitável — grave com boa luz, com o cão inteiro no enquadramento, e tente de novo.');
       var usable=selectUsableFrames(frames);
@@ -546,13 +693,13 @@
       render(probs,{video:{used:usable.length,total:frames.length,
         agreePct:Math.round(agree/usable.length*100)}});
     }).catch(function(e){
-      hideProgress();
       if(run===videoRun&&e.message!=='análise cancelada') throw e;
     });
   }
   // Recebe o arquivo de video: valida tipo/tamanho, le a duracao nos
   // metadados e deixa em previa aguardando o "Iniciar analise".
   function handleVideoFile(f){
+    if(busy) return;
     if(f.size>VIDEO_MAX_BYTES){
       setStatus('Esse vídeo é grande demais (máximo de 200 MB). Grave um trecho mais curto, de 5 a 60 segundos.');
       return;
