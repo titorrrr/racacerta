@@ -1,5 +1,5 @@
 /*
- * RaçaCerta — estilos da página do recomendador (app/qual-raca/).
+ * RaçaCerta — estilos da página do recomendador (app/escolher-raca/).
  *
  * Propósito
  *   Identidade visual idêntica à home (app/index.html): mesmos tokens
@@ -9,7 +9,7 @@
  *   contrato com js/recomendador.js — não renomear sem mexer lá.
  *
  * Entradas/saídas
- *   Folha única da página qual-raca/index.html; nenhum estilo inline
+ *   Folha única da página escolher-raca/index.html; nenhum estilo inline
  *   de layout lá, exceto largura das barras (dado, não desenho).
  *
  * Responsivo (requisito do projeto: mobile a ultrawide)
@@ -72,6 +72,11 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .rec-pergunta-titulo{margin:20px 0 6px}
 .rec-pergunta-titulo:focus{outline:none} /* foco programático: sem anel, o título é o destino */
 .rec-pergunta-ajuda{color:var(--muted);margin:0 0 18px;max-width:640px}
+/* Selo de múltipla escolha (perguntas 4, 5, 6, 9 e 10): texto, não só
+   cor — a pessoa precisa saber que pode marcar mais de uma opção. */
+.rec-multipla-dica{display:inline-block;margin:0 0 14px;padding:4px 12px;
+  border:1px solid var(--accent);border-radius:999px;background:var(--accent-soft);
+  color:var(--accent-ink);font-weight:700;font-size:.9rem}
 .rec-opcoes{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:640px){.rec-opcoes{grid-template-columns:1fr 1fr}}
 .rec-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;
