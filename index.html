@@ -142,6 +142,22 @@ h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 10px}
 .clf-row-out{border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
 .clf-meter{display:none;margin:0 0 16px}
 .clf-progress{margin:14px 0 0}
+/* Estado ocupado (download do modelo / analise em curso): barra de
+   aguarde visivel, controles esmaecidos e cursor de espera. A barra
+   determinada anda por etapas/quadros; a indeterminada desliza um
+   bloco (sem medida honesta disponivel). Quem prefere menos movimento
+   ve a barra parada e cheia, sem animacao. */
+.clf-busy{cursor:wait}
+.clf-busy button:disabled,.clf-busy input:disabled{cursor:wait}
+.clf-busy .clf-mode,.clf-busy .clf-drop{opacity:.55}
+.clf-btn.clf-disabled{opacity:.45;pointer-events:none;cursor:wait}
+.clf-progress .clf-meter-bar i{transition:width .3s ease}
+.clf-progress-indeterminate #clf-progress-fill{width:40%;animation:clf-slide 1.2s ease-in-out infinite}
+@keyframes clf-slide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){
+  .clf-progress-indeterminate #clf-progress-fill{animation:none;width:100%;opacity:.45}
+  .clf-progress .clf-meter-bar i,.clf-bar i,.clf-meter-bar i{transition:none}
+}
 .clf-meter-head{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:6px}
 .clf-meter-bar{height:16px;background:var(--surface2);border-radius:999px;overflow:hidden}
 .clf-meter-bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s ease}
@@ -207,10 +223,10 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 <input id="clf-file" type="file" accept="image/*" hidden>
 <label class="clf-btn alt" for="clf-video-input">Enviar um vídeo</label><input id="clf-video-input" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden><button class="clf-btn alt" id="clf-cam-btn" type="button">Ligar a câmera</button>
 </div>
-<p class="small muted" style="margin:10px 0 0"><strong>Para o vídeo:</strong> grave o cão inteiro, da cabeça aos pés, de vários ângulos (frente, perfil e costas), com boa luz e sem pressa — de 5 a 60 segundos é o ideal. A análise lê vários quadros do vídeo, então ângulos diferentes ajudam o modelo a não depender de uma pose só.</p><div class="clf-progress" id="clf-progress" style="display:none"><div class="clf-meter-bar"><i id="clf-progress-fill" style="width:0%"></i></div><p class="small muted" id="clf-progress-txt" style="margin:6px 0 0">Analisando o vídeo…</p></div><p class="clf-step" style="margin-top:16px">3. Inicie a análise</p>
+<p class="small muted" style="margin:10px 0 0"><strong>Para o vídeo:</strong> grave o cão inteiro, da cabeça aos pés, de vários ângulos (frente, perfil e costas), com boa luz e sem pressa — de 5 a 60 segundos é o ideal. A análise lê vários quadros do vídeo, então ângulos diferentes ajudam o modelo a não depender de uma pose só.</p><div class="clf-progress" id="clf-progress" style="display:none"><div class="clf-meter-bar" id="clf-progress-bar" role="progressbar" aria-label="Progresso da análise" aria-valuemin="0" aria-valuemax="100"><i id="clf-progress-fill" style="width:0%"></i></div><p class="small muted" id="clf-progress-txt" aria-hidden="true" style="margin:6px 0 0">Analisando…</p></div><p class="clf-step" style="margin-top:16px">3. Inicie a análise</p>
 <button class="clf-btn clf-start" id="clf-start" type="button" disabled>Iniciar análise</button>
 <p class="small muted" style="margin:8px 0 0">A declaração do modo (e da raça) fica registrada antes do resultado — sem espiar o ranking e declarar depois.</p>
-<p class="small muted" id="clf-status" style="margin-top:12px">Passo 2: envie uma foto ou ligue a câmera. Passo 3: inicie a análise.</p>
+<p class="small muted" id="clf-status" role="status" aria-live="polite" style="margin-top:12px">Passo 2: envie uma foto ou ligue a câmera. Passo 3: inicie a análise.</p>
 </div>
 <div class="card">
 <h3>Resultado</h3>
