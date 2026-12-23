@@ -48,9 +48,25 @@ header{padding:44px 0 8px;text-align:center}
 section{padding:28px 0}
 h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 10px}
 .lead{color:var(--muted);max-width:820px;margin:0 0 22px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
 .small{font-size:.9rem}.muted{color:var(--muted)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+/* Bloco curto de metodologia em destaque no topo (feedback de
+   23/12/2026: os 3 cards técnicos extensos ninguém lia). Compacto
+   de propósito — 2 a 4 linhas no desktop, sem roubar a primeira
+   tela nem empurrar o formulário no mobile. */
+.metodo-destaque{max-width:820px;margin:18px auto 0;padding:14px 18px;
+  background:var(--accent-soft);border:1px solid var(--accent);
+  border-left:6px solid var(--accent);border-radius:14px;
+  color:var(--accent-ink);text-align:left}
+@media(max-width:640px){.metodo-destaque{padding:12px 14px;font-size:.95rem}}
+/* Detalhamento técnico recolhido: mesmo desenho da FAQ, largura de
+   leitura. Fora da vista principal, presente no HTML. */
+.metodologia-detalhe{background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:14px 18px;max-width:820px}
+.metodologia-detalhe summary{font-weight:700;cursor:pointer;min-height:44px;
+  display:flex;align-items:center}
+.metodologia-detalhe summary h2{font-size:1.1rem;margin:0}
+.metodologia-detalhe h3{margin:18px 0 6px}
+.metodologia-detalhe p{margin:10px 0 2px;color:var(--muted)}
 .faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 10px}
 .faq summary{font-weight:700;cursor:pointer}
 .faq p{margin:10px 0 2px;color:var(--muted)}
