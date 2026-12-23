@@ -66,6 +66,16 @@
  *   - Interface: só roda se existir #rec-app no DOM e lê as raças de
  *     window.RC_RACAS. NENHUMA resposta do formulário sai do
  *     navegador: sem rede, sem cookies, sem localStorage de perfil.
+ *     Para o botão Voltar do navegador não jogar a pessoa no início
+ *     do formulário depois de ela abrir a página de uma raça
+ *     (feedback do Thiago em 23/12/2026), o estado da sessão
+ *     (respostas, etapa, lotes já revelados, rolagem) fica no
+ *     sessionStorage DESTA aba — some ao fechar a aba, nunca vai a
+ *     servidor — com um marcador leve por etapa no histórico
+ *     (History API), para voltar/avançar andarem pelas perguntas e
+ *     pelo resultado. Sem sessionStorage (ex.: file:// restrito), o
+ *     snapshot viaja no próprio marcador do histórico. Ver a seção
+ *     6.1 (persistência) e o comportamento em docs/decisoes.md.
  *     Os únicos eventos externos são contagens agregadas no GA4 via
  *     window.gtag, se ele existir (ver dispararEvento).
  *
@@ -1545,10 +1555,163 @@ function recomendar(racas, respostas) {
 }
 
 /* =====================================================================
+ * 6.1. PERSISTÊNCIA DA SESSÃO — voltar do navegador sem perder o
+ *      resultado (feedback do Thiago em 23/12/2026: abriu a página
+ *      de um card sugerido, clicou em Voltar e caiu no formulário).
+ *
+ *    O estado vive só nesta aba: sessionStorage (some ao fechar a
+ *    aba, nunca vai a servidor) + um marcador leve por etapa no
+ *    histórico do navegador (History API), para voltar/avançar
+ *    andarem pelas perguntas e pelo resultado. As respostas NÃO vão
+ *    no marcador quando há sessionStorage — assim "Refazer do zero"
+ *    apaga o estado salvo e entradas antigas do histórico não
+ *    ressuscitam respostas apagadas. Sem sessionStorage (file://
+ *    restrito, modo privado antigo), o snapshot viaja no marcador
+ *    como degradação graciosa: voltar continua funcionando, só o
+ *    refazer não alcança entradas antigas do histórico.
+ *
+ *    Funções puras/testáveis: snapshotEstado monta o objeto
+ *    serializável, restaurarSnapshot valida/normaliza o que voltou
+ *    (dado adulterado ou de versão antiga vira null ou é saneado,
+ *    nunca quebra a página) e criarPersistencia encapsula um
+ *    Storage qualquer (sessionStorage no navegador, fake nos
+ *    testes) com try/catch em tudo — armazenamento é conveniência,
+ *    nunca pode derrubar a ferramenta.
+ * ===================================================================== */
+var CHAVE_ESTADO_REC = 'racacerta-recomendador-estado-v1';
+var VERSAO_ESTADO_REC = 1;
+
+/* Primeira pergunta ainda sem resposta válida (orçamento é opcional
+   e não conta como pendência). -1 = formulário completo. */
+function primeiraPerguntaSemResposta(respostas) {
+  for (var i = 0; i < PERGUNTAS.length; i++) {
+    var p = PERGUNTAS[i];
+    if (p.id === 'orcamento') continue;
+    var v = (respostas || {})[p.id];
+    if (v === undefined || v === null || v === '' ||
+        (Array.isArray(v) && v.length === 0)) return i;
+  }
+  return -1;
+}
+
+/* Estado da interface -> objeto serializável (JSON). Cópia profunda
+   das respostas para o snapshot não mudar junto com o estado vivo. */
+function snapshotEstado(estado) {
+  if (!estado || typeof estado !== 'object') return null;
+  var respostas = {};
+  Object.keys(estado.respostas || {}).forEach(function (k) {
+    var v = estado.respostas[k];
+    respostas[k] = Array.isArray(v) ? v.slice() : v;
+  });
+  return {
+    v: VERSAO_ESTADO_REC,
+    respostas: respostas,
+    passo: estado.passo,
+    tela: estado.tela,
+    mostrarAte: estado.mostrarAte,
+    feedback: estado.feedback || null,
+    rolagem: estado.rolagem || 0,
+    eliminadasAbertas: !!estado.eliminadasAbertas
+  };
+}
+
+/* Objeto (ou JSON) salvo -> estado saneado, ou null se inutilizável.
+   Só aceita respostas de perguntas conhecidas com valores válidos;
+   etapa fora do intervalo é limitada; "resultado" com formulário
+   incompleto rebaixa para a primeira pergunta sem resposta. */
+function restaurarSnapshot(bruto) {
+  var obj = bruto;
+  if (typeof bruto === 'string') {
+    try { obj = JSON.parse(bruto); } catch (e) { return null; }
+  }
+  if (!obj || typeof obj !== 'object' || obj.v !== VERSAO_ESTADO_REC) return null;
+  if (!obj.respostas || typeof obj.respostas !== 'object' ||
+      Array.isArray(obj.respostas)) return null;
+
+  var respostas = {};
+  PERGUNTAS.forEach(function (p) {
+    var v = obj.respostas[p.id];
+    if (v === undefined || v === null) return;
+    var validos = p.opcoes.map(function (o) { return o.valor; });
+    if (Array.isArray(v)) {
+      var lista = v.filter(function (x) { return validos.indexOf(x) !== -1; });
+      if (lista.length) respostas[p.id] = p.multipla ? lista : lista[0];
+    } else if (validos.indexOf(v) !== -1) {
+      respostas[p.id] = v;
+    }
+    /* Valor inválido é descartado em silêncio: a pergunta volta a
+       ficar sem resposta, em vez de a página quebrar. */
+  });
+
+  var passo = Math.floor(Number(obj.passo));
+  if (!isFinite(passo)) passo = 0;
+  passo = Math.max(0, Math.min(PERGUNTAS.length - 1, passo));
+
+  var tela = obj.tela === 'resultado' ? 'resultado' : 'pergunta';
+  var pendente = primeiraPerguntaSemResposta(respostas);
+  if (tela === 'resultado' && pendente !== -1) {
+    tela = 'pergunta';
+    passo = pendente;
+  }
+
+  var mostrarAte = Math.ceil(Number(obj.mostrarAte) / 5) * 5;
+  if (!isFinite(mostrarAte) || mostrarAte < 5) mostrarAte = 5;
+  mostrarAte = Math.min(mostrarAte, 500);
+
+  var rolagem = Number(obj.rolagem);
+  if (!isFinite(rolagem) || rolagem < 0) rolagem = 0;
+
+  return {
+    respostas: respostas,
+    passo: passo,
+    tela: tela,
+    mostrarAte: mostrarAte,
+    feedback: ['sim', 'mais-ou-menos', 'nao'].indexOf(obj.feedback) !== -1
+      ? obj.feedback : null,
+    rolagem: rolagem,
+    eliminadasAbertas: !!obj.eliminadasAbertas
+  };
+}
+
+/* Persistência sobre um Storage (sessionStorage ou fake de teste).
+   disponivel() sonda com escrita real: em alguns contextos o objeto
+   existe mas setItem lança (file://, cota, modo privado). */
+function criarPersistencia(storage) {
+  var funciona = false;
+  try {
+    if (storage) {
+      storage.setItem(CHAVE_ESTADO_REC + '-sonda', '1');
+      storage.removeItem(CHAVE_ESTADO_REC + '-sonda');
+      funciona = true;
+    }
+  } catch (e) { funciona = false; }
+  return {
+    disponivel: function () { return funciona; },
+    salvar: function (estado) {
+      if (!funciona) return false;
+      try {
+        storage.setItem(CHAVE_ESTADO_REC, JSON.stringify(snapshotEstado(estado)));
+        return true;
+      } catch (e) { funciona = false; return false; }
+    },
+    carregar: function () {
+      if (!funciona) return null;
+      try { return restaurarSnapshot(storage.getItem(CHAVE_ESTADO_REC)); }
+      catch (e) { return null; }
+    },
+    limpar: function () {
+      if (!funciona) return;
+      try { storage.removeItem(CHAVE_ESTADO_REC); } catch (e) { /* idem */ }
+    }
+  };
+}
+
+/* =====================================================================
  * 7. INTERFACE (só no navegador, só se existir #rec-app).
  *
- *    Privacidade (desenho, seções 2 e 9.1): respostas vivem apenas na
- *    memória desta aba. Sem rede, sem cookie, sem localStorage. Os
+ *    Privacidade (desenho, seções 2 e 9.1): respostas vivem apenas
+ *    nesta aba (memória + sessionStorage; ver seção 6.1). Sem rede,
+ *    sem cookie, sem localStorage. Os
  *    únicos eventos externos são contagens agregadas no GA4, e nenhum
  *    deles carrega resposta do formulário:
  *      recomendador_concluido        (terminou o formulário)
@@ -1599,15 +1762,64 @@ function iniciarInterface() {
   var racas = (typeof window !== 'undefined' && Array.isArray(window.RC_RACAS))
     ? window.RC_RACAS : [];
 
-  /* Estado da sessão (memória apenas). */
+  /* Estado da sessão: memória + sessionStorage da aba + marcador
+     por etapa no histórico (seção 6.1). resultado é sempre
+     recalculado das respostas ao restaurar — determinístico, então
+     o ranking restaurado é exatamente o mesmo, sem re-disparar o
+     evento de conclusão no GA4. */
   var estado = {
     respostas: {},
     passo: 0,              /* índice em PERGUNTAS */
     tela: 'pergunta',      /* 'pergunta' | 'resultado' */
     mostrarAte: 5,         /* cards visíveis: 5 por vez (desenho, 8.1) */
     resultado: null,
-    feedback: null
+    feedback: null,
+    rolagem: 0,            /* scrollY do resultado, p/ voltar no lugar */
+    eliminadasAbertas: false,
+    profundidade: 0        /* entradas nossas empilhadas no histórico */
   };
+
+  var persistencia = criarPersistencia((function () {
+    try { return window.sessionStorage; } catch (e) { return null; }
+  })());
+
+  /* Rolagem é nossa: foco no título a cada pergunta e posição
+     restaurada no resultado; a restauração automática do navegador
+     brigaria com os dois. */
+  try { window.history.scrollRestoration = 'manual'; } catch (e) { /* opcional */ }
+
+  function salvarEstado() {
+    if (estado.tela === 'resultado') estado.rolagem = window.scrollY || 0;
+    persistencia.salvar(estado);
+  }
+
+  /* Marcador leve da etapa no histórico. Com sessionStorage, as
+     respostas NÃO vão no marcador (refazer apaga de verdade); sem
+     ele, o snapshot viaja aqui como degradação graciosa. Sem URL no
+     pushState/replaceState: funciona igual em https e file://. */
+  function registrarHistorico(substituir) {
+    try {
+      var marcador = {
+        rcRecomendador: 1,
+        passo: estado.passo,
+        tela: estado.tela,
+        mostrarAte: estado.mostrarAte,
+        profundidade: estado.profundidade
+      };
+      if (!persistencia.disponivel()) marcador.estado = snapshotEstado(estado);
+      if (substituir) window.history.replaceState(marcador, '');
+      else window.history.pushState(marcador, '');
+    } catch (e) { /* histórico é conveniência, nunca quebra a ferramenta */ }
+  }
+
+  /* Navegação interna que empilha etapa: avançar de pergunta, ver
+     resultado e editar respostas viram entradas do histórico, para
+     voltar/avançar do navegador andarem pelo fluxo. */
+  function empilharEtapa() {
+    estado.profundidade++;
+    salvarEstado();
+    registrarHistorico(false);
+  }
 
   if (racas.length === 0) {
     raiz.textContent = '';
@@ -1694,6 +1906,7 @@ function iniciarInterface() {
             .filter(function (e) { return e.checked; })
             .map(function (e) { return e.value; });
         }
+        salvarEstado();
         atualizarContinuar();
       });
       entradas.push(entrada);
@@ -1711,7 +1924,19 @@ function iniciarInterface() {
     voltar.type = 'button';
     voltar.disabled = estado.passo === 0;
     voltar.addEventListener('click', function () {
-      if (estado.passo > 0) { estado.passo--; renderizarPergunta(); }
+      if (estado.passo === 0) return;
+      /* Com etapas empilhadas, o Voltar interno é o voltar do
+         navegador (popstate renderiza a pergunta anterior e o
+         avançar continua possível). Sem pilha (ex.: página
+         recarregada no meio do formulário), anda na mão e só
+         atualiza o marcador. */
+      if (estado.profundidade > 0) window.history.back();
+      else {
+        estado.passo--;
+        renderizarPergunta();
+        salvarEstado();
+        registrarHistorico(true);
+      }
     });
     var continuar = el('button', 'rec-btn', estado.passo === total - 1 ? 'Ver meu resultado' : 'Continuar');
     continuar.type = 'button';
@@ -1720,7 +1945,9 @@ function iniciarInterface() {
     acoes.appendChild(continuar);
     caixa.appendChild(acoes);
     caixa.appendChild(el('p', 'rec-privacidade',
-      'Suas respostas ficam só no seu navegador: nada é enviado, salvo ou usado para perfil.'));
+      'Suas respostas ficam só nesta aba do seu navegador — guardadas apenas para você ' +
+      'poder voltar da página de uma raça sem perder o resultado, e apagadas ao fechar a aba. ' +
+      'Nada é enviado para servidor nem usado para perfil.'));
 
     raiz.appendChild(caixa);
     atualizarContinuar();
@@ -1740,12 +1967,16 @@ function iniciarInterface() {
       if (estado.passo < total - 1) {
         estado.passo++;
         renderizarPergunta();
+        empilharEtapa();
       } else {
         estado.resultado = recomendar(racas, estado.respostas);
         estado.mostrarAte = 5;
         estado.feedback = null;
+        estado.eliminadasAbertas = false;
+        estado.rolagem = 0;
         dispararEvento('recomendador_concluido');
         renderizarResultado();
+        empilharEtapa();
       }
     }
   }
@@ -1865,6 +2096,9 @@ function iniciarInterface() {
     var saiba = el('a', 'rec-btn rec-btn-alt rec-saiba-mais', 'Saiba mais sobre ' + raca.nome);
     saiba.href = '../racas/' + encodeURIComponent(raca.slug) + '/';
     saiba.addEventListener('click', function () {
+      /* Salva a posição exata antes de sair: voltar da página da
+         raça tem que pousar neste mesmo ponto do resultado. */
+      salvarEstado();
       dispararEvento('recomendador_saiba_mais', { raca: raca.slug });
     });
     card.appendChild(saiba);
@@ -1872,7 +2106,12 @@ function iniciarInterface() {
   }
 
   /* ---------- Tela de resultado ---------- */
-  function renderizarResultado() {
+  /* opcoes.restaurar: vindo do voltar/recarregar — sem foco forçado
+     no título (que puxaria a rolagem para o topo) e com a rolagem
+     restaurada para onde a pessoa estava. Sem opcoes, é chegada
+     nova: foco no título, como sempre. */
+  function renderizarResultado(opcoes) {
+    var restaurar = !!(opcoes && opcoes.restaurar);
     estado.tela = 'resultado';
     raiz.textContent = '';
     var res = estado.resultado;
@@ -1934,6 +2173,11 @@ function iniciarInterface() {
         estado.mostrarAte += 5;
         dispararEvento('recomendador_proximas5');
         renderizarResultado();
+        /* Lote revelado faz parte do estado: voltar da página de
+           uma raça mostra os mesmos cards, e o marcador da etapa
+           acompanha (replace, sem empilhar entrada nova). */
+        salvarEstado();
+        registrarHistorico(true);
       });
       raiz.appendChild(proximas);
     }
@@ -1941,6 +2185,11 @@ function iniciarInterface() {
     /* Eliminadas: recolhidas, com motivos — "ver mesmo assim". */
     if (res.eliminadas.length) {
       var detalhes = el('details', 'rec-eliminadas');
+      detalhes.open = !!estado.eliminadasAbertas;
+      detalhes.addEventListener('toggle', function () {
+        estado.eliminadasAbertas = detalhes.open;
+        salvarEstado();
+      });
       detalhes.appendChild(el('summary', null,
         'Fora da lista por incompatibilidade com suas respostas (' + res.eliminadas.length + ') — ver mesmo assim'));
       var listaElim = el('ul', 'rec-eliminadas-lista');
@@ -1962,12 +2211,26 @@ function iniciarInterface() {
     var acoes = el('div', 'rec-acoes');
     var editar = el('button', 'rec-btn rec-btn-alt', 'Editar respostas');
     editar.type = 'button';
-    editar.addEventListener('click', function () { estado.passo = 0; renderizarPergunta(); });
+    editar.addEventListener('click', function () {
+      /* Editar empilha etapa: voltar do navegador retorna ao
+         resultado, avançar volta à edição. */
+      estado.passo = 0;
+      renderizarPergunta();
+      empilharEtapa();
+    });
     var refazer = el('button', 'rec-btn rec-btn-alt', 'Refazer do zero');
     refazer.type = 'button';
     refazer.addEventListener('click', function () {
+      /* Refazer limpa o estado salvo de verdade: sessionStorage
+         apagado e marcador atual substituído pelo formulário
+         vazio. Entradas antigas do histórico não têm respostas
+         (só o marcador da etapa), então voltar não as ressuscita. */
       estado.respostas = {}; estado.passo = 0; estado.resultado = null;
+      estado.mostrarAte = 5; estado.feedback = null;
+      estado.rolagem = 0; estado.eliminadasAbertas = false;
+      persistencia.limpar();
       renderizarPergunta();
+      registrarHistorico(true);
     });
     acoes.appendChild(editar);
     acoes.appendChild(refazer);
@@ -1993,6 +2256,7 @@ function iniciarInterface() {
         estado.feedback = op.valor;
         dispararEvento('recomendador_feedback', { resposta: op.valor });
         renderizarResultado();
+        salvarEstado();
       });
       botoes.appendChild(b);
     });
@@ -2003,10 +2267,138 @@ function iniciarInterface() {
     }
     raiz.appendChild(feedback);
 
-    focarTitulo(titulo);
+    if (restaurar) {
+      /* Pousa onde a pessoa estava. As fotos têm aspect-ratio no
+         CSS, então a altura da grade já nasce reservada e a
+         rolagem não pula quando elas carregam. */
+      var destino = estado.rolagem || 0;
+      window.requestAnimationFrame(function () { window.scrollTo(0, destino); });
+    } else {
+      focarTitulo(titulo);
+    }
   }
 
-  renderizarPergunta();
+  /* ---------- Restauração: voltar, avançar e recarregar ---------- */
+  function aplicarSnapshot(snap) {
+    estado.respostas = snap.respostas;
+    estado.passo = snap.passo;
+    estado.tela = snap.tela;
+    estado.mostrarAte = snap.mostrarAte;
+    estado.feedback = snap.feedback;
+    estado.rolagem = snap.rolagem;
+    estado.eliminadasAbertas = snap.eliminadasAbertas;
+    /* Resultado recalculado, nunca salvo pronto: mesmo ranking,
+       sem evento de conclusão novo no GA4. */
+    estado.resultado = snap.tela === 'resultado'
+      ? recomendar(racas, estado.respostas) : null;
+  }
+
+  function renderizarEstadoAtual(restaurar) {
+    if (estado.tela === 'resultado' && estado.resultado) {
+      renderizarResultado({ restaurar: !!restaurar });
+    } else {
+      estado.tela = 'pergunta';
+      renderizarPergunta();
+    }
+  }
+
+  /* Voltar/avançar do navegador entre etapas nossas. O marcador
+     manda na etapa; as respostas vêm do sessionStorage (as mais
+     recentes — editar uma resposta e andar pelo histórico não
+     desfaz a edição, que é o comportamento esperado de formulário).
+     Entrada sem marcador nosso não é nossa: o navegador cuida. */
+  window.addEventListener('popstate', function (evento) {
+    var marcador = evento.state;
+    if (!marcador || marcador.rcRecomendador !== 1) return;
+    var snap = persistencia.carregar() || restaurarSnapshot(marcador.estado);
+    if (snap) {
+      aplicarSnapshot(snap);
+    } else {
+      /* Estado apagado (refazer do zero): voltar não ressuscita. */
+      estado.respostas = {}; estado.resultado = null; estado.feedback = null;
+      estado.mostrarAte = 5; estado.rolagem = 0; estado.eliminadasAbertas = false;
+    }
+    /* Sem snapshot (refazer apagou), a etapa do marcador não vale:
+       pousa na pergunta 1 vazia, não na última pergunta órfã. */
+    estado.passo = snap ? Math.max(0, Math.min(PERGUNTAS.length - 1,
+      Math.floor(Number(marcador.passo)) || 0)) : 0;
+    estado.tela = marcador.tela === 'resultado' && snap ? 'resultado' : 'pergunta';
+    if (estado.tela === 'resultado') {
+      estado.mostrarAte = Math.max(5, Math.floor(Number(marcador.mostrarAte)) || 5);
+      estado.resultado = recomendar(racas, estado.respostas);
+    }
+    estado.profundidade = Math.max(0, Math.floor(Number(marcador.profundidade)) || 0);
+    renderizarEstadoAtual(true);
+    salvarEstado();
+  });
+
+  /* Sair da página (página da raça, fechar, trocar de aba): salva
+     a posição e o estado mais recentes. */
+  window.addEventListener('pagehide', salvarEstado);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') salvarEstado();
+  });
+
+  /* Rolagem do resultado salva com respiro, para o avançar do
+     navegador também pousar no lugar certo. */
+  var timerRolagem = null;
+  window.addEventListener('scroll', function () {
+    if (estado.tela !== 'resultado') return;
+    window.clearTimeout(timerRolagem);
+    timerRolagem = window.setTimeout(salvarEstado, 150);
+  }, { passive: true });
+
+  /* Carga da página: restaura só quando a chegada é voltar/avançar
+     ou recarregar (marcador nosso no histórico ou tipo de
+     navegação). Chegada nova por link começa formulário novo e
+     limpa o estado anterior da aba — resultado velho não recebe
+     quem clicou em "Quero ter um cachorro" de novo. */
+  var marcadorAtual = null;
+  try {
+    if (window.history.state && window.history.state.rcRecomendador === 1) {
+      marcadorAtual = window.history.state;
+    }
+  } catch (e) { marcadorAtual = null; }
+  var tipoNavegacao = null;
+  try {
+    var entradas = window.performance &&
+      window.performance.getEntriesByType('navigation');
+    if (entradas && entradas[0]) tipoNavegacao = entradas[0].type;
+  } catch (e) { tipoNavegacao = null; }
+
+  var snapshotSalvo = persistencia.carregar() ||
+    (marcadorAtual ? restaurarSnapshot(marcadorAtual.estado) : null);
+  /* Link de volta a partir da página de uma raça também é retorno
+     ao resultado, não chegada nova. */
+  var veioDePaginaDeRaca = !!document.referrer &&
+    /\/racas\/[^/?#]+\/?([?#].*)?$/.test(document.referrer);
+  var deveRestaurar = !!snapshotSalvo &&
+    (!!marcadorAtual || tipoNavegacao === 'back_forward' ||
+     tipoNavegacao === 'reload' || veioDePaginaDeRaca);
+
+  if (deveRestaurar) {
+    aplicarSnapshot(snapshotSalvo);
+    if (marcadorAtual) {
+      estado.passo = Math.max(0, Math.min(PERGUNTAS.length - 1,
+        Math.floor(Number(marcadorAtual.passo)) || 0));
+      estado.profundidade = Math.max(0,
+        Math.floor(Number(marcadorAtual.profundidade)) || 0);
+      if (marcadorAtual.tela === 'resultado' && estado.tela === 'resultado') {
+        estado.mostrarAte = Math.max(5,
+          Math.floor(Number(marcadorAtual.mostrarAte)) || estado.mostrarAte);
+      } else if (marcadorAtual.tela !== 'resultado') {
+        estado.tela = 'pergunta';
+        estado.resultado = null;
+      }
+    }
+    renderizarEstadoAtual(true);
+    salvarEstado();
+    registrarHistorico(true);
+  } else {
+    persistencia.limpar();
+    renderizarPergunta();
+    registrarHistorico(true);
+  }
 }
 
 /* =====================================================================
@@ -2021,7 +2413,12 @@ var RCRecomendador = {
   normalizarRespostas: normalizarRespostas,
   motivosEliminacao: motivosEliminacao,
   avaliarRaca: avaliarRaca,
-  recomendar: recomendar
+  recomendar: recomendar,
+  CHAVE_ESTADO_REC: CHAVE_ESTADO_REC,
+  snapshotEstado: snapshotEstado,
+  restaurarSnapshot: restaurarSnapshot,
+  criarPersistencia: criarPersistencia,
+  primeiraPerguntaSemResposta: primeiraPerguntaSemResposta
 };
 if (typeof window !== 'undefined') window.RCRecomendador = RCRecomendador;
 if (typeof module !== 'undefined' && module.exports) module.exports = RCRecomendador;
