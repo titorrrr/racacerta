@@ -3,8 +3,8 @@
  * na minha casa?" (motor de pontuação + interface).
  *
  * Propósito
- *   A partir de 17 respostas sobre moradia, rotina e preferências
- *   (16 + orçamento opcional; segundo feedback do Thiago em
+ *   A partir de 18 respostas sobre moradia, rotina e preferências
+ *   (17 + orçamento opcional; segundo feedback do Thiago em
  *   23/12/2026 acrescentou porte preferido, dentro/fora de casa,
  *   adestramento e aparência, e deu granularidade à moradia; o
  *   feedback seguinte, no mesmo dia — "TEMPERATURA da cidade onde
@@ -13,7 +13,14 @@
  *   acrescentou a longevidade, também exibida nos cards; e o
  *   seguinte observou que a serra fluminense, fria sem geada nem
  *   neve na rotina, não cabia nas faixas de clima — a pergunta
- *   ganhou a faixa intermediária "frio de serra"),
+ *   ganhou a faixa intermediária "frio de serra"; e a pergunta
+ *   seguinte, ainda em 23/12/2026 — "quais respostas estão ativando
+ *   o SRD no topo?" — mostrou o vira-lata liderando perfis demais
+ *   pela ficha genérica, e o formulário ganhou a pergunta direta se
+ *   a pessoa aceita SRD nas indicações; e a decisão seguinte, no
+ *   mesmo dia, tirou o SRD do ranking de vez: ele aparece num bloco
+ *   de destaque de adoção logo acima dos cards — sem posição, sem
+ *   barrinha e sem "saiba mais" — para quem aceita adoção),
  *   ordenar as raças da base por compatibilidade com o que a pessoa
  *   respondeu, explicando em português de leigo por que cada raça
  *   entrou (pontos a favor), onde ela perde pontos (atenções) e quais
@@ -55,9 +62,12 @@
  *   - Respostas: { moradia, clima, portePreferido, dentroFora, solidao,
  *       exercicio, criancas, outrosAnimais, alergia, pelo, latido,
  *       experiencia, adestramento, objetivo, aparencia, longevidade,
- *       orcamento? }
+ *       aceitaSrd, orcamento? }
  *       com os valores definidos em PERGUNTAS abaixo (orcamento é
- *       opcional; ausente ou 'pular' = sem pontuação de custo).
+ *       opcional; ausente ou 'pular' = sem pontuação de custo;
+ *       aceitaSrd ausente = 'tanto-faz': o bloco de destaque de
+ *       adoção aparece; 'nao' esconde até o bloco. O SRD nunca entra
+ *       no ranking, responda a pessoa o que responder).
  *       Perguntas de múltipla escolha (portePreferido, criancas,
  *       outrosAnimais, alergia, objetivo e aparencia — feedbacks do
  *       Thiago em 23/12/2026) chegam como ARRAY de valores; o motor
@@ -94,7 +104,11 @@
  *
  * Saídas
  *   - recomendar(racas, respostas) devolve
- *     { resultados, eliminadas, melhorScore, totalEmpateTecnico }.
+ *     { resultados, eliminadas, melhorScore, totalEmpateTecnico,
+ *       mostrarAdocao }. O SRD (porte 'variavel') nunca entra em
+ *     resultados nem em eliminadas: mostrarAdocao diz à interface
+ *     se o bloco de destaque de adoção aparece acima dos cards
+ *     (aceitaSrd 'sim'/'tanto-faz'/ausente) ou não ('nao').
  *     Cada item: { raca, score (inteiro 0–100), pros[2–3],
  *     atencoes[1–2], eliminada, motivosEliminacao[], empateTecnico,
  *     posicao (1-based nos resultados; null nas eliminadas),
@@ -380,6 +394,32 @@ var PERGUNTAS = [
     ]
   },
   {
+    /* Aceita SRD (decisões do Thiago em 23/12/2026, em duas
+       etapas): primeiro a investigação "quais respostas estão
+       ativando o SRD no topo?" mostrou o vira-lata em 1º em ~39% de
+       4.000 perfis sintéticos e no top-5 em ~89% — ficha sem
+       fraqueza registrada (nenhuma nota 1–2), bônus estruturais do
+       porte 'variavel' e imunidade a todos os hard filters fazem
+       dele um coringa que quase nunca perde; a resposta foi
+       perguntar. Depois, no mesmo dia, a decisão final: o SRD não
+       aparece nos cards de rankeamento — aparece logo acima, em
+       bloco de destaque de adoção, sem posição, sem barrinha e sem
+       "saiba mais", para mostrar que o site é responsável diante
+       dos muitos cães em abrigos no Brasil. Quem diz "não" não vê
+       nem o destaque, sem constrangimento; quem diz "sim" ou
+       "tanto faz" vê o bloco acima das raças rankeadas. Fica no
+       bloco do desejo, entre longevidade e orçamento: é preferência
+       sobre a indicação, não sobre a rotina. */
+    id: 'aceitaSrd',
+    titulo: 'Você consideraria adotar um vira-lata (SRD)?',
+    ajuda: 'SRD é o cachorro sem raça definida, o mais comum do Brasil, adotado em ONG, feira ou direto de quem resgatou. Ele não entra no ranking das raças: aparece num destaque de adoção logo acima do resultado, porque adotando adulto você escolhe tamanho, temperamento e pelagem conhecendo o cão. Se preferir só raças definidas, nem o destaque aparece.',
+    opcoes: [
+      { valor: 'sim', rotulo: 'Sim, quero ver', descricao: 'Adoção é uma possibilidade real para mim' },
+      { valor: 'tanto-faz', rotulo: 'Tanto faz', descricao: 'Pode mostrar o destaque de adoção acima das raças' },
+      { valor: 'nao', rotulo: 'Não, só raças definidas', descricao: 'Sem destaque de adoção: só raças com padrão e origem conhecidos' }
+    ]
+  },
+  {
     id: 'orcamento',
     titulo: 'Orçamento mensal para o cachorro (opcional)',
     ajuda: 'Ração, tosa e veterinário: raça grande ou de pelo exigente custa mais. Pode pular.',
@@ -503,6 +543,10 @@ function normalizarRespostas(respostas) {
      inventa preferência: a dimensão sai da conta, como se a pessoa
      tivesse dito que não se importa. */
   if (!copia.longevidade) copia.longevidade = 'nao-me-importo';
+  /* Sem aceitaSrd declarado (resposta anterior à pergunta), o SRD
+     compete normalmente, como antes de a pergunta existir: ausência
+     não é recusa. */
+  if (!copia.aceitaSrd) copia.aceitaSrd = 'tanto-faz';
   PERGUNTAS.forEach(function (p) {
     if (!p.multipla) return;
     var bruto = copia[p.id];
@@ -1492,7 +1536,7 @@ function validarRespostas(respostas) {
       /* Orçamento sempre foi opcional; as perguntas do segundo
          feedback também aceitam ausência (padrão neutro na
          normalização), para respostas antigas continuarem válidas. */
-      if (['orcamento', 'clima', 'portePreferido', 'dentroFora', 'adestramento', 'aparencia', 'longevidade']
+      if (['orcamento', 'clima', 'portePreferido', 'dentroFora', 'adestramento', 'aparencia', 'longevidade', 'aceitaSrd']
           .indexOf(p.id) !== -1) return;
       throw new TypeError('recomendador: falta a resposta de "' + p.id + '".');
     }
@@ -1560,7 +1604,21 @@ function avaliarRaca(raca, respostasBrutas) {
    resultado determinístico (mesma entrada, mesma saída). */
 function recomendar(racas, respostas) {
   validarRespostas(respostas);
-  var avaliadas = (racas || []).map(function (raca) { return avaliarRaca(raca, respostas); });
+  /* O SRD não aparece nos cards de rankeamento (decisão do Thiago
+     em 23/12/2026, substituindo o caminho de ajustar bônus/ficha):
+     ele sai da avaliação inteira em qualquer perfil — fora do
+     ranking, fora das próximas 5 e fora da seção de eliminadas —
+     e vira bloco de destaque de adoção logo acima dos cards, sem
+     posição nem barrinha. Quem responde "não, só raças definidas"
+     não vê nem o destaque; "sim", "tanto faz" e resposta antiga
+     sem a pergunta veem o bloco. A identificação é estrutural:
+     porte 'variavel' é só o SRD na base. A contagem de raças
+     exibidas se ajusta sozinha (a UI conta resultados.length). */
+  var normalizadas = normalizarRespostas(respostas);
+  var candidatas = (racas || []).filter(function (raca) {
+    return raca.porte !== 'variavel';
+  });
+  var avaliadas = candidatas.map(function (raca) { return avaliarRaca(raca, respostas); });
   function ordenar(a, b) {
     if (b.score !== a.score) return b.score - a.score;
     return String(a.raca.nome).localeCompare(String(b.raca.nome), 'pt-BR');
@@ -1583,7 +1641,11 @@ function recomendar(racas, respostas) {
     resultados: resultados,
     eliminadas: eliminadas,
     melhorScore: melhorScore,
-    totalEmpateTecnico: totalEmpate
+    totalEmpateTecnico: totalEmpate,
+    /* Bloco de destaque de adoção acima dos cards: aparece para
+       quem aceita SRD ('sim'/'tanto-faz'/resposta antiga) e some
+       para quem disse 'nao' — sem card escondido nem sermão. */
+    mostrarAdocao: normalizadas.aceitaSrd !== 'nao'
   };
 }
 
@@ -1760,6 +1822,9 @@ function criarPersistencia(storage) {
  *    únicos eventos externos são contagens agregadas no GA4, e nenhum
  *    deles carrega resposta do formulário:
  *      recomendador_concluido        (terminou o formulário)
+ *      recomendador_adocao_exibido   (concluiu vendo o bloco de
+ *                                     adoção; só na conclusão, nunca
+ *                                     na restauração pelo voltar)
  *      recomendador_proximas5        (pediu o lote seguinte)
  *      recomendador_saiba_mais       { raca: slug }
  *      recomendador_feedback         { resposta: 'sim'|'mais-ou-menos'|'nao' }
@@ -2143,6 +2208,9 @@ function iniciarInterface() {
         estado.eliminadasAbertas = false;
         estado.rolagem = 0;
         dispararEvento('recomendador_concluido');
+        if (estado.resultado.mostrarAdocao) {
+          dispararEvento('recomendador_adocao_exibido');
+        }
         renderizarResultado();
         empilharEtapa();
       }
@@ -2281,6 +2349,60 @@ function iniciarInterface() {
     return card;
   }
 
+  /* ---------- Bloco de destaque de adoção (SRD fora do ranking) ----------
+     Decisão do Thiago em 23/12/2026: o vira-lata não aparece nos
+     cards de rankeamento; aparece logo acima, com destaque, para
+     mostrar que o site é responsável — o Brasil tem muitos cães
+     esperando em abrigos, e adoção é a oportunidade de salvar uma
+     vida escolhendo tamanho, temperamento e pelagem conhecendo o
+     cão. Não é um card de raça disfarçado: sem posição, sem
+     barrinha de compatibilidade, sem "saiba mais" e sem link por
+     enquanto (o futuro "conheça os melhores institutos para
+     adoção responsável" entra aqui quando existir, sem link morto
+     nem promessa vazia no ar). Texto qualitativo, sem número de
+     abrigos/cães que não possamos sustentar com fonte; tom
+     caloroso, sem culpa nem sermão. Quem respondeu "não, só raças
+     definidas" não vê nem o bloco (recomendar devolve
+     mostrarAdocao=false). */
+  function renderizarBlocoAdocao() {
+    var bloco = el('aside', 'rec-adocao');
+    bloco.setAttribute('aria-label', 'Adoção de vira-lata (SRD)');
+
+    /* Foto do SRD da base, só ilustração do bloco — sem link, nem
+       no crédito (autor e licença em texto, como nos cards). Sem
+       foto na base, o bloco funciona só com texto. */
+    var srd = null;
+    racas.forEach(function (raca) {
+      if (raca.porte === 'variavel') srd = raca;
+    });
+    if (srd && srd.foto && srd.foto.src) {
+      var figura = el('figure', 'rec-adocao-foto');
+      var img = document.createElement('img');
+      img.src = '../' + srd.foto.src;
+      img.alt = 'Vira-lata caramelo, o cachorro sem raça definida mais comum do Brasil';
+      img.loading = 'lazy';
+      figura.appendChild(img);
+      if (srd.foto.autor || srd.foto.licenca) {
+        figura.appendChild(el('figcaption', 'rec-credito',
+          'Foto: ' + [srd.foto.autor, srd.foto.licenca].filter(Boolean).join(' · ')));
+      }
+      bloco.appendChild(figura);
+    }
+
+    var textos = el('div', 'rec-adocao-textos');
+    textos.appendChild(el('p', 'rec-adocao-selo', 'Antes do ranking, um convite'));
+    textos.appendChild(el('h3', 'rec-adocao-titulo',
+      'E um vira-lata adotado?'));
+    textos.appendChild(el('p', 'rec-adocao-texto',
+      'O SRD — sem raça definida — é o cachorro mais comum do Brasil, e os abrigos e ONGs do país estão cheios deles esperando uma família. ' +
+      'Adotar é salvar uma vida e, de quebra, escolher com os olhos abertos: em ONG, feira de adoção ou lar temporário, você conhece o cão adulto e escolhe o tamanho, o temperamento e a pelagem que cabem na sua casa — sem surpresa de filhote que cresce diferente do esperado.'));
+    textos.appendChild(el('p', 'rec-adocao-texto',
+      'Por isso ele não compete no ranking abaixo: não é uma raça a mais na lista, é outro caminho para ter um cachorro. ' +
+      'Se fizer sentido para você, visite um abrigo ou ONG da sua cidade e conheça os cães pessoalmente — a conexão costuma decidir melhor que qualquer percentual.'));
+    bloco.appendChild(textos);
+    return bloco;
+  }
+
   /* ---------- Tela de resultado ---------- */
   /* opcoes.restaurar: vindo do voltar do navegador ou do clique em
      retomar — rolagem restaurada para a posição exata salva no
@@ -2332,6 +2454,11 @@ function iniciarInterface() {
         'Nenhuma raça combinou forte com as suas respostas (a melhor ficou em ' + res.melhorScore + '%). ' +
         'Isso costuma indicar rotina apertada para um cachorro agora, ou respostas que vale rever. O ranking abaixo é o melhor encaixe disponível, não um vencedor folgado.'));
     }
+
+    /* Destaque de adoção logo acima dos cards do ranking (decisão
+       do Thiago em 23/12/2026) — só para quem aceitou SRD na
+       pergunta; "não" não vê nem o bloco. */
+    if (res.mostrarAdocao) raiz.appendChild(renderizarBlocoAdocao());
 
     if (res.totalEmpateTecnico > 1) {
       raiz.appendChild(el('p', 'rec-empate-nota',
