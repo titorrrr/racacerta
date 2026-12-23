@@ -1,0 +1,193 @@
+/*
+ * RaçaCerta — estilos da página do recomendador (app/qual-raca/).
+ *
+ * Propósito
+ *   Identidade visual idêntica à home (app/index.html): mesmos tokens
+ *   (--bg #f6f3ec, --surface #fffdf8, --accent #0e6e5c, --amber
+ *   #c47b12 etc.), mesma tipografia e mesmos componentes de página
+ *   (wrap, logo, tagline, pills, faq, footer). As classes rec-* são o
+ *   contrato com js/recomendador.js — não renomear sem mexer lá.
+ *
+ * Entradas/saídas
+ *   Folha única da página qual-raca/index.html; nenhum estilo inline
+ *   de layout lá, exceto largura das barras (dado, não desenho).
+ *
+ * Responsivo (requisito do projeto: mobile a ultrawide)
+ *   Cards: 1 coluna no mobile, 2 no tablet (>=640px), 3 no desktop
+ *   (>=1024px); .wrap com largura máxima legível (1120px, 1240px em
+ *   ultrawide >=1920px, como a home). Opções do formulário: 1 coluna
+ *   no mobile, 2 a partir de 640px.
+ *
+ * Acessibilidade
+ *   Foco visível âmbar, contraste dos tokens da home, barra de
+ *   compatibilidade nunca só por cor (comprimento + número + palavra
+ *   no HTML; gradiente vermelho→âmbar→verde é reforço) e
+ *   prefers-reduced-motion sem transições.
+ */
+
+/* Tokens: cópia fiel da home para as duas páginas parecerem o mesmo
+   site. Se a home mudar a paleta, atualizar aqui também. */
+:root{
+  --bg:#f6f3ec; --surface:#fffdf8; --surface2:#efe9db; --line:#ddd3bf;
+  --ink:#1d2a26; --muted:#5c6b64; --accent:#0e6e5c; --accent-ink:#084c3f;
+  --accent-soft:#dcefe8; --amber:#c47b12; --warn-bg:#fbeed3; --warn:#7a4d08;
+  --danger:#b3402a;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{padding:44px 0 8px;text-align:center}
+.logo{font-size:clamp(2.4rem,6vw,4rem);font-weight:800;letter-spacing:-.02em;margin:0}
+.logo a{color:inherit;text-decoration:none}
+.logo b{color:var(--accent)}
+.tagline{font-size:clamp(1.05rem,2.6vw,1.35rem);color:var(--muted);max-width:760px;margin:10px auto 0}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 6px;padding:0;list-style:none}
+.pills li{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.92rem}
+section{padding:28px 0}
+h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 10px}
+.lead{color:var(--muted);max-width:820px;margin:0 0 22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.small{font-size:.9rem}.muted{color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 10px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{margin:10px 0 2px;color:var(--muted)}
+footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center}
+.voltar-classificador{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;
+  padding:10px 18px;border-radius:999px;border:1px solid var(--accent);
+  color:var(--accent-ink);font-weight:700;text-decoration:none;background:var(--surface)}
+.voltar-classificador:hover{background:var(--accent-soft)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(min-width:1920px){.wrap{max-width:1240px}}
+
+/* --- Formulário passo a passo (contrato com js/recomendador.js) --- */
+.rec-form{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px;max-width:820px;margin:0 auto}
+.rec-progresso-texto{margin:0 0 6px;font-weight:700;color:var(--accent-ink)}
+.rec-progresso-trilho{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.rec-progresso-fill{display:block;height:100%;background:var(--accent);
+  border-radius:999px;transition:width .35s ease}
+.rec-pergunta-titulo{margin:20px 0 6px}
+.rec-pergunta-titulo:focus{outline:none} /* foco programático: sem anel, o título é o destino */
+.rec-pergunta-ajuda{color:var(--muted);margin:0 0 18px;max-width:640px}
+.rec-opcoes{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.rec-opcoes{grid-template-columns:1fr 1fr}}
+.rec-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap}
+.rec-opcao{display:flex;gap:12px;align-items:flex-start;min-height:56px;
+  padding:14px 16px;border:2px solid var(--line);border-radius:14px;
+  background:var(--surface2);cursor:pointer}
+.rec-opcao:hover{border-color:var(--accent)}
+.rec-opcao input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.rec-opcao:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.rec-opcao:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:2px}
+.rec-opcao-textos b{display:block}
+.rec-opcao-desc{display:block;color:var(--muted);font-size:.9rem}
+.rec-opcao:has(input:checked) .rec-opcao-desc{color:var(--accent-ink)}
+.rec-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.rec-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+  padding:11px 22px;border-radius:999px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer;
+  text-decoration:none}
+.rec-btn.alt,.rec-btn.rec-btn-alt{background:transparent;color:var(--accent-ink)}
+.rec-btn:disabled{opacity:.45;cursor:not-allowed}
+.rec-privacidade{color:var(--muted);font-size:.9rem;margin:14px 0 0}
+
+/* --- Resultado: avisos, grade de cards, eliminadas, feedback --- */
+.rec-resultado-titulo:focus{outline:none}
+.rec-resultado-intro{color:var(--muted);max-width:820px;margin:0 0 18px}
+.rec-aviso{border-radius:14px;padding:14px 18px;margin:0 0 16px;font-weight:600;max-width:820px}
+.rec-aviso-bemestar,.rec-aviso-fraco{background:var(--warn-bg);color:var(--warn)}
+.rec-aviso-erro{background:var(--warn-bg);color:var(--warn)}
+.rec-empate-nota{background:var(--accent-soft);color:var(--accent-ink);
+  border-radius:14px;padding:12px 16px;margin:0 0 16px;font-weight:600;max-width:820px}
+.rec-grade{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:640px){.rec-grade{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.rec-grade{grid-template-columns:repeat(3,1fr)}}
+.rec-card{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px}
+.rec-card-topo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:28px}
+.rec-posicao{display:inline-flex;align-items:center;justify-content:center;
+  min-width:36px;height:28px;padding:0 10px;border-radius:999px;
+  background:var(--accent);color:#fff;font-weight:800}
+.rec-selo-empate{background:var(--accent-soft);color:var(--accent-ink);
+  border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700}
+.rec-foto{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--surface2)}
+.rec-foto-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;color:var(--accent-ink);border:2px dashed var(--line)}
+.rec-placeholder-pata{font-size:2.6rem;line-height:1}
+.rec-placeholder-inicial{font-size:2rem;font-weight:800;line-height:1}
+.rec-credito{color:var(--muted);font-size:.8rem;margin:0}
+.rec-card-nome{margin:4px 0 0;font-size:1.35rem}
+.rec-card-meta{color:var(--muted);font-weight:600;margin:0}
+.rec-card-resumo{color:var(--muted);margin:0}
+.rec-barra-wrap{margin-top:6px}
+.rec-barra-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.rec-barra{height:16px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:6px}
+.rec-barra-fill{display:block;height:100%;border-radius:999px;background-color:var(--accent);
+  /* Gradiente na escala inteira (vermelho→âmbar→verde): --rec-score
+     (inline, vindo do JS) estica o fundo para a cor da ponta refletir
+     o valor. Reforço visual apenas: comprimento, número e palavra
+     comunicam sem depender de cor. */
+  background-image:linear-gradient(90deg,var(--danger),var(--amber) 55%,var(--accent));
+  background-size:calc(100% * 100 / var(--rec-score,100)) 100%;
+  background-repeat:no-repeat;transition:width .4s ease}
+.rec-barra-rotulo{margin:6px 0 0;font-weight:700;color:var(--accent-ink)}
+.rec-lista h4{margin:10px 0 4px;font-size:.95rem}
+.rec-lista ul{margin:0;padding-left:20px}
+.rec-lista li{margin:0 0 4px}
+.rec-pros li::marker{color:var(--accent)}
+.rec-atencoes li::marker{color:var(--amber)}
+.rec-presenca{border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+  background:var(--surface2);font-size:.92rem;margin-top:8px}
+.rec-presenca-1{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.rec-presenca-3{background:var(--warn-bg);color:var(--warn);border-color:var(--amber)}
+.rec-presenca-alerta{margin:8px 0 0;font-weight:700}
+.rec-presenca-fonte{margin:8px 0 0;font-size:.85rem;opacity:.85}
+.rec-saiba-mais{margin-top:auto;align-self:flex-start}
+.rec-proximas{margin-top:20px}
+.rec-eliminadas{background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:14px 18px;margin-top:22px;max-width:820px}
+.rec-eliminadas summary{font-weight:700;cursor:pointer}
+.rec-eliminadas-lista{margin:12px 0 4px;padding-left:20px}
+.rec-eliminadas-lista>li{margin-bottom:12px}
+.rec-eliminada-score{color:var(--muted)}
+.rec-feedback{margin-top:26px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px;max-width:820px}
+.rec-feedback-pergunta{font-weight:700;margin:0 0 12px}
+.rec-feedback-botoes{display:flex;flex-wrap:wrap;gap:10px}
+.rec-feedback-sel{background:var(--accent) !important;color:#fff !important}
+.rec-feedback-obrigado{color:var(--muted);margin:12px 0 0}
+
+/* Movimento reduzido: barras aparecem prontas, sem deslizar. */
+@media(prefers-reduced-motion:reduce){
+  .rec-progresso-fill,.rec-barra-fill{transition:none}
+}
+@media print{
+  .rec-acoes,.rec-proximas,.rec-feedback,.voltar-classificador{display:none}
+  .rec-card{break-inside:avoid}
+}
+
+/* --- Páginas de raça (racas/<slug>/, geradas por gerar_paginas.py) --- */
+.topo{padding:28px 0 4px;text-align:center}
+.topo .marca{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin:0}
+.topo .marca a{color:var(--ink);text-decoration:none}
+.topo .marca b{color:var(--accent)}
+.topo nav{color:var(--muted);font-size:.95rem;margin-top:6px}
+.topo nav a{color:var(--accent-ink);font-weight:600}
+main section{padding:18px 0}
+.raca-foto{margin:18px 0}
+.raca-foto img{width:100%;max-height:460px;object-fit:cover;border-radius:var(--radius);border:1px solid var(--line)}
+.raca-foto figcaption{color:var(--muted);font-size:.85rem;margin-top:6px}
+.tabela-rolavel{overflow-x:auto}
+table.ficha{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+table.ficha caption{text-align:left;padding:10px 14px}
+table.ficha th,table.ficha td{padding:9px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+table.ficha th[scope=row]{font-weight:600;white-space:nowrap}
+.nivel{display:inline-flex;align-items:center;gap:8px}
+.nivel-barra{display:inline-block;width:110px;height:12px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.nivel-barra i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.aviso{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:14px 18px;font-weight:600}
+@media(max-width:640px){.nivel-barra{width:70px}table.ficha th,table.ficha td{padding:8px 10px}}
