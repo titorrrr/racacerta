@@ -1,0 +1,7 @@
+# RaçaCerta — tudo público e indexável; o modelo (js/) pode ser
+# rastreado, mas não precisa: ele só é baixado sob demanda pelo
+# navegador de quem clica em "Iniciar análise".
+User-agent: *
+Allow: /
+
+Sitemap: https://racacerta.com.br/sitemap.xml

@@ -52,8 +52,8 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RaçaCerta — Qual é a raça desse cachorro?</title>
-<meta name="description" content="Identificação de 330 raças de cães por foto, vídeo ou câmera, direto no navegador, com Índice de Dominância Relativa e confiança calibrada em testes. A foto não sai do seu aparelho.">
+<title>RaçaCerta — Descubra a raça do seu cachorro por foto, grátis</title>
+<meta name="description" content="Descubra a raça do seu cachorro por foto, vídeo ou câmera, grátis e sem instalar nada: 330 raças, confiança calibrada em testes e análise 100% no navegador.">
 <meta property="og:title" content="RaçaCerta — Qual é a raça desse cachorro?">
 <meta property="og:description" content="330 raças, foto/vídeo/câmera, dois modos de análise e confiança calibrada. Roda no seu navegador: a foto não sai do aparelho.">
 <meta property="og:type" content="website">
@@ -63,7 +63,33 @@
 <meta property="og:image" content="https://racacerta.com.br/og-image.png">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐕%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://racacerta.com.br/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0e6e5c">
+<meta property="og:site_name" content="RaçaCerta">
+<meta name="twitter:title" content="RaçaCerta — Qual é a raça desse cachorro?">
+<meta name="twitter:description" content="Descubra a raça do seu cachorro por foto, vídeo ou câmera: 330 raças, confiança calibrada e análise 100% no navegador, sem enviar a foto.">
+<meta name="twitter:image" content="https://racacerta.com.br/og-image.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://www.googletagmanager.com">
+<!--
+  Dados estruturados (schema.org) para buscadores entenderem a página:
+  WebApplication descreve a ferramenta gratuita; FAQPage espelha
+  exatamente as perguntas e respostas visíveis na seção #perguntas
+  (nunca prometer no código o que não está no texto da página).
+-->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"RaçaCerta","url":"https://racacerta.com.br/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"pt-BR","description":"Identificação de 330 raças de cães por foto, vídeo ou câmera, direto no navegador, com confiança calibrada em testes. A foto não sai do aparelho.","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"featureList":"330 raças; foto, vídeo e câmera; dois modos de análise; Índice de Dominância Relativa; análise 100% no navegador"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Como descobrir a raça do meu cachorro por foto?","acceptedAnswer":{"@type":"Answer","text":"Envie uma foto nítida do cão inteiro, de preferência de perfil e com boa luz, ou um vídeo curto de vários ângulos. O RaçaCerta compara a imagem com 330 raças e mostra as cinco mais prováveis, com percentuais e um selo de acerto calibrado em testes. A análise roda no seu navegador e a foto não é enviada para servidor algum."}},
+{"@type":"Question","name":"O RaçaCerta funciona com vira-lata (SRD)?","acceptedAnswer":{"@type":"Answer","text":"Funciona como leitura de semelhança visual: o resultado mostra com quais raças os traços do seu cão mais se parecem. Percentuais não são composição genética — um vira-lata pode parecer com raças que não estão na ancestralidade dele. Resultado espalhado entre várias raças costuma indicar mistura. Para composição genética real, só teste de DNA."}},
+{"@type":"Question","name":"A análise é um teste de DNA ou comprova pedigree?","acceptedAnswer":{"@type":"Answer","text":"Não. É uma estimativa estatística a partir de padrões visuais, calibrada em 2.985 fotos de teste. Ela não substitui teste genético, pedigree nem avaliação de especialista."}},
+{"@type":"Question","name":"Preciso instalar aplicativo ou pagar?","acceptedAnswer":{"@type":"Answer","text":"Não. O RaçaCerta é gratuito, roda direto no navegador do celular ou do computador, sem cadastro, e a foto, o vídeo e a imagem da câmera nunca saem do seu aparelho."}},
+{"@type":"Question","name":"Por que o resultado às vezes vem espalhado entre várias raças?","acceptedAnswer":{"@type":"Answer","text":"Confiança espalhada costuma indicar mistura de raças, raça fora das 330 do modelo, foto atípica (pose, luz, filhote) ou raças muito parecidas entre si. Nesses casos, um vídeo de vários ângulos tende a concentrar melhor o resultado."}}
+]}]}
+</script>
 <style>
 /* Identidade própria do RaçaCerta: verde-petróleo + âmbar, cartões
    claros sobre fundo quente. Variáveis centralizadas para tema único. */
@@ -148,6 +174,13 @@ h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 10px}
 .nums .card{text-align:center}
 .nums b{display:block;font-size:2rem;color:var(--accent-ink)}
 footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center}
+
+/* --- Conteúdo textual / FAQ (SEO e leitura humana) --- */
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 10px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{margin:10px 0 2px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 @media(min-width:1920px){.wrap{max-width:1240px}}
 </style>
 </head>
@@ -222,6 +255,32 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
     <div class="card"><b>97,2%</b>de acerto na faixa mais forte<br><span class="small muted">selo calibrado por faixa de resultado</span></div>
   </div>
   <p class="small muted" style="margin-top:16px">Projeto prático nascido nas primeiras aulas de uma pós-graduação em Engenharia de IA Aplicada, a partir de uma aula de Teachable Machine — e crescido bem além dela. Percentuais são semelhança visual entre as raças conhecidas, não composição genética: não substituem pedigree nem avaliação de especialista.</p>
+</div></section>
+
+
+<section id="como-funciona"><div class="wrap">
+  <h2>Como identificar a raça de um cachorro por foto</h2>
+  <p class="lead">O RaçaCerta é um identificador de raça de cachorro gratuito e online: você envia uma foto, um vídeo ou usa a câmera, e uma rede neural treinada com dezenas de milhares de imagens compara os traços visíveis do cão — formato da cabeça e das orelhas, focinho, pelagem, porte e proporções do corpo — com <strong>330 raças</strong> reconhecidas. O resultado mostra as cinco raças mais prováveis, com percentuais.</p>
+  <div class="cols">
+    <div class="card"><h3>1. Foto boa, resultado melhor</h3><p class="muted">Cão inteiro no quadro, de perfil e de frente, boa luz e fundo simples. Filhotes mudam muito ao crescer, então o resultado neles é mais incerto. Um vídeo curto de vários ângulos reduz o erro de uma foto única.</p></div>
+    <div class="card"><h3>2. Confiança que dá para ler</h3><p class="muted">Em vez de um percentual solto, o selo mostra o acerto medido em testes para resultados parecidos com o seu: de 76,1% a 97,2% conforme a concentração do ranking. Resultado espalhado é sinal de mistura — e a página diz isso, em vez de fingir certeza.</p></div>
+    <div class="card"><h3>3. Sua foto não sai do aparelho</h3><p class="muted">A análise roda 100% no seu navegador (TensorFlow.js), sem servidor e sem cadastro. Nenhuma foto, vídeo ou imagem da câmera é enviada para lugar algum.</p></div>
+  </div>
+</div></section>
+
+<section id="vira-lata"><div class="wrap">
+  <h2>E se o meu cachorro for vira-lata?</h2>
+  <p class="lead">A maioria dos cães brasileiros é SRD (sem raça definida), e é justamente aí que aplicativos costumam exagerar. Aqui a leitura é honesta: os percentuais indicam <strong>semelhança visual</strong> com as raças que o modelo conhece, não a composição genética do seu cão. Um vira-lata caramelo pode parecer com raças que nem estão na ancestralidade dele — traços como orelha em pé, focinho e pelagem aparecem em muitas linhagens diferentes.</p>
+  <p class="lead">Na prática: se o resultado concentrar numa raça só, os traços são típicos dela; se espalhar entre várias, o mais provável é mistura. Para saber a composição genética real de um vira-lata, o caminho é o teste de DNA canino (coleta com swab bucal em laboratório) — a análise por foto serve como primeira leitura, gratuita e imediata, e para decidir se vale investigar mais.</p>
+</div></section>
+
+<section id="perguntas" class="faq"><div class="wrap">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Como descobrir a raça do meu cachorro por foto?</summary><p>Envie uma foto nítida do cão inteiro, de preferência de perfil e com boa luz, ou um vídeo curto de vários ângulos. O RaçaCerta compara a imagem com 330 raças e mostra as cinco mais prováveis, com percentuais e um selo de acerto calibrado em testes. A análise roda no seu navegador e a foto não é enviada para servidor algum.</p></details>
+  <details><summary>O RaçaCerta funciona com vira-lata (SRD)?</summary><p>Funciona como leitura de semelhança visual: o resultado mostra com quais raças os traços do seu cão mais se parecem. Percentuais não são composição genética — um vira-lata pode parecer com raças que não estão na ancestralidade dele. Resultado espalhado entre várias raças costuma indicar mistura. Para composição genética real, só teste de DNA.</p></details>
+  <details><summary>A análise é um teste de DNA ou comprova pedigree?</summary><p>Não. É uma estimativa estatística a partir de padrões visuais, calibrada em 2.985 fotos de teste. Ela não substitui teste genético, pedigree nem avaliação de especialista.</p></details>
+  <details><summary>Preciso instalar aplicativo ou pagar?</summary><p>Não. O RaçaCerta é gratuito, roda direto no navegador do celular ou do computador, sem cadastro, e a foto, o vídeo e a imagem da câmera nunca saem do seu aparelho.</p></details>
+  <details><summary>Por que o resultado às vezes vem espalhado entre várias raças?</summary><p>Confiança espalhada costuma indicar mistura de raças, raça fora das 330 do modelo, foto atípica (pose, luz, filhote) ou raças muito parecidas entre si. Nesses casos, um vídeo de vários ângulos tende a concentrar melhor o resultado.</p></details>
 </div></section>
 
 <footer><div class="wrap">
