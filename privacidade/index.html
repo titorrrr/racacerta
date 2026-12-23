@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<!--
+  RaçaCerta — política de privacidade e cookies (LGPD, fase 0).
+
+  RASCUNHO LOCAL de 23/12/2026: controlador definido pelo Thiago
+  como ele próprio, pessoa física, e canal de privacidade em
+  privacidade@racacerta.com.br. Não publicar antes de verificar
+  que o encaminhamento desse endereço funciona, de ele aprovar os
+  textos e de validação jurídica. Desenho completo em
+  docs/lgpd-e-coleta-futura.md; este texto descreve o que o site
+  coleta hoje de verdade e, em seção própria, as capacidades da
+  ferramenta de medição mantidas contempladas para uso futuro
+  (decisão do Thiago em 23/12/2026) — contemplar não é
+  consentimento antecipado: finalidade nova só coleta depois de
+  política/banner atualizados e nova escolha da pessoa. Quando a
+  coleta mudar, a política muda antes, nunca depois.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidade e cookies — RaçaCerta</title>
+<meta name="description" content="Política de privacidade e cookies do RaçaCerta: o que é coletado hoje, para quê, por quanto tempo, com quem é compartilhado e como exercer seus direitos.">
+<link rel="canonical" href="https://racacerta.com.br/privacidade/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0e6e5c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RaçaCerta">
+<meta property="og:title" content="Privacidade e cookies — RaçaCerta">
+<meta property="og:description" content="O que o RaçaCerta coleta hoje, para quê, por quanto tempo e como você controla isso.">
+<meta property="og:url" content="https://racacerta.com.br/privacidade/">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/recomendador.css">
+<link rel="stylesheet" href="../css/consentimento.css?v=e863d060">
+<style>
+/* Artigo de leitura: coluna centrada, texto à esquerda, tabelas
+   roláveis no mobile — mesmo padrão das páginas de raça. */
+.privacidade{max-width:820px;margin:0 auto}
+.privacidade h1{text-align:center}
+.privacidade h2{font-size:1.35rem;margin:32px 0 8px}
+.privacidade p,.privacidade li{color:var(--ink)}
+.privacidade .tabela-rolavel{overflow-x:auto}
+.privacidade table{border-collapse:collapse;width:100%;font-size:.95rem}
+.privacidade th,.privacidade td{border:1px solid var(--line);
+  padding:10px 12px;text-align:left;vertical-align:top}
+.privacidade th{background:var(--surface2)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="logo"><a href="../">Raça<b>Certa</b></a></p>
+</div></header>
+
+<main class="wrap privacidade">
+  <h1>Privacidade e cookies</h1>
+  <p class="lead">O que o RaçaCerta coleta hoje, para quê, por quanto
+  tempo — e como você controla isso. Sem letra miúda escondida:
+  se algo mudar, esta página muda antes da coleta mudar.</p>
+  <p><small>Última atualização: 23 de dezembro de 2026.</small></p>
+
+  <h2>Quem é responsável</h2>
+  <p>O controlador dos dados pessoais tratados neste site é
+  <strong>Thiago Ferreira Romano</strong>, pessoa física responsável
+  pelo RaçaCerta. O canal de comunicação sobre privacidade é
+  <a href="mailto:privacidade@racacerta.com.br">privacidade@racacerta.com.br</a>.
+  Para qualquer assunto de privacidade — inclusive exercer os
+  direitos descritos abaixo — escreva para esse endereço. Você não
+  precisa de conta nem de cadastro para pedir.</p>
+
+  <h2>O que coletamos hoje</h2>
+  <p>Hoje o RaçaCerta é uma ferramenta gratuita e sem cadastro. Não
+  pedimos nome, e-mail, telefone nem documento. O que existe é:</p>
+  <ul>
+    <li><strong>Medição de visitas e uso (Google Analytics 4), só com
+    a sua permissão.</strong> Se você aceitar a categoria Analytics
+    no modal de cookies, coletamos dados de uso principalmente
+    para entender como o site é usado e
+    aprimorar a inteligência dos algoritmos do RaçaCerta, como a
+    recomendação e a seleção
+    de raças. Isso não significa treinar uma rede neural com esses
+    dados. <strong>Nenhuma informação coletada será usada para
+    envio de anúncios.</strong> Com esse aceite, o Google mede
+    páginas visitadas, origem
+    da visita, tipo de aparelho e navegador, localização aproximada
+    (cidade/região, não endereço) e um identificador pseudônimo
+    guardado em cookie. No recomendador de raças, também contamos
+    eventos de uso, sem as suas respostas do questionário:
+    <code>recomendador_concluido</code> (terminou o formulário),
+    <code>recomendador_adocao_exibido</code> (viu o bloco de adoção
+    de vira-lata), <code>recomendador_proximas5</code> (pediu as
+    próximas 5 raças), <code>recomendador_saiba_mais</code> (raça
+    clicada) e <code>recomendador_faz_sentido</code> (raça, posição
+    no ranking e marcar/desmarcar o selo “Faz sentido pra mim”).
+    A medição otimizada do Google também conta, automaticamente,
+    rolagens de página, cliques em links de saída, pesquisas no
+    site, engajamento com vídeo, downloads e interações com
+    formulários (início e envio, sem o conteúdo das respostas), e
+    a coleta granular de localização e aparelho está ligada.
+    Google Signals e User-ID estão desligados: não cruzamos a
+    medição com a sua conta Google nem com um identificador nosso.
+    Esses eventos podem estar associados ao identificador do Google
+    Analytics; por isso não chamamos isso de dado anônimo.</li>
+    <li><strong>Registros técnicos da hospedagem.</strong> Como
+    qualquer site, o servidor que entrega as páginas pode registrar
+    endereço IP, data/hora e navegador, para funcionamento e
+    segurança.</li>
+    <li><strong>Estado do questionário, só nesta aba.</strong> Suas
+    respostas do recomendador ficam na memória e no
+    <code>sessionStorage</code> da aba, para você abrir a página de
+    uma raça e voltar ao mesmo ponto do resultado. Somem ao fechar
+    a aba e não são enviadas ao RaçaCerta.</li>
+    <li><strong>A sua escolha de cookies.</strong> Guardamos no seu
+    navegador (<code>localStorage</code>) se você aceitou ou recusou
+    o Analytics, com a versão do texto e a data. Enquanto esse
+    armazenamento for preservado e a versão continuar a mesma, o
+    modal não reaparece. Ele volta se você apagar os dados de
+    navegação/armazenamento do site ou se a política e o texto de
+    consentimento mudarem por uma finalidade nova.</li>
+  </ul>
+  <p><strong>Foto, vídeo e câmera não são enviados.</strong> Na versão
+  atual, a análise da raça roda no seu aparelho e a imagem analisada
+  não sai dele nem chega ao Google Analytics. O resultado da análise
+  também não é enviado.</p>
+
+  <h2>Para quê, e com que base legal</h2>
+  <div class="tabela-rolavel"><table>
+    <tr><th scope="col">Finalidade</th><th scope="col">Dados</th>
+    <th scope="col">Base legal adotada</th></tr>
+    <tr><td>Fazer o site funcionar e guardar a sua escolha de
+    cookies</td><td>Escolha de cookies, estado do questionário na
+    aba</td><td>Execução do serviço que você pediu e legítimo
+    interesse, conforme o caso</td></tr>
+    <tr><td>Entender visitas e uso principalmente para aprimorar
+    a inteligência dos algoritmos do RaçaCerta, como recomendação
+    e seleção de raças — sem uso para envio de anúncios</td>
+    <td>Google Analytics: páginas, eventos de uso,
+    aparelho/navegador, origem, localização aproximada,
+    identificador pseudônimo</td><td>Consentimento — só com o seu
+    aceite no modal, revogável a qualquer momento</td></tr>
+    <tr><td>Segurança e funcionamento da hospedagem</td>
+    <td>Registros técnicos (IP, horário, navegador)</td>
+    <td>Legítimo interesse e, quando aplicável, obrigação
+    legal</td></tr>
+  </table></div>
+  <p><strong>Nenhuma informação coletada será usada para envio de
+  anúncios.</strong> Hoje não usamos os dados de medição para
+  publicidade, não vendemos dados e não montamos perfil de
+  marketing. As capacidades da ferramenta que poderiam servir a
+  isso no futuro estão mantidas e descritas na seção “Capacidades
+  mantidas e usos futuros contemplados”, abaixo — sem que isso
+  autorize uso novo sem escolha separada sua, explicada antes.
+  Se um dia começarmos a pensar em anúncios, esta política será
+  atualizada, surgirá uma categoria própria e o modal voltará a
+  aparecer para pedir um novo consentimento antes de qualquer
+  coleta para essa finalidade.</p>
+
+  <h2>Cookies e tecnologias semelhantes</h2>
+  <div class="tabela-rolavel"><table>
+    <tr><th scope="col">Nome</th><th scope="col">Categoria</th>
+    <th scope="col">Para quê</th><th scope="col">Duração</th></tr>
+    <tr><td><code>racacerta-consentimento</code>
+    (localStorage)</td><td>Necessário</td><td>Guardar a sua escolha
+    de cookies, com versão do texto e data</td><td>Enquanto o
+    armazenamento do navegador for preservado e a versão do texto
+    for a mesma; sem expiração curta</td></tr>
+    <tr><td>Estado do recomendador (sessionStorage)</td>
+    <td>Necessário</td><td>Manter respostas e resultado nesta aba
+    ao voltar da página de uma raça</td><td>Até fechar a aba</td></tr>
+    <tr><td><code>_ga</code> e <code>_ga_*</code> (Google)</td>
+    <td>Analytics — só com aceite</td><td>Distinguir visitas no
+    Google Analytics com identificador pseudônimo</td><td>Até 2
+    anos, conforme o padrão do Google; ao revogar, paramos a
+    coleta e apagamos esses cookies no melhor esforço</td></tr>
+  </table></div>
+  <p>Na primeira visita, o modal de cookies fica no meio da tela e
+  pede uma escolha: Sim, Não ou Preferências. Recusar desbloqueia
+  o site inteiro com um clique e sem perda de função; aceitar não
+  é condição para usar o classificador nem o recomendador. Depois
+  de escolher, você pode rever ou revogar quando quiser:
+  <button type="button" data-rc-abrir-preferencias>abrir as
+  preferências de cookies</button>. Esse link no rodapé é o seu
+  direito de revogar, não o modal reaparecendo sozinho.</p>
+
+  <h2>Com quem compartilhamos</h2>
+  <p>Com o <strong>Google</strong>, apenas se você aceitar o
+  Analytics: os dados de medição são tratados pelo Google Analytics
+  segundo os termos e a política do Google, e podem ser processados
+  em servidores fora do Brasil (transferência internacional). Com o
+  provedor de <strong>hospedagem</strong> do site, nos registros
+  técnicos de funcionamento e segurança. Não compartilhamos dados
+  com canis, anunciantes nem parceiros comerciais.</p>
+  <p>Na conta do Google Analytics, o compartilhamento para produtos
+  e serviços do Google está desligado; estão ligados o suporte
+  técnico, as recomendações para a empresa (nome da opção na conta
+  do Google) e as contribuições para
+  modelagem e insights de negócios do Google, nos termos do Adendo
+  de Processamento de Dados aceito em 23 de dezembro de 2026. A
+  personalização de anúncios avançada está permitida na configuração
+  da ferramenta, mas não há conta do Google Ads vinculada e não
+  usamos os dados de medição para publicidade. O acesso à conta é
+  restrito à administração do RaçaCerta.</p>
+
+  <h2>Por quanto tempo guardamos</h2>
+  <ul>
+    <li>Escolha de cookies: enquanto o armazenamento do seu
+    navegador for preservado e a versão do texto continuar a
+    mesma, sem expiração curta. Apagar os dados de navegação/
+    armazenamento do site faz o modal perguntar de novo; mudar a
+    finalidade ou o texto de consentimento também.</li>
+    <li>Estado do questionário: só enquanto a aba estiver
+    aberta.</li>
+    <li>Dados do Google Analytics: dados de evento por 2 meses e
+    dados do usuário por 14 meses, conforme a configuração da
+    ferramenta, com o prazo do usuário reiniciado a cada nova
+    atividade; relatórios agregados padrão não são afetados por
+    esses prazos. Ao revogar o consentimento, paramos de coletar
+    na hora.</li>
+    <li>Registros técnicos da hospedagem: pelo prazo do provedor,
+    para segurança e funcionamento.</li>
+  </ul>
+
+  <h2>Seus direitos</h2>
+  <p>Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir a
+  qualquer momento: confirmação e acesso aos seus dados; correção;
+  anonimização, bloqueio ou eliminação de dados desnecessários ou
+  excessivos; eliminação dos dados tratados com o seu consentimento;
+  informação sobre compartilhamento; revogação do consentimento; e
+  oposição a tratamento baseado em legítimo interesse. Também pode
+  pedir explicação sobre como o recomendador chega ao resultado —
+  a conta é explicada na própria página do recomendador.</p>
+  <p>Para exercer qualquer direito, escreva para o canal de
+  comunicação do controlador:
+  <a href="mailto:privacidade@racacerta.com.br">privacidade@racacerta.com.br</a>.
+  Podemos confirmar a sua identidade de forma proporcional, sem pedir
+  documento desnecessário. Se entender que não atendemos bem, você
+  pode reclamar à Autoridade Nacional de Proteção de Dados
+  (ANPD).</p>
+
+  <h2>Crianças e adolescentes</h2>
+  <p>As ferramentas podem ser usadas sem cadastro e sem enviar dados
+  de crianças. O questionário pergunta apenas se há crianças na casa,
+  em faixa ampla, sem nome, idade exata ou foto — e a resposta fica
+  só nesta aba.</p>
+
+  <h2>Capacidades mantidas e usos futuros contemplados</h2>
+  <p>A configuração atual do Google Analytics foi mantida
+  deliberadamente completa, para que usos futuros prováveis já
+  estejam contemplados no desenho do site — sem precisar reduzir
+  a ferramenta hoje e reconstruir amanhã. Isso inclui, na
+  configuração da conta: personalização de anúncios avançada
+  permitida, coleta granular de localização e aparelho ligada,
+  medição otimizada completa (rolagens, cliques de saída,
+  pesquisas no site, engajamento com vídeo, downloads e
+  interações com formulários), compartilhamentos de suporte
+  técnico, recomendações e contribuições para modelagem e
+  insights de negócios ligados, e retenção de dados do usuário
+  por 14 meses com o prazo reiniciado a cada nova atividade
+  (dados de evento, 2 meses). Google Signals e User-ID seguem
+  desligados e não há conta do Google Ads vinculada.</p>
+  <p>Os usos futuros prováveis já contemplados neste desenho são:
+  publicidade e remarketing (inclusive Google Ads e
+  personalização de anúncios), cadastro e perfil salvo do
+  recomendador, uso do feedback e das respostas para melhorar a
+  recomendação e treinar modelos, doação de fotos e vídeos para
+  o acervo do classificador e contato com interessados em
+  ninhadas, inclusive compartilhamento com canis ou institutos
+  escolhidos pela pessoa. <strong>Hoje nenhum desses usos está
+  ativo:</strong> não há publicidade, remarketing, cadastro,
+  perfil salvo, doação de foto nem repasse de contato a canis, e
+  o aceite da categoria Analytics vale só para a medição descrita
+  nesta página.</p>
+  <p><strong>Contemplar não é consentimento.</strong> Estar
+  previsto aqui não autoriza coletar para finalidade nova. Antes
+  de qualquer um desses usos começar, esta política e o banner
+  serão atualizados, a finalidade nova ganhará categoria ou
+  aceite próprio — desligado por padrão — e só coletará de quem
+  fizer essa nova escolha. Quem já aceitou o Analytics não será
+  tratado como se tivesse aceitado publicidade, perfil, treino,
+  foto ou contato com canil. Em especial, ativar publicidade
+  exige nova política, nova categoria e novo consentimento, com o
+  modal reaparecendo — mesmo com a configuração do Google
+  Analytics já contemplada. Até lá, vale o compromisso acima:
+  nenhuma informação coletada será usada para envio de
+  anúncios.</p>
+
+  <h2>Mudanças nesta política</h2>
+  <p>Se a coleta mudar — por exemplo, publicidade e remarketing,
+  cadastro, perfil salvo, feedback para treino, doação de fotos
+  para melhorar o modelo ou contato com canis — esta página será
+  atualizada antes, com as novas finalidades e escolhas separadas
+  para você aceitar ou recusar, e a coleta nova só começa depois
+  dessa nova escolha. Mudança relevante no texto de
+  consentimento faz o modal perguntar de novo, mesmo para quem já
+  tinha escolhido antes.</p>
+</main>
+
+<footer><div class="wrap">
+  <p><strong>RaçaCerta</strong> — identificação de raças por foto e
+  recomendador de raças para a sua casa.</p>
+  <p><a href="./">Privacidade e cookies</a> ·
+  <button type="button" data-rc-abrir-preferencias>Preferências de
+  cookies</button></p>
+</div></footer>
+
+<script src="../js/consentimento.js?v=7a219776" data-base="../" defer></script>
+</body>
+</html>
