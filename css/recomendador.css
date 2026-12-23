@@ -144,8 +144,17 @@ h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 10px}
   padding-bottom:clamp(22px,3.5vw,30px)}
 .metodologia-detalhe[open]>summary,.faq details[open]>summary,
 .rec-eliminadas[open]>summary{padding-top:20px;padding-bottom:6px}
-.metodologia-detalhe>:not(summary),.faq details>:not(summary),
-.rec-eliminadas>:not(summary){
+/* [open] no seletor não é enfeite: sobe a especificidade do
+   respiro acima das regras tipográficas dos filhos (h3/p), que
+   vêm depois no arquivo. Sem isso, um shorthand posterior de
+   mesma especificidade (margin:24px 0 8px) zerava as laterais
+   e o conteúdo aberto encostava nas bordas no ar, mesmo com a
+   regra de respiro presente (regressão vista em 23/12/2026).
+   As regras dos filhos também usam só margin-block/margin-top,
+   nunca shorthand que toque nas laterais. */
+.metodologia-detalhe[open]>:not(summary),
+.faq details[open]>:not(summary),
+.rec-eliminadas[open]>:not(summary){
   margin-inline:var(--disclosure-respiro)}
 .metodologia-detalhe>:last-child,.faq details>:last-child,
 .rec-eliminadas>:last-child{margin-bottom:0}
@@ -165,11 +174,11 @@ h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 10px}
   max-width:min(var(--leitura),100%);margin-inline:auto}
 .metodologia-detalhe[open]{width:min(var(--leitura),100%)}
 .metodologia-detalhe summary h2{font-size:1.1rem;margin:0;text-align:center}
-.metodologia-detalhe h3{margin:24px 0 8px;font-size:1.08rem}
-.metodologia-detalhe p{margin:12px 0 0;color:var(--muted)}
+.metodologia-detalhe h3{margin-block:24px 8px;font-size:1.08rem}
+.metodologia-detalhe p{margin-top:12px;color:var(--muted)}
 .metodologia-detalhe>summary+p{margin-top:10px}
 .faq details{max-width:var(--leitura);margin:0 auto 10px}
-.faq p{margin:12px 0 0;color:var(--muted)}
+.faq p{margin-top:12px;color:var(--muted)}
 footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center}
 .voltar-classificador{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;
   padding:10px 18px;border-radius:999px;border:1px solid var(--accent);
