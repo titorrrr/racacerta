@@ -109,6 +109,24 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .rec-privacidade{color:var(--muted);font-size:.9rem;margin:14px 0 0}
 
 /* --- Resultado: avisos, grade de cards, eliminadas, feedback --- */
+/* Bloco de destaque de adoção (SRD fora do ranking, decisão de
+   23/12/2026): largura cheia acima da grade, fundo quente próprio
+   para não parecer um card de raça a mais — sem posição, sem
+   barrinha, sem link. Foto ao lado no desktop, acima no mobile. */
+.rec-adocao{display:grid;grid-template-columns:1fr;gap:16px;align-items:center;
+  background:var(--warn-bg);border:2px solid var(--amber);
+  border-radius:var(--radius);padding:20px;margin:0 0 20px}
+@media(min-width:640px){.rec-adocao{grid-template-columns:280px 1fr}}
+.rec-adocao-foto{margin:0}
+.rec-adocao-foto img{width:100%;aspect-ratio:4/3;object-fit:cover;
+  border-radius:14px;background:var(--surface2);display:block}
+.rec-adocao-foto figcaption{margin-top:6px}
+.rec-adocao-selo{display:inline-block;margin:0 0 8px;padding:4px 12px;
+  border-radius:999px;background:var(--amber);color:#fff;
+  font-weight:800;font-size:.85rem}
+.rec-adocao-titulo{margin:0 0 8px;font-size:1.5rem;color:var(--warn)}
+.rec-adocao-texto{margin:0 0 10px;max-width:680px}
+.rec-adocao-texto:last-child{margin-bottom:0}
 .rec-resultado-titulo:focus{outline:none}
 .rec-resultado-intro{color:var(--muted);max-width:820px;margin:0 0 18px}
 .rec-aviso{border-radius:14px;padding:14px 18px;margin:0 0 16px;font-weight:600;max-width:820px}
