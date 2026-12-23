@@ -30,6 +30,26 @@
 -->
 <html lang="pt-BR">
 <head>
+<!--
+  Google Analytics 4 (gtag.js) — conta/propriedade "RaçaCerta",
+  ID de medição G-PHYLZWSZH8.
+
+  Mede apenas visitas e uso agregados da página (quantas pessoas
+  acessam, de onde vêm, que aparelho usam), para acompanhar a
+  divulgação do projeto. NÃO recebe foto, vídeo nem resultado da
+  análise: a classificação continua rodando 100% no aparelho
+  (TensorFlow.js) e a imagem do usuário nunca sai do navegador.
+  Decisão registrada em docs/decisoes.md do repo de
+  desenvolvimento (akita-americano). Instalado só no RaçaCerta;
+  o site do Akita Americano não tem Analytics.
+-->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PHYLZWSZH8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-PHYLZWSZH8');
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaçaCerta — Qual é a raça desse cachorro?</title>
