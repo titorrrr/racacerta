@@ -8,9 +8,9 @@
   classificador. Nenhuma resposta do formulário sai do navegador.
 */
 window.RC_META = {
- "versao": "1.3.0",
+ "versao": "1.4.0",
  "dataAtualizacao": "2026-12-23",
- "metodologia": "Base de características das 41 raças populares do recorte v1 do recomendador + card de adoção SRD (desenho em docs/mvp-recomendador.md, seções 3, 4 e 6). Porte, peso e altura vêm de modelo/portes.json (referências AKC/FCI/Wikidata por raça), com ajustes marcados em 'estimativas' quando a faixa original era degenerada ou a variedade difere (Poodle toy/miniatura, Spitz Alemão Anão, Buldogue Campeiro e SRD). As notas 1-5 são síntese editorial a partir do padrão FCI/CBKC, das fichas da AKC e de consenso veterinário: 1 = muito baixo/fraco, 5 = muito alto/forte na característica nomeada (em 'solidao', 'criancas', 'caes', 'gatos', 'treino', 'calor' e 'frio', 5 é o polo favorável: tolera bem ficar sozinho, convive bem, aprende fácil, tolera calor, tolera frio). Não são medições científicas: descrevem a tendência típica da raça, e o indivíduo, a socialização e o manejo pesam tanto quanto a raça. Campos mais opinativos (custo relativo sem valor em R$, solidao, calor, frio, gatos e ajustes de faixa) estão listados em 'estimativas' de cada raça. 'presenca' é o selo de presença no Brasil da seção 3 do desenho: nível 1 só com evidência nomeável (top 10 do PetCenso 2025 ou raça brasileira CBKC/FCI), nível 2 para o restante do recorte sem checagem datada de ranking CBKC nesta versão, nível 3 apenas sem nenhuma evidência (nenhuma raça do recorte). Nunca há número de canis: a CBKC não publica base aberta de afixos. Saúde traz predisposições conhecidas sem alarmismo e sem promessa: não substitui avaliação veterinária nem testes genéticos dos pais. O campo 'aparencia' (23/12/2026, segundo feedback do formulário) é curadoria visual editorial — etiquetas como 'lobo' (tipo primitivo/spitz/pastor de orelhas em pé e focinho alongado), 'focinho-curto' (braquicefálico ou focinho visivelmente curto), 'pelo-longo', 'pelo-curto', 'orelhas-em-pe' e 'visual-fofo' — a partir do padrão da raça e da aparência típica; não é medição nem promessa sobre o indivíduo (SRD fica sem etiqueta porque varia). O campo 'frio' (23/12/2026, feedback 'temperatura da cidade onde mora') é a tolerância típica ao frio (5 = tolera bem), síntese editorial a partir de pelagem e subpelo, massa corporal, focinho e origem da raça, no mesmo estatuto do campo 'calor': raça de subpelo denso e origem fria (Husky, Samoieda, Malamute, Akitas, Chow Chow, Bernês) fica no topo; miniatura de pelo curto e sem subpelo (Chihuahua, Pinscher Miniatura) fica na base. Está listado em 'estimativas' de cada raça e cruza com o clima da cidade declarado no formulário. O campo 'vidaAnos' (faixa de expectativa de vida em anos, exibida nos cards e nas páginas de raça e cruzada com a pergunta de longevidade do formulário a partir de 23/12/2026) é a faixa típica publicada na ficha da raça quando a fonte da ficha a traz — em geral a ficha da AKC citada em 'fontes'. Padrão FCI/CBKC/UKC não publica longevidade: para Akita Inu, American Pit Bull Terrier, Terrier Brasileiro, Buldogue Campeiro e Fila Brasileiro a faixa é síntese editorial de consenso de clubes e literatura veterinária, listada em 'estimativas' dessas raças. No SRD a faixa também é estimativa e varia muito por porte e indivíduo. Expectativa de vida é média de raça, não promessa individual: linhagem, saúde, peso, cuidado veterinário e sorte pesam tanto quanto a raça.",
+ "metodologia": "Base de características das 41 raças populares do recorte v1 do recomendador + card de adoção SRD (desenho em docs/mvp-recomendador.md, seções 3, 4 e 6). Porte, peso e altura vêm de modelo/portes.json (referências AKC/FCI/Wikidata por raça), com ajustes marcados em 'estimativas' quando a faixa original era degenerada ou a variedade difere (Poodle toy/miniatura, Spitz Alemão Anão, Buldogue Campeiro e SRD). As notas 1-5 são síntese editorial a partir do padrão FCI/CBKC, das fichas da AKC e de consenso veterinário: 1 = muito baixo/fraco, 5 = muito alto/forte na característica nomeada (em 'solidao', 'criancas', 'caes', 'gatos', 'treino', 'calor' e 'frio', 5 é o polo favorável: tolera bem ficar sozinho, convive bem, aprende fácil, tolera calor, tolera frio). Não são medições científicas: descrevem a tendência típica da raça, e o indivíduo, a socialização e o manejo pesam tanto quanto a raça. Campos mais opinativos (custo relativo sem valor em R$, solidao, calor, frio, gatos e ajustes de faixa) estão listados em 'estimativas' de cada raça. 'presenca' é o selo de presença no Brasil da seção 3 do desenho: nível 1 só com evidência nomeável (top 10 do PetCenso 2025 ou raça brasileira CBKC/FCI), nível 2 para o restante do recorte sem checagem datada de ranking CBKC nesta versão, nível 3 apenas sem nenhuma evidência (nenhuma raça do recorte). Nunca há número de canis: a CBKC não publica base aberta de afixos. Saúde traz predisposições conhecidas sem alarmismo e sem promessa: não substitui avaliação veterinária nem testes genéticos dos pais. O campo 'aparencia' (23/12/2026, segundo feedback do formulário) é curadoria visual editorial — etiquetas como 'lobo' (tipo primitivo/spitz/pastor de orelhas em pé e focinho alongado), 'focinho-curto' (braquicefálico ou focinho visivelmente curto), 'pelo-longo', 'pelo-curto', 'orelhas-em-pe' e 'visual-fofo' — a partir do padrão da raça e da aparência típica; não é medição nem promessa sobre o indivíduo (SRD fica sem etiqueta porque varia). O campo 'frio' (23/12/2026, feedback 'temperatura da cidade onde mora') é a tolerância típica ao frio (5 = tolera bem), síntese editorial a partir de pelagem e subpelo, massa corporal, focinho e origem da raça, no mesmo estatuto do campo 'calor': raça de subpelo denso e origem fria (Husky, Samoieda, Malamute, Akitas, Chow Chow, Bernês) fica no topo; miniatura de pelo curto e sem subpelo (Chihuahua, Pinscher Miniatura) fica na base. Está listado em 'estimativas' de cada raça e cruza com o clima da cidade declarado no formulário. O campo 'vidaAnos' (faixa de expectativa de vida em anos, exibida nos cards e nas páginas de raça e cruzada com a pergunta de longevidade do formulário a partir de 23/12/2026) é a faixa típica publicada na ficha da raça quando a fonte da ficha a traz — em geral a ficha da AKC citada em 'fontes'. Padrão FCI/CBKC/UKC não publica longevidade: para Akita Inu, American Pit Bull Terrier, Terrier Brasileiro, Buldogue Campeiro e Fila Brasileiro a faixa é síntese editorial de consenso de clubes e literatura veterinária, listada em 'estimativas' dessas raças. No SRD a faixa também é estimativa e varia muito por porte e indivíduo. Expectativa de vida é média de raça, não promessa individual: linhagem, saúde, peso, cuidado veterinário e sorte pesam tanto quanto a raça. O campo 'origem' (23/12/2026, pedido do Thiago: origem do cão nos cards) é o país de origem da raça conforme o padrão citado em 'fontes' de cada ficha (FCI, AKC, UKC ou CBKC), exibido nos cards do resultado e na ficha técnica da página da raça. Quando a origem é disputada ou compartilhada entre países (Shih Tzu, Spitz Alemão Anão, Maltês, Bulldog Francês, Poodle, Labrador, Husky Siberiano e American Pit Bull Terrier), o texto nomeia os dois lados e 'origem' está listado em 'estimativas' dessas fichas, como curadoria editorial. As três raças brasileiras do recorte (Terrier Brasileiro, Buldogue Campeiro e Fila Brasileiro) vêm destacadas como brasileiras. O SRD não tem país de origem: é o cachorro brasileiro por adoção, e a formulação também está marcada em 'estimativas'. Origem é informação para decidir, não critério de pontuação: o formulário não pergunta preferência de país, então ela não entra no score (decisão registrada em docs/decisoes.md).",
  "fontesGerais": [
   {
    "rotulo": "PetCenso 2025 (Petlove) — top 10 de cães no Brasil e metodologia (base de 1,8 milhão de pets do ecossistema Petlove)"
@@ -35,6 +35,7 @@ window.RC_RACAS = [
   "slug": "shih-tzu",
   "nome": "Shih Tzu",
   "nomeCanonico": "Shih Tzu",
+  "origem": "Tibete (China)",
   "porte": "mini",
   "pesoKg": [
    4.1,
@@ -85,6 +86,7 @@ window.RC_RACAS = [
    "custo",
    "frio",
    "gatos",
+   "origem",
    "solidao"
   ],
   "aparencia": [
@@ -103,6 +105,7 @@ window.RC_RACAS = [
   "slug": "yorkshire-terrier",
   "nome": "Yorkshire Terrier",
   "nomeCanonico": "Yorkshire Terrier",
+  "origem": "Inglaterra (Reino Unido)",
   "porte": "mini",
   "pesoKg": [
    2.0,
@@ -172,6 +175,7 @@ window.RC_RACAS = [
   "slug": "spitz-alemao-anao",
   "nome": "Spitz Alemão Anão (Lulu)",
   "nomeCanonico": "Pomeranian",
+  "origem": "Alemanha (variedade anã desenvolvida na Inglaterra)",
   "porte": "mini",
   "pesoKg": [
    1.8,
@@ -223,6 +227,7 @@ window.RC_RACAS = [
    "custo",
    "frio",
    "gatos",
+   "origem",
    "pesoKg",
    "solidao"
   ],
@@ -243,6 +248,7 @@ window.RC_RACAS = [
   "slug": "lhasa-apso",
   "nome": "Lhasa Apso",
   "nomeCanonico": "Lhasa Apso",
+  "origem": "Tibete",
   "porte": "mini",
   "pesoKg": [
    5.4,
@@ -310,6 +316,7 @@ window.RC_RACAS = [
   "slug": "golden-retriever",
   "nome": "Golden Retriever",
   "nomeCanonico": "Golden Retriever",
+  "origem": "Escócia (Reino Unido)",
   "porte": "grande",
   "pesoKg": [
    24.9,
@@ -376,6 +383,7 @@ window.RC_RACAS = [
   "slug": "pinscher-miniatura",
   "nome": "Pinscher Miniatura",
   "nomeCanonico": "Miniature Pinscher",
+  "origem": "Alemanha",
   "porte": "mini",
   "pesoKg": [
    3.6,
@@ -443,6 +451,7 @@ window.RC_RACAS = [
   "slug": "dachshund",
   "nome": "Dachshund (Salsicha)",
   "nomeCanonico": "Dachshund",
+  "origem": "Alemanha",
   "porte": "mini",
   "pesoKg": [
    5.0,
@@ -511,6 +520,7 @@ window.RC_RACAS = [
   "slug": "pug",
   "nome": "Pug",
   "nomeCanonico": "Pug",
+  "origem": "China",
   "porte": "mini",
   "pesoKg": [
    6.4,
@@ -579,6 +589,7 @@ window.RC_RACAS = [
   "slug": "maltes",
   "nome": "Maltês",
   "nomeCanonico": "Maltese",
+  "origem": "Bacia do Mediterrâneo (Itália/Malta)",
   "porte": "mini",
   "pesoKg": [
    2.0,
@@ -629,6 +640,7 @@ window.RC_RACAS = [
    "custo",
    "frio",
    "gatos",
+   "origem",
    "pesoKg",
    "solidao"
   ],
@@ -647,6 +659,7 @@ window.RC_RACAS = [
   "slug": "bulldog-frances",
   "nome": "Bulldog Francês",
   "nomeCanonico": "French Bulldog",
+  "origem": "França (a partir de bulldogs ingleses)",
   "porte": "pequeno",
   "pesoKg": [
    8.0,
@@ -697,6 +710,7 @@ window.RC_RACAS = [
    "custo",
    "frio",
    "gatos",
+   "origem",
    "pesoKg",
    "solidao"
   ],
@@ -717,6 +731,7 @@ window.RC_RACAS = [
   "slug": "poodle",
   "nome": "Poodle (toy/miniatura)",
   "nomeCanonico": "Poodle",
+  "origem": "França (origem disputada com a Alemanha)",
   "porte": "pequeno",
   "pesoKg": [
    3.0,
@@ -768,6 +783,7 @@ window.RC_RACAS = [
    "custo",
    "frio",
    "gatos",
+   "origem",
    "pesoKg",
    "solidao"
   ],
@@ -786,6 +802,7 @@ window.RC_RACAS = [
   "slug": "labrador",
   "nome": "Labrador",
   "nomeCanonico": "Labrador Retriever",
+  "origem": "Canadá (Terra Nova), desenvolvido na Inglaterra",
   "porte": "grande",
   "pesoKg": [
    24.9,
@@ -836,6 +853,7 @@ window.RC_RACAS = [
    "custo",
    "frio",
    "gatos",
+   "origem",
    "solidao"
   ],
   "aparencia": [
@@ -852,6 +870,7 @@ window.RC_RACAS = [
   "slug": "border-collie",
   "nome": "Border Collie",
   "nomeCanonico": "Border Collie",
+  "origem": "Grã-Bretanha (fronteira Inglaterra–Escócia)",
   "porte": "medio",
   "pesoKg": [
    13.6,
@@ -920,6 +939,7 @@ window.RC_RACAS = [
   "slug": "pastor-alemao",
   "nome": "Pastor Alemão",
   "nomeCanonico": "German Shepherd Dog",
+  "origem": "Alemanha",
   "porte": "grande",
   "pesoKg": [
    22.7,
@@ -988,6 +1008,7 @@ window.RC_RACAS = [
   "slug": "rottweiler",
   "nome": "Rottweiler",
   "nomeCanonico": "Rottweiler",
+  "origem": "Alemanha",
   "porte": "grande",
   "pesoKg": [
    36.3,
@@ -1054,6 +1075,7 @@ window.RC_RACAS = [
   "slug": "beagle",
   "nome": "Beagle",
   "nomeCanonico": "Beagle",
+  "origem": "Inglaterra (Reino Unido)",
   "porte": "pequeno",
   "pesoKg": [
    5.9,
@@ -1120,6 +1142,7 @@ window.RC_RACAS = [
   "slug": "boxer",
   "nome": "Boxer",
   "nomeCanonico": "Boxer",
+  "origem": "Alemanha",
   "porte": "grande",
   "pesoKg": [
    25,
@@ -1187,6 +1210,7 @@ window.RC_RACAS = [
   "slug": "chow-chow",
   "nome": "Chow Chow",
   "nomeCanonico": "Chow Chow",
+  "origem": "China",
   "porte": "medio",
   "pesoKg": [
    20.4,
@@ -1256,6 +1280,7 @@ window.RC_RACAS = [
   "slug": "husky-siberiano",
   "nome": "Husky Siberiano",
   "nomeCanonico": "Siberian Husky",
+  "origem": "Sibéria (Rússia), desenvolvido no Alasca (EUA)",
   "porte": "medio",
   "pesoKg": [
    15.9,
@@ -1306,6 +1331,7 @@ window.RC_RACAS = [
    "custo",
    "frio",
    "gatos",
+   "origem",
    "solidao"
   ],
   "aparencia": [
@@ -1324,6 +1350,7 @@ window.RC_RACAS = [
   "slug": "akita-inu",
   "nome": "Akita Inu",
   "nomeCanonico": "Akita",
+  "origem": "Japão",
   "porte": "grande",
   "pesoKg": [
    30,
@@ -1392,6 +1419,7 @@ window.RC_RACAS = [
   "slug": "akita-americano",
   "nome": "Akita Americano",
   "nomeCanonico": "American Akita",
+  "origem": "Estados Unidos (a partir do Akita japonês)",
   "porte": "grande",
   "pesoKg": [
    31.8,
@@ -1460,6 +1488,7 @@ window.RC_RACAS = [
   "slug": "cocker-spaniel-ingles",
   "nome": "Cocker Spaniel Inglês",
   "nomeCanonico": "English Cocker Spaniel",
+  "origem": "Inglaterra (Reino Unido)",
   "porte": "pequeno",
   "pesoKg": [
    11.8,
@@ -1527,6 +1556,7 @@ window.RC_RACAS = [
   "slug": "cavalier-king-charles",
   "nome": "Cavalier King Charles",
   "nomeCanonico": "Cavalier King Charles Spaniel",
+  "origem": "Inglaterra (Reino Unido)",
   "porte": "pequeno",
   "pesoKg": [
    5.9,
@@ -1595,6 +1625,7 @@ window.RC_RACAS = [
   "slug": "chihuahua",
   "nome": "Chihuahua",
   "nomeCanonico": "Chihuahua",
+  "origem": "México",
   "porte": "mini",
   "pesoKg": [
    1.5,
@@ -1664,6 +1695,7 @@ window.RC_RACAS = [
   "slug": "schnauzer-miniatura",
   "nome": "Schnauzer Miniatura",
   "nomeCanonico": "Miniature Schnauzer",
+  "origem": "Alemanha",
   "porte": "pequeno",
   "pesoKg": [
    5.0,
@@ -1730,6 +1762,7 @@ window.RC_RACAS = [
   "slug": "pastor-de-shetland",
   "nome": "Pastor de Shetland",
   "nomeCanonico": "Shetland Sheepdog",
+  "origem": "Escócia — ilhas Shetland (Reino Unido)",
   "porte": "pequeno",
   "pesoKg": [
    6.8,
@@ -1798,6 +1831,7 @@ window.RC_RACAS = [
   "slug": "corgi-pembroke",
   "nome": "Welsh Corgi Pembroke",
   "nomeCanonico": "Welsh Corgi (Pembroke)",
+  "origem": "País de Gales (Reino Unido)",
   "porte": "pequeno",
   "pesoKg": [
    12.7,
@@ -1866,6 +1900,7 @@ window.RC_RACAS = [
   "slug": "boiadeiro-bernes",
   "nome": "Boiadeiro Bernês",
   "nomeCanonico": "Bernese Mountain Dog",
+  "origem": "Suíça",
   "porte": "grande",
   "pesoKg": [
    31.8,
@@ -1932,6 +1967,7 @@ window.RC_RACAS = [
   "slug": "cane-corso",
   "nome": "Cane Corso",
   "nomeCanonico": "Italian Cane Corso",
+  "origem": "Itália",
   "porte": "grande",
   "pesoKg": [
    40.0,
@@ -1999,6 +2035,7 @@ window.RC_RACAS = [
   "slug": "doberman",
   "nome": "Doberman",
   "nomeCanonico": "Dobermann",
+  "origem": "Alemanha",
   "porte": "grande",
   "pesoKg": [
    27.2,
@@ -2065,6 +2102,7 @@ window.RC_RACAS = [
   "slug": "dogue-alemao",
   "nome": "Dogue Alemão",
   "nomeCanonico": "Great Dane",
+  "origem": "Alemanha",
   "porte": "gigante",
   "pesoKg": [
    49.9,
@@ -2131,6 +2169,7 @@ window.RC_RACAS = [
   "slug": "bulldog-ingles",
   "nome": "Bulldog Inglês",
   "nomeCanonico": "Bulldog",
+  "origem": "Inglaterra (Reino Unido)",
   "porte": "medio",
   "pesoKg": [
    18.1,
@@ -2198,6 +2237,7 @@ window.RC_RACAS = [
   "slug": "american-pit-bull-terrier",
   "nome": "American Pit Bull Terrier",
   "nomeCanonico": "American Pit Bull Terrier",
+  "origem": "Estados Unidos (raízes nas Ilhas Britânicas)",
   "porte": "medio",
   "pesoKg": [
    13.6,
@@ -2248,6 +2288,7 @@ window.RC_RACAS = [
    "custo",
    "frio",
    "gatos",
+   "origem",
    "solidao",
    "vidaAnos"
   ],
@@ -2265,6 +2306,7 @@ window.RC_RACAS = [
   "slug": "american-staffordshire-terrier",
   "nome": "American Staffordshire Terrier",
   "nomeCanonico": "American Staffordshire Terrier",
+  "origem": "Estados Unidos",
   "porte": "medio",
   "pesoKg": [
    18.1,
@@ -2331,6 +2373,7 @@ window.RC_RACAS = [
   "slug": "boiadeiro-australiano",
   "nome": "Boiadeiro Australiano",
   "nomeCanonico": "Australian Cattle Dog",
+  "origem": "Austrália",
   "porte": "medio",
   "pesoKg": [
    15.9,
@@ -2399,6 +2442,7 @@ window.RC_RACAS = [
   "slug": "terrier-brasileiro",
   "nome": "Terrier Brasileiro (Fox Paulistinha)",
   "nomeCanonico": "Brazilian Terrier",
+  "origem": "Brasil (raça brasileira)",
   "porte": "pequeno",
   "pesoKg": [
    7.0,
@@ -2467,6 +2511,7 @@ window.RC_RACAS = [
   "slug": "buldogue-campeiro",
   "nome": "Buldogue Campeiro",
   "nomeCanonico": "Buldogue Campeiro",
+  "origem": "Brasil (raça brasileira)",
   "porte": "grande",
   "pesoKg": [
    31,
@@ -2536,6 +2581,7 @@ window.RC_RACAS = [
   "slug": "fila-brasileiro",
   "nome": "Fila Brasileiro",
   "nomeCanonico": "Fila Brasileiro",
+  "origem": "Brasil (raça brasileira)",
   "porte": "grande",
   "pesoKg": [
    40,
@@ -2603,6 +2649,7 @@ window.RC_RACAS = [
   "slug": "shiba-inu",
   "nome": "Shiba Inu",
   "nomeCanonico": "Shiba",
+  "origem": "Japão",
   "porte": "pequeno",
   "pesoKg": [
    7.7,
@@ -2671,6 +2718,7 @@ window.RC_RACAS = [
   "slug": "samoieda",
   "nome": "Samoieda",
   "nomeCanonico": "Samoyed",
+  "origem": "Rússia (Sibéria)",
   "porte": "medio",
   "pesoKg": [
    15.9,
@@ -2740,6 +2788,7 @@ window.RC_RACAS = [
   "slug": "malamute-do-alasca",
   "nome": "Malamute do Alasca",
   "nomeCanonico": "Alaskan Malamute",
+  "origem": "Estados Unidos (Alasca)",
   "porte": "grande",
   "pesoKg": [
    34.0,
@@ -2808,6 +2857,7 @@ window.RC_RACAS = [
   "slug": "vira-lata-srd",
   "nome": "Vira-lata (SRD) — adoção",
   "nomeCanonico": "SRD",
+  "origem": "Sem país de origem — o cachorro brasileiro por adoção",
   "porte": "variavel",
   "pesoKg": [
    8,
@@ -2865,6 +2915,7 @@ window.RC_RACAS = [
    "gatos",
    "guarda",
    "latido",
+   "origem",
    "peloQueda",
    "pesoKg",
    "solidao",

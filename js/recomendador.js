@@ -27,6 +27,12 @@
  *     embutido aqui. Schema de cada raça (gerado de app/dados/racas.json
  *     para window.RC_RACAS por js/recomendador-dados.js):
  *       { slug, nome, nomeCanonico,
+ *         origem: texto do país de origem conforme o padrão citado
+ *           em fontes (FCI/AKC/UKC/CBKC); origem disputada ou
+ *           compartilhada nomeia os dois lados e vem marcada em
+ *           `estimativas`; SRD não tem país de origem. Exibida nos
+ *           cards, NÃO pontua (pedido do Thiago em 23/12/2026;
+ *           decisão em docs/decisoes.md),
  *         porte: 'mini'|'pequeno'|'medio'|'grande'|'gigante'|'variavel',
  *         pesoKg: [min, max], alturaCm: [min, max],
  *         energia, peloQueda, escovacao, latido, solidao, criancas,
@@ -94,8 +100,11 @@
  *
  * Como testar
  *   node app/testes/recomendador.test.js
+ *   node app/testes/recomendador-ui.test.js
  *   (o motor é exportado para Node pelo guard no fim do arquivo;
- *   abrir app/escolher-raca/index.html no navegador testa a interface).
+ *   o segundo arquivo exercita a interface com DOM simulado, incl.
+ *   revelar o próximo lote sem roubar a rolagem; abrir
+ *   app/escolher-raca/index.html no navegador testa a interface real).
  */
 'use strict';
 
@@ -1033,6 +1042,20 @@ function formatarVidaAnos(raca) {
   var v = raca.vidaAnos;
   return v[0] === v[1] ? v[0] + ' anos' : v[0] + '–' + v[1] + ' anos';
 }
+
+/* Origem (país) da raça, exibida no card a pedido do Thiago
+   (23/12/2026): informação para decidir, não critério — o
+   formulário não pergunta preferência de país, então origem NÃO
+   entra em nenhuma dimensão do score (decisão em
+   docs/decisoes.md). Texto vem da ficha (país do padrão citado em
+   fontes; disputada/compartilhada nomeia os dois lados e vem
+   marcada em estimativas). Ficha sem origem válida devolve ''
+   e o card simplesmente não mostra a linha. */
+function formatarOrigem(raca) {
+  var o = raca && raca.origem;
+  if (typeof o !== 'string' || !o.trim()) return '';
+  return 'Origem: ' + o.trim();
+}
 function parcialLongevidade(raca, r) {
   if (r.longevidade !== 'muita-questao' && r.longevidade !== 'prefiro') return null;
   var media = mediaVidaAnos(raca);
@@ -1730,6 +1753,12 @@ function criarPersistencia(storage) {
  *    Decisão de UX: selecionar NÃO avança sozinho (seta do teclado
  *    explorando opções não pode pular de pergunta); o avanço é pelo
  *    botão "Continuar", grande e sempre no mesmo lugar.
+ *    No resultado, revelar o próximo lote e responder ao feedback
+ *    são atualizações NO LUGAR, sem re-renderizar a tela (feedback
+ *    do Thiago em 23/12/2026: "ver as próximas 5" voltava ao topo).
+ *    Quem usa mouse/toque fica exatamente onde estava; quem ativa
+ *    pelo teclado cai no título do primeiro card novo, com
+ *    preventScroll — foco anda, rolagem não.
  * ===================================================================== */
 function dispararEvento(nome, parametros) {
   try {
@@ -1833,6 +1862,29 @@ function iniciarInterface() {
   function focarTitulo(node) {
     node.setAttribute('tabindex', '-1');
     node.focus({ preventScroll: false });
+  }
+
+  /* Foco sem rolagem: para atualizações no lugar (próximo lote,
+     fim da lista). O foco precisa andar para quem navega por
+     teclado/leitor de tela não ficar órfão quando o botão some ou
+     os cards novos entram ANTES do botão no DOM — mas a tela não
+     pode pular para acompanhar (feedback do Thiago em 23/12/2026:
+     revelar as próximas 5 voltava ao topo da página). */
+  function focarSemRolar(node) {
+    if (!node) return;
+    node.setAttribute('tabindex', '-1');
+    try { node.focus({ preventScroll: true }); }
+    catch (e) { node.focus(); }
+  }
+
+  /* Ativação por teclado (Enter/Espaço num botão) gera click com
+     detail 0; mouse e toque geram detail >= 1. É o sinal para
+     mover o foco ao conteúdo novo só para quem navega por teclado:
+     quem clicou com o mouse continua com o foco no botão e a tela
+     exatamente onde estava. Tecnologia assistiva que sintetiza
+     click também cai no detail 0 — comportamento desejado. */
+  function ativacaoPorTeclado(evento) {
+    return !evento || !evento.detail;
   }
 
   /* ---------- Formulário passo a passo ---------- */
@@ -2040,6 +2092,12 @@ function iniciarInterface() {
         'Vive em média ' + faixaVida +
         (raca.porte === 'variavel' ? ' (varia muito por indivíduo)' : '')));
     }
+    /* Origem (país) no card (pedido do Thiago, 23/12/2026): linha
+       própria junto de porte e expectativa de vida, sem poluir —
+       mesma hierarquia do meta. Raças brasileiras já vêm destacadas
+       no texto da ficha; SRD declara não ter país de origem. */
+    var origem = formatarOrigem(raca);
+    if (origem) card.appendChild(el('p', 'rec-card-origem', origem));
     if (raca.resumo) card.appendChild(el('p', 'rec-card-resumo', raca.resumo));
 
     /* Barrinha: comprimento + número + palavra (cor é reforço). */
@@ -2169,10 +2227,53 @@ function iniciarInterface() {
       var proximas = el('button', 'rec-btn rec-proximas',
         'Ver as próximas 5 (' + (res.resultados.length - estado.mostrarAte) + ' restantes)');
       proximas.type = 'button';
-      proximas.addEventListener('click', function () {
-        estado.mostrarAte += 5;
+      /* Anúncio discreto do lote novo para leitor de tela: os cards
+         entram na grade sem re-renderizar a tela, então sem isto a
+         pessoa não saberia que algo apareceu abaixo. */
+      var statusLote = el('p', 'rec-sr-only');
+      statusLote.setAttribute('role', 'status');
+      statusLote.setAttribute('aria-live', 'polite');
+      proximas.addEventListener('click', function (evento) {
+        /* Correção de UX (feedback do Thiago em 23/12/2026): o
+           clique redesenhava o resultado inteiro e focava o título,
+           jogando a pessoa de volta ao topo. Agora os cards novos
+           são ANEXADOS à grade existente — os já visíveis nem são
+           tocados — e a rolagem é restaurada para o pixel exato de
+           antes do clique, mesmo se a ancoragem de rolagem do
+           navegador tentar compensar o crescimento da grade acima
+           do botão (o CSS também desliga overflow-anchor no app). */
+        var rolagemAntes = window.scrollY || 0;
+        var inicio = estado.mostrarAte;
+        var fim = Math.min(inicio + 5, res.resultados.length);
+        var primeiroNovo = null;
+        res.resultados.slice(inicio, fim).forEach(function (item) {
+          var card = renderizarCard(item, true);
+          if (!primeiroNovo) primeiroNovo = card;
+          grade.appendChild(card);
+        });
+        estado.mostrarAte = fim;
         dispararEvento('recomendador_proximas5');
-        renderizarResultado();
+        statusLote.textContent = 'Mais ' + (fim - inicio) + ' raças exibidas: posições ' +
+          (inicio + 1) + ' a ' + fim + ' de ' + res.resultados.length + '.';
+        if (fim < res.resultados.length) {
+          proximas.textContent = 'Ver as próximas 5 (' +
+            (res.resultados.length - fim) + ' restantes)';
+        } else {
+          /* Fim da lista: o botão vira aviso visível no mesmo lugar,
+             depois dos cards novos. */
+          var fimLista = el('p', 'rec-fim-lista',
+            'Você viu todas as ' + res.resultados.length + ' raças que passaram nos seus filtros.');
+          proximas.parentNode.insertBefore(fimLista, proximas);
+          proximas.parentNode.removeChild(proximas);
+        }
+        window.scrollTo(0, rolagemAntes);
+        /* Teclado: foco no título do primeiro card novo, sem rolar
+           — o Tab seguinte cai no "saiba mais" dele, na ordem de
+           leitura (vale também no lote final, quando o botão some).
+           Mouse/toque: foco e tela ficam onde estavam. */
+        if (ativacaoPorTeclado(evento) && primeiroNovo) {
+          focarSemRolar(primeiroNovo.querySelector('.rec-card-nome'));
+        }
         /* Lote revelado faz parte do estado: voltar da página de
            uma raça mostra os mesmos cards, e o marcador da etapa
            acompanha (replace, sem empilhar entrada nova). */
@@ -2180,9 +2281,13 @@ function iniciarInterface() {
         registrarHistorico(true);
       });
       raiz.appendChild(proximas);
+      raiz.appendChild(statusLote);
     }
 
-    /* Eliminadas: recolhidas, com motivos — "ver mesmo assim". */
+    /* Eliminadas: recolhidas, com motivos — "ver mesmo assim".
+       <details> nativo expande abaixo do summary sem re-renderizar
+       nada: a rolagem de quem clicou não é tocada (só salvamos o
+       estado aberto/fechado para a restauração). */
     if (res.eliminadas.length) {
       var detalhes = el('details', 'rec-eliminadas');
       detalhes.open = !!estado.eliminadasAbertas;
@@ -2207,7 +2312,10 @@ function iniciarInterface() {
     }
 
     /* Refazer / editar: editar volta ao passo 1 com respostas intactas;
-       refazer limpa tudo. */
+       refazer limpa tudo. Aqui a troca de tela é o pedido da pessoa,
+       então focar o título da pergunta (e rolar até ele) é o
+       comportamento certo — diferente das atualizações no lugar
+       acima, que não podem roubar a rolagem. */
     var acoes = el('div', 'rec-acoes');
     var editar = el('button', 'rec-btn rec-btn-alt', 'Editar respostas');
     editar.type = 'button';
@@ -2246,6 +2354,14 @@ function iniciarInterface() {
       { valor: 'nao', rotulo: 'Não' }
     ];
     var botoes = el('div', 'rec-feedback-botoes');
+    var botoesFb = [];
+    var obrigado = null;
+    function mostrarObrigado() {
+      if (obrigado) return;
+      obrigado = el('p', 'rec-feedback-obrigado',
+        'Obrigado! Contamos só o total de respostas, sem guardar o seu formulário.');
+      feedback.appendChild(obrigado);
+    }
     opcoesFb.forEach(function (op) {
       var b = el('button', 'rec-btn rec-btn-alt', op.rotulo);
       b.type = 'button';
@@ -2255,16 +2371,25 @@ function iniciarInterface() {
         if (estado.feedback === op.valor) return;
         estado.feedback = op.valor;
         dispararEvento('recomendador_feedback', { resposta: op.valor });
-        renderizarResultado();
+        /* Atualização no lugar, sem re-renderizar o resultado:
+           re-desenhar focava o título e jogava a pessoa ao topo
+           (mesmo defeito do "próximas 5", feedback de 23/12/2026).
+           Só o estado visual dos botões e o agradecimento mudam;
+           foco e rolagem ficam onde estavam. */
+        botoesFb.forEach(function (outro) {
+          var selecionado = outro === b;
+          outro.setAttribute('aria-pressed', selecionado ? 'true' : 'false');
+          if (selecionado) outro.classList.add('rec-feedback-sel');
+          else outro.classList.remove('rec-feedback-sel');
+        });
+        mostrarObrigado();
         salvarEstado();
       });
+      botoesFb.push(b);
       botoes.appendChild(b);
     });
     feedback.appendChild(botoes);
-    if (estado.feedback) {
-      feedback.appendChild(el('p', 'rec-feedback-obrigado',
-        'Obrigado! Contamos só o total de respostas, sem guardar o seu formulário.'));
-    }
+    if (estado.feedback) mostrarObrigado();
     raiz.appendChild(feedback);
 
     if (restaurar) {
@@ -2410,6 +2535,7 @@ var RCRecomendador = {
   MARGEM_EMPATE_TECNICO: MARGEM_EMPATE_TECNICO,
   rotuloCompatibilidade: rotuloCompatibilidade,
   formatarVidaAnos: formatarVidaAnos,
+  formatarOrigem: formatarOrigem,
   normalizarRespostas: normalizarRespostas,
   motivosEliminacao: motivosEliminacao,
   avaliarRaca: avaliarRaca,
