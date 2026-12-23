@@ -8,9 +8,12 @@
  *   23/12/2026 acrescentou porte preferido, dentro/fora de casa,
  *   adestramento e aparência, e deu granularidade à moradia; o
  *   feedback seguinte, no mesmo dia — "TEMPERATURA da cidade onde
- *   mora!" — acrescentou o clima da cidade; e o seguinte —
+ *   mora!" — acrescentou o clima da cidade; o seguinte —
  *   "expectativa de vida! se a pessoa se importa ou não" —
- *   acrescentou a longevidade, também exibida nos cards),
+ *   acrescentou a longevidade, também exibida nos cards; e o
+ *   seguinte observou que a serra fluminense, fria sem geada nem
+ *   neve na rotina, não cabia nas faixas de clima — a pergunta
+ *   ganhou a faixa intermediária "frio de serra"),
  *   ordenar as raças da base por compatibilidade com o que a pessoa
  *   respondeu, explicando em português de leigo por que cada raça
  *   entrou (pontos a favor), onde ela perde pontos (atenções) e quais
@@ -50,14 +53,16 @@
  *       com os valores definidos em PERGUNTAS abaixo (orcamento é
  *       opcional; ausente ou 'pular' = sem pontuação de custo).
  *       Perguntas de múltipla escolha (portePreferido, criancas,
- *       outrosAnimais, alergia, experiencia, objetivo e aparencia —
- *       feedbacks do Thiago em 23/12/2026) chegam como ARRAY de
- *       valores; o motor
+ *       outrosAnimais, alergia, objetivo e aparencia — feedbacks do
+ *       Thiago em 23/12/2026) chegam como ARRAY de valores; o motor
  *       também aceita string única nessas perguntas, para respostas
  *       antigas/testes continuarem válidos. Opções marcadas
- *       `exclusiva: true` ("Não", "É o primeiro", "Um pouco de tudo")
- *       desmarcam as demais na interface e são descartadas na
- *       normalização se vierem junto de outra opção.
+ *       `exclusiva: true` ("Não", "Um pouco de tudo") desmarcam as
+ *       demais na interface e são descartadas na normalização se
+ *       vierem junto de outra opção. Experiência (pergunta 12) é
+ *       escolha única — um nível, não um conjunto (feedback de
+ *       23/12/2026); array antigo dessa pergunta é reduzido ao valor
+ *       válido de maior nível na normalização.
  *   - Interface: só roda se existir #rec-app no DOM e lê as raças de
  *     window.RC_RACAS. NENHUMA resposta do formulário sai do
  *     navegador: sem rede, sem cookies, sem localStorage de perfil.
@@ -121,15 +126,29 @@ var PERGUNTAS = [
        são em linguagem de leigo, com cidades de referência — ninguém
        precisa saber graus para responder. A pontuação cruza o clima
        com a tolerância a calor E a frio da ficha e com dentro/fora
-       (ver parcialClima e o filtro duro em motivosEliminacao). */
+       (ver parcialClima e o filtro duro em motivosEliminacao).
+
+       Cinco faixas, não quatro (feedback seguinte, também em
+       23/12/2026): a serra fluminense é fria, não "amena" como São
+       Paulo ou Belo Horizonte, mas geada e neve não fazem parte da
+       rotina — quem mora lá ficava órfão entre o ameno e o frio com
+       geada. A faixa "frio de serra" cobre esse meio: verão ameno,
+       inverno frio de verdade e noites bem geladas, com geada como
+       exceção (em pontos altos ela pode aparecer; o que a faixa diz
+       é que ela não é a rotina da cidade). Os exemplos das outras
+       faixas também foram revistos para ninguém ficar órfão:
+       interior do Nordeste muito quente (Teresina), altitude média
+       quente (Campinas, Londrina) e litoral sul de estações
+       marcadas (Florianópolis, Porto Alegre). */
     id: 'clima',
     titulo: 'Como é o clima da cidade onde você mora?',
     ajuda: 'Pense no ano inteiro, não só hoje. Calor e frio pesam de verdade: pelo denso em cidade quente e pelo curto em cidade fria cobram preço do cachorro.',
     opcoes: [
-      { valor: 'muito-quente', rotulo: 'Muito quente o ano todo', descricao: 'Calor forte quase sempre, inverno quase não existe — tipo Manaus, Belém, Fortaleza, Cuiabá' },
-      { valor: 'quente', rotulo: 'Quente, com inverno ameno', descricao: 'Verão bem quente e inverno curto e leve — tipo Rio de Janeiro, Goiânia, Vitória, Campo Grande' },
-      { valor: 'ameno', rotulo: 'Ameno, com estações marcadas', descricao: 'Verão moderado e inverno de verdade, sem exagero — tipo São Paulo, Belo Horizonte, Brasília, Florianópolis' },
-      { valor: 'frio', rotulo: 'Frio, com geada', descricao: 'Inverno frio, geada e até neve de vez em quando — tipo Curitiba, Gramado e a serra gaúcha, Campos do Jordão, São Joaquim' }
+      { valor: 'muito-quente', rotulo: 'Muito quente o ano todo', descricao: 'Calor forte quase sempre, inverno quase não existe — tipo Manaus, Belém, Fortaleza, Teresina, Cuiabá' },
+      { valor: 'quente', rotulo: 'Quente, com inverno ameno', descricao: 'Verão bem quente e inverno curto e leve, com noites frescas de vez em quando — tipo Rio de Janeiro, Goiânia, Vitória, Campo Grande, Campinas, Londrina' },
+      { valor: 'ameno', rotulo: 'Ameno, com estações marcadas', descricao: 'Verão quente ou moderado e inverno de verdade, sem frio extremo — tipo São Paulo, Belo Horizonte, Brasília, Florianópolis, Porto Alegre' },
+      { valor: 'frio-serra', rotulo: 'Frio de serra', descricao: 'Verão ameno e inverno frio de verdade, com noites bem geladas; geada, quando aparece, é exceção, não rotina — tipo serra fluminense (Petrópolis, Teresópolis, Nova Friburgo), Ouro Preto, Poços de Caldas' },
+      { valor: 'frio', rotulo: 'Frio, com geada', descricao: 'Inverno rigoroso, geada faz parte da rotina e neve pode aparecer em alguns lugares — tipo Curitiba, Gramado e a serra gaúcha, Campos do Jordão, São Joaquim' }
     ]
   },
   {
@@ -237,13 +256,22 @@ var PERGUNTAS = [
     ]
   },
   {
+    /* Experiência é escolha ÚNICA (feedback do Thiago em 23/12/2026:
+       "a pergunta 12 NÃO pode ser múltipla escolha"). É um nível de
+       condição, não um conjunto: a pessoa escolhe a opção que melhor
+       descreve o momento dela. "Tenho outro(s) cachorro(s) hoje"
+       continua sendo um nível próprio — rotina conhecida e fato de
+       convivência — e quem é experiente e também tem cão hoje marca
+       "Sou experiente" aqui e conta o cão na pergunta de outros
+       animais. Array antigo (da fase múltipla) é reduzido na
+       normalização ao valor válido de maior nível, preservando a
+       convivência com cães quando "tenho-hoje" estava marcado. */
     id: 'experiencia',
     titulo: 'Qual é a sua experiência com cachorro?',
-    ajuda: 'Marque todas que se aplicam. Raça teimosa ou muito independente pede tutor experiente — e quem já tem cachorro em casa precisa de raça que conviva bem com ele.',
-    multipla: true,
+    ajuda: 'Escolha a opção que melhor descreve você hoje. Raça teimosa ou muito independente pede tutor experiente — e quem já tem cachorro em casa precisa de raça que conviva bem com ele.',
     opcoes: [
-      { valor: 'primeiro', rotulo: 'Seria o primeiro', descricao: 'Nunca cuidei de um cachorro meu', exclusiva: true },
-      { valor: 'ja-tive', rotulo: 'Já tive cachorro', descricao: 'Conheço o básico da rotina' },
+      { valor: 'primeiro', rotulo: 'Seria o primeiro', descricao: 'Nunca cuidei de um cachorro meu' },
+      { valor: 'ja-tive', rotulo: 'Já tive cachorro', descricao: 'Hoje não tenho, mas conheço o básico da rotina' },
       { valor: 'tenho-hoje', rotulo: 'Tenho outro(s) cachorro(s) hoje', descricao: 'O novo cão vai conviver com quem já mora aí' },
       { valor: 'experiente', rotulo: 'Sou experiente', descricao: 'Já lidei com raça difícil e adestramento' }
     ]
@@ -415,7 +443,9 @@ function normPouco(v) { return 0.1 + 0.9 * ((5 - v) / 4); }
  *    nenhuma dimensão puna duas vezes pelo mesmo motivo: cada
  *    dimensão lê o CONJUNTO uma única vez e combina os itens dentro
  *    da própria nota (ver parciais de crianças, outros animais,
- *    alergia via pelo, experiência e objetivo).
+ *    alergia via pelo e objetivo). Experiência saiu da múltipla
+ *    escolha em 23/12/2026 (pergunta 12 é um nível, não um conjunto);
+ *    array antigo dela é reduzido aqui a um valor único.
  * ===================================================================== */
 /* Valores antigos de moradia (antes da granularidade de 23/12/2026)
    continuam aceitos e viram o equivalente atual: apartamento grande
@@ -460,11 +490,31 @@ function normalizarRespostas(respostas) {
     }
     copia[p.id] = lista;
   });
-  /* "Tenho outro(s) cachorro(s) hoje" (pergunta 9) também é fato de
-     convivência: mesmo se a pergunta 5 vier "Não" ou vazia, o cão
+  /* Experiência (pergunta 12) é escolha única desde 23/12/2026.
+     Resposta antiga em array (fase múltipla) é reduzida ao valor
+     válido de maior nível — experiente > tenho-hoje > ja-tive >
+     primeiro — que é o que o motor antigo efetivamente lia. Valor
+     inválido dentro do array antigo é ignorado se houver um válido;
+     array sem nenhum válido fica como veio, para a validação lançar
+     o erro claro. */
+  var tinhaTenhoHoje = false;
+  if (Array.isArray(copia.experiencia)) {
+    tinhaTenhoHoje = copia.experiencia.indexOf('tenho-hoje') !== -1;
+    var prioridade = ['experiente', 'tenho-hoje', 'ja-tive', 'primeiro'];
+    for (var i = 0; i < prioridade.length; i++) {
+      if (copia.experiencia.indexOf(prioridade[i]) !== -1) {
+        copia.experiencia = prioridade[i];
+        break;
+      }
+    }
+  }
+  /* "Tenho outro(s) cachorro(s) hoje" também é fato de convivência:
+     mesmo se a pergunta de outros animais vier "Não" ou vazia, o cão
      novo vai morar com outro cão, então a dimensão de outros animais
-     precisa enxergar 'caes'. A marcação da 9 vence a negação da 5. */
-  if (copia.experiencia.indexOf('tenho-hoje') !== -1 &&
+     precisa enxergar 'caes'. Vale para o valor único atual e para o
+     array antigo em que "tenho-hoje" veio junto de "experiente" —
+     a redução ao nível maior não pode apagar a convivência. */
+  if ((copia.experiencia === 'tenho-hoje' || tinhaTenhoHoje) &&
       copia.outrosAnimais.indexOf('caes') === -1) {
     copia.outrosAnimais = copia.outrosAnimais
       .filter(function (v) { return v !== 'nao'; })
@@ -484,8 +534,9 @@ function alergiaEfetiva(respostas) {
   if (tem(respostas, 'alergia', 'leve')) return 'leve';
   return 'nao';
 }
-/* Nível de experiência efetivo: o maior marcado. "Tenho cachorro
-   hoje" conta como 'ja-tive' (rotina conhecida), não como
+/* Nível de experiência efetivo a partir do valor único da pergunta
+   12 (array antigo já foi reduzido na normalização). "Tenho
+   cachorro hoje" conta como 'ja-tive' (rotina conhecida), não como
    'experiente' — conviver com um cão não prova lidar com raça
    difícil. */
 function experienciaEfetiva(respostas) {
@@ -533,8 +584,9 @@ function motivosEliminacao(raca, respostasBrutas) {
      pelo denso) vivendo fora de casa em cidade quente ou muito
      quente é risco de superaquecimento, não preferência. Com a
      pergunta de clima (23/12/2026), o filtro ficou preciso: a mesma
-     raça fora de casa em cidade amena ou fria (Samoieda na serra)
-     NÃO é eliminada — pontua pelo clima e recebe atenção se caber.
+     raça fora de casa em cidade amena, de frio de serra ou fria
+     (Samoieda na serra fluminense ou na gaúcha) NÃO é eliminada —
+     pontua pelo clima e recebe atenção se caber.
      Dentro ou dentro-e-fora em cidade quente, ela sobrevive com
      penalidade forte e atenção forçada no card, sem veto: sombra,
      água, ambiente ventilado e passeio fora do pico administram,
@@ -907,6 +959,16 @@ function parcialCusto(raca, r) {
    - tolerância a FRIO (campo novo das fichas, mesma síntese
      editorial do calor) manda em cidade fria e quase não importa
      em cidade quente.
+   A faixa "frio de serra" (serra fluminense e similares, feedback
+   de 23/12/2026) interpola entre o ameno e o frio com geada nas
+   duas leituras: verão ameno ainda cobra alguma coisa de quem não
+   tolera calor (nota 1 fica em 0,75, não nos 0,90 do frio com
+   geada), e as noites geladas cobram de verdade de quem não tolera
+   frio (nota 1 fica em 0,35 — bem abaixo dos 0,70 do ameno, sem
+   chegar aos 0,10 da geada rotineira). Com a exposição, Chihuahua
+   fora de casa na serra fluminense cai para ~0,22 (atenção forçada
+   no card, sem eliminação) e Samoieda fora fica em ~0,70 (o pelo
+   denso ainda sente o verão ameno, sem drama).
    Depois, a exposição dentro/fora escala a PENALIDADE: fora de casa
    amplifica (sem escapatória do clima), dentro amortece sem apagar
    (ar-condicionado não é premissa: passeio, quintal e dia de calor
@@ -917,12 +979,14 @@ var NOTA_CLIMA_CALOR = {
   'muito-quente': { 1: 0.05, 2: 0.25, 3: 0.55, 4: 0.85, 5: 1.00 },
   'quente':       { 1: 0.20, 2: 0.45, 3: 0.75, 4: 0.95, 5: 1.00 },
   'ameno':        { 1: 0.55, 2: 0.75, 3: 0.90, 4: 1.00, 5: 1.00 },
+  'frio-serra':   { 1: 0.75, 2: 0.88, 3: 0.96, 4: 1.00, 5: 1.00 },
   'frio':         { 1: 0.90, 2: 0.95, 3: 1.00, 4: 1.00, 5: 1.00 }
 };
 var NOTA_CLIMA_FRIO = {
   'muito-quente': { 1: 1.00, 2: 1.00, 3: 1.00, 4: 1.00, 5: 1.00 },
   'quente':       { 1: 0.95, 2: 1.00, 3: 1.00, 4: 1.00, 5: 1.00 },
   'ameno':        { 1: 0.70, 2: 0.85, 3: 0.95, 4: 1.00, 5: 1.00 },
+  'frio-serra':   { 1: 0.35, 2: 0.60, 3: 0.82, 4: 0.95, 5: 1.00 },
   'frio':         { 1: 0.10, 2: 0.35, 3: 0.65, 4: 0.90, 5: 1.00 }
 };
 var FATOR_EXPOSICAO_CLIMA = { dentro: 0.80, ambos: 1.00, fora: 1.20 };
@@ -1251,6 +1315,9 @@ var TEXTOS = {
       if (r.clima === 'frio' && (raca.frio || 3) >= 4) {
         return 'Pelagem e constituição para o frio da sua cidade: geada não é problema para ele.';
       }
+      if (r.clima === 'frio-serra' && (raca.frio || 3) >= 4) {
+        return 'Pelagem e constituição combinam com o frio de serra da sua cidade: casaco natural para as noites geladas.';
+      }
       if (r.clima === 'ameno') return 'O clima ameno da sua cidade combina bem com ele.';
       return 'O clima da sua cidade não é obstáculo para ele.';
     },
@@ -1269,6 +1336,15 @@ var TEXTOS = {
           (r.dentroFora === 'fora'
             ? ': fora de casa em noite de geada pede abrigo seco, protegido do vento e bem isolado — e dormir dentro nos dias mais frios.'
             : ': em noite de geada, dormir dentro de casa e roupinha não são frescura.');
+      }
+      if (r.clima === 'frio-serra' && frio <= 2) {
+        return 'No frio de serra da sua cidade, ele tem pouca proteção contra o frio' +
+          (r.dentroFora === 'fora'
+            ? ': fora de casa, as noites geladas pedem abrigo seco, protegido do vento e bem isolado — e dormir dentro nas noites mais frias.'
+            : ': nas noites geladas, caminha protegida do vento e roupinha não são frescura.');
+      }
+      if (r.clima === 'frio-serra' && raca.calor <= 2) {
+        return 'O verão ameno da serra ajuda, mas em dia quente ele sofre: sombra, água fresca e passeio cedo ou no fim da tarde.';
       }
       if (r.clima === 'ameno' && raca.calor <= 2) {
         return 'Em onda de calor, ele sofre: sombra, água fresca e passeio cedo ou no fim da tarde.';
@@ -1317,7 +1393,8 @@ function montarProsEAtencoes(raca, respostas, parciais) {
     forcadas.push('portePreferido');
   }
   /* Clima em zona de risco (nota <= 0,35: pelo denso em cidade muito
-     quente, pelo curto fora de casa na geada) sempre é dito, mesmo
+     quente, pelo curto fora de casa no frio de serra ou na geada)
+     sempre é dito, mesmo
      se outras dimensões forem ainda menores. Entra por último na
      lista porque o unshift abaixo coloca a última forçada na frente
      das atenções: bem-estar climático vem primeiro. */
@@ -1378,10 +1455,22 @@ function validarRespostas(respostas) {
     }
     if (p.id === 'moradia' && ALIASES_MORADIA[v]) return; /* valor antigo válido */
     /* Múltipla escolha: array de valores (string única também vale,
-       por compatibilidade). Escolha única: só string. */
+       por compatibilidade). Escolha única: só string — com uma
+       exceção de compatibilidade: experiência (pergunta 12) já foi
+       múltipla, então array antigo dela é aceito se tiver ao menos
+       um valor válido (a normalização reduz ao maior nível). */
     var valores = Array.isArray(v) ? v : [v];
-    if (!p.multipla && Array.isArray(v)) {
+    if (!p.multipla && Array.isArray(v) && p.id !== 'experiencia') {
       throw new TypeError('recomendador: "' + p.id + '" é de escolha única, não array.');
+    }
+    if (p.id === 'experiencia' && Array.isArray(v)) {
+      var algumValido = valores.some(function (valor) {
+        return p.opcoes.some(function (o) { return o.valor === valor; });
+      });
+      if (!algumValido) {
+        throw new TypeError('recomendador: valor inválido para "experiencia": ' + valores.join(','));
+      }
+      return;
     }
     valores.forEach(function (valor) {
       var ok = p.opcoes.some(function (o) { return o.valor === valor; });
@@ -1567,8 +1656,9 @@ function iniciarInterface() {
        de tela e teclado funcionam sem truque. O legend repete o
        título para o grupo fazer sentido fora de contexto visual.
        Pergunta múltipla: checkbox, estado como array de valores e
-       opção exclusiva ("Não", "Seria o primeiro", "Um pouco de
-       tudo") desmarcando as demais — e vice-versa. */
+       opção exclusiva ("Não", "Um pouco de tudo") desmarcando as
+       demais — e vice-versa. Escolha única (incl. experiência,
+       pergunta 12): radio, estado como valor único. */
     if (pergunta.multipla) {
       caixa.appendChild(el('p', 'rec-multipla-dica',
         'Múltipla escolha: marque todas as opções que se aplicam.'));
