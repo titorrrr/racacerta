@@ -3,7 +3,10 @@
  * na minha casa?" (motor de pontuação + interface).
  *
  * Propósito
- *   A partir de 11 respostas sobre moradia, rotina e preferências,
+ *   A partir de 15 respostas sobre moradia, rotina e preferências
+ *   (14 + orçamento opcional; segundo feedback do Thiago em
+ *   23/12/2026 acrescentou porte preferido, dentro/fora de casa,
+ *   adestramento e aparência, e deu granularidade à moradia),
  *   ordenar as raças da base por compatibilidade com o que a pessoa
  *   respondeu, explicando em português de leigo por que cada raça
  *   entrou (pontos a favor), onde ela perde pontos (atenções) e quais
@@ -24,17 +27,22 @@
  *           (todos 1–5; solidao/criancas/caes/gatos/treino/calor:
  *            5 = bom, tolera bem; energia/peloQueda/escovacao/latido/
  *            guarda/caca/custo: 5 = muito),
+ *         aparencia: ['lobo'|'focinho-curto'|'pelo-longo'|'pelo-curto'|
+ *           'orelhas-em-pe'|'visual-fofo'] (curadoria visual editorial,
+ *           registrada na metodologia de racas.json; SRD = []),
  *         vidaAnos: [min, max], saude, temperamento, resumo,
  *         presenca: { nivel: 1|2|3, texto, fonte, data },
  *         fontes: [{ rotulo, url? }], estimativas: [...],
  *         foto: { src, autor, licenca, fonteUrl } | null }
- *   - Respostas: { moradia, solidao, exercicio, criancas,
- *       outrosAnimais, alergia, pelo, latido, experiencia, objetivo,
- *       orcamento? } com os valores definidos em PERGUNTAS abaixo
- *       (orcamento é opcional; ausente ou 'pular' = sem pontuação de
- *       custo). Perguntas de múltipla escolha (criancas,
- *       outrosAnimais, alergia, experiencia e objetivo — feedback do
- *       Thiago em 23/12/2026) chegam como ARRAY de valores; o motor
+ *   - Respostas: { moradia, portePreferido, dentroFora, solidao,
+ *       exercicio, criancas, outrosAnimais, alergia, pelo, latido,
+ *       experiencia, adestramento, objetivo, aparencia, orcamento? }
+ *       com os valores definidos em PERGUNTAS abaixo (orcamento é
+ *       opcional; ausente ou 'pular' = sem pontuação de custo).
+ *       Perguntas de múltipla escolha (portePreferido, criancas,
+ *       outrosAnimais, alergia, experiencia, objetivo e aparencia —
+ *       feedbacks do Thiago em 23/12/2026) chegam como ARRAY de
+ *       valores; o motor
  *       também aceita string única nessas perguntas, para respostas
  *       antigas/testes continuarem válidos. Opções marcadas
  *       `exclusiva: true` ("Não", "É o primeiro", "Um pouco de tudo")
@@ -74,14 +82,54 @@
  * ===================================================================== */
 var PERGUNTAS = [
   {
+    /* Moradia com granularidade real (complemento do Thiago em
+       23/12/2026): "casa com quintal" sozinho não diz quase nada —
+       quintal pequeno não é campo, cobertura com terraço não é
+       apartamento apertado e chácara/sítio/fazenda muda o jogo para
+       trabalho, pastoreio, guarda e cão de fora. Moradia é CONTEXTO
+       de espaço, não prisão de porte: quem decide o porte desejado é
+       a pergunta seguinte, e filtro duro de porte só dispara na
+       combinação inviável de verdade (ver motivosEliminacao). */
     id: 'moradia',
     titulo: 'Onde você mora?',
-    ajuda: 'Isso filtra raças grandes ou muito agitadas para espaços pequenos.',
+    ajuda: 'Pense no espaço real que o cachorro vai ter no dia a dia — quintal pequeno e fazenda são mundos diferentes.',
     opcoes: [
-      { valor: 'apto-pequeno', rotulo: 'Apartamento pequeno', descricao: 'Pouco espaço livre para o cão circular' },
-      { valor: 'apto-grande', rotulo: 'Apartamento grande', descricao: 'Espaço interno generoso, sem quintal' },
+      { valor: 'apto-pequeno', rotulo: 'Apartamento pequeno', descricao: 'Pouco espaço livre para o cão circular, sem área externa' },
+      { valor: 'apto-amplo', rotulo: 'Apartamento amplo', descricao: 'Espaço interno generoso, sem área externa própria' },
+      { valor: 'cobertura-terraco', rotulo: 'Cobertura ou apartamento com terraço amplo', descricao: 'Área externa própria, mesmo morando em prédio' },
       { valor: 'casa-sem-quintal', rotulo: 'Casa sem quintal', descricao: 'Casa, mas sem área externa própria' },
-      { valor: 'casa-com-quintal', rotulo: 'Casa com quintal', descricao: 'Área externa para o cão gastar energia' }
+      { valor: 'casa-quintal-pequeno', rotulo: 'Casa com quintal pequeno', descricao: 'Área externa modesta: tomar sol e fazer as necessidades, sem correr' },
+      { valor: 'casa-quintal-grande', rotulo: 'Casa com quintal grande', descricao: 'Espaço externo de verdade para correr e brincar' },
+      { valor: 'chacara-sitio-fazenda', rotulo: 'Chácara, sítio ou fazenda', descricao: 'Área rural ampla, com ou sem outros animais de criação' }
+    ]
+  },
+  {
+    /* Porte PREFERIDO (segundo feedback, 23/12/2026): quem tem quintal
+       pode querer um pequeno; quem mora em apartamento pode ter
+       espaço e rotina para um grande. A preferência declarada pesa na
+       ordenação; divergência com as condições vira atenção explicada
+       no card, não eliminação silenciosa. */
+    id: 'portePreferido',
+    titulo: 'Qual porte você prefere?',
+    ajuda: 'Marque todos que você teria com prazer. É preferência, não promessa: o resultado cruza isso com o seu espaço e a sua rotina e avisa quando os dois brigam.',
+    multipla: true,
+    opcoes: [
+      { valor: 'mini', rotulo: 'Mini', descricao: 'Até uns 7 kg: colo, bolsa de transporte, apartamento' },
+      { valor: 'pequeno', rotulo: 'Pequeno', descricao: 'Uns 7–14 kg: fácil de carregar e de manejar' },
+      { valor: 'medio', rotulo: 'Médio', descricao: 'Uns 14–27 kg: o meio-termo clássico' },
+      { valor: 'grande', rotulo: 'Grande', descricao: 'Uns 27–45 kg: presença, força e espaço' },
+      { valor: 'gigante', rotulo: 'Gigante', descricao: 'Acima de uns 45 kg: um urso gentil (ou nem tão gentil)' },
+      { valor: 'sem-preferencia', rotulo: 'Não tenho preferência de porte', descricao: 'O que combinar com a minha vida está ótimo', exclusiva: true }
+    ]
+  },
+  {
+    id: 'dentroFora',
+    titulo: 'O cachorro vai ficar dentro ou fora de casa?',
+    ajuda: 'Isso muda tudo: pelo solto dentro de casa, calor e solidão lá fora. Fora de casa só com abrigo, sombra, água e companhia de verdade — nunca isolado ou acorrentado.',
+    opcoes: [
+      { valor: 'dentro', rotulo: 'Dentro de casa', descricao: 'Mora dentro, sai para passear e fazer as necessidades' },
+      { valor: 'fora', rotulo: 'Fora de casa', descricao: 'Quintal/área externa como base, com abrigo e convívio diário' },
+      { valor: 'ambos', rotulo: 'Dentro e fora', descricao: 'Circula livremente entre a casa e a área externa' }
     ]
   },
   {
@@ -172,6 +220,21 @@ var PERGUNTAS = [
     ]
   },
   {
+    /* Adestramento (segundo feedback, 23/12/2026): experiência passada
+       não é o mesmo que condição presente. Raça teimosa ou de guarda
+       forte só lidera para quem declara tempo/vontade/dinheiro para
+       adestrar; sem condição, ela é penalizada e o card explica. */
+    id: 'adestramento',
+    titulo: 'Você teria como adestrar o cachorro?',
+    ajuda: 'Vale tempo, vontade e dinheiro juntos. Raça teimosa ou de guarda forte sem adestramento vira problema — e o resultado leva isso a sério.',
+    opcoes: [
+      { valor: 'profissional', rotulo: 'Posso contratar adestrador', descricao: 'Tenho tempo para acompanhar e orçamento para profissional' },
+      { valor: 'por-conta', rotulo: 'Adestro eu mesmo, com dedicação', descricao: 'Estudo, treino todo dia e levo a sério, sem profissional' },
+      { valor: 'basico', rotulo: 'Só o básico', descricao: 'Ensino o essencial, mas sem muito tempo nem orçamento' },
+      { valor: 'sem-condicoes', rotulo: 'Sem condições de adestrar agora', descricao: 'Nem tempo, nem vontade, nem dinheiro para isso no momento' }
+    ]
+  },
+  {
     id: 'objetivo',
     titulo: 'O que você procura num cachorro?',
     ajuda: 'Marque todas que se aplicam: companhia, alerta, guarda, trabalho e esporte pedem temperamentos diferentes, e o resultado procura quem equilibra o conjunto — sem fingir que algum cão faz tudo perfeito.',
@@ -190,6 +253,26 @@ var PERGUNTAS = [
       { valor: 'exposicao', rotulo: 'Exposição', descricao: 'Pista e apresentação (pedigree e padrão não são medidos aqui)' },
       { valor: 'criacao', rotulo: 'Criação responsável', descricao: 'Reprodução planejada (saúde e genética exigem exame próprio)' },
       { valor: 'tudo', rotulo: 'Um pouco de tudo', descricao: 'Companhia, presença e disposição', exclusiva: true }
+    ]
+  },
+  {
+    /* Aparência (segundo feedback, 23/12/2026): preferência estética
+       ordena, não elimina — ninguém deveria perder a raça perfeita
+       para a rotina só pelo visual, nem ganhar uma incompatível só
+       porque é bonita. Focinho curto vem com atenção honesta de
+       saúde no card, mesmo quando é exatamente o que a pessoa quer. */
+    id: 'aparencia',
+    titulo: 'Você se importa com a aparência do cachorro?',
+    ajuda: 'Marque os visuais que fazem seu olho brilhar. Isso ordena o resultado, mas não elimina raça nenhuma — rotina e bem-estar continuam pesando mais.',
+    multipla: true,
+    opcoes: [
+      { valor: 'lobo', rotulo: 'Parecido com lobo', descricao: 'Tipo primitivo: focinho alongado, orelhas em pé, ar selvagem' },
+      { valor: 'focinho-curto', rotulo: 'Focinho curto', descricao: 'Cara achatada e expressiva, tipo Pug e Bulldog' },
+      { valor: 'pelo-longo', rotulo: 'Pelo longo ou denso', descricao: 'Pelagem cheia, daquelas que pedem escova' },
+      { valor: 'pelo-curto', rotulo: 'Pelo curto', descricao: 'Visual limpo, manutenção simples' },
+      { valor: 'orelhas-em-pe', rotulo: 'Orelhas em pé', descricao: 'Orelhas eretas e atentas' },
+      { valor: 'visual-fofo', rotulo: 'Visual fofo', descricao: 'Olhos grandes, cara de filhote, vontade de apertar' },
+      { valor: 'nao-me-importo', rotulo: 'Não me importo com aparência', descricao: 'O que importa é combinar com a minha vida', exclusiva: true }
     ]
   },
   {
@@ -214,24 +297,31 @@ var PERGUNTAS = [
  *    pulado) sai da conta e os pesos restantes são renormalizados —
  *    ninguém perde ponto por uma característica que não vive.
  *
- *    Rotina e espaço pesam mais (energia, espaço, solidão = 46 de
- *    ~110): é o que decide se o cão cabe na vida real da pessoa.
- *    Calor é bônus leve (4): relevante no Brasil, mas administrável
- *    com sombra, água e horário de passeio. Os valores são relativos,
- *    não percentuais — a renormalização cuida da escala.
+ *    Rotina e espaço pesam mais (energia, espaço, solidão = 44 de
+ *    ~136): é o que decide se o cão cabe na vida real da pessoa.
+ *    Preferência declarada (porte, aparência) ordena com peso
+ *    moderado, sem atropelar rotina e bem-estar. Calor é bônus leve
+ *    (3): relevante no Brasil, mas administrável com sombra, água e
+ *    horário de passeio — e a exposição de verdade já entra na
+ *    dimensão dentro/fora. Os valores são relativos, não
+ *    percentuais — a renormalização cuida da escala.
  * ===================================================================== */
 var PESOS = {
-  espaco: 16,       // porte × moradia
-  energia: 16,      // energia da raça × exercício oferecido (dois lados)
-  solidao: 14,      // tolerância a ficar sozinho × horas sozinho
-  criancas: 10,     // sociabilidade com crianças (só se houver crianças)
-  outrosAnimais: 8, // sociabilidade/caça (só se houver outros animais)
-  pelo: 10,         // queda de pelo + escovação × tolerância e alergia
-  latido: 8,        // latido × necessidade de silêncio
-  experiencia: 8,   // facilidade de treino × experiência do tutor
-  objetivo: 10,     // guarda/energia/companhia × o que a pessoa procura
-  custo: 6,         // custo mensal × orçamento (só se respondido)
-  calor: 4          // adaptação ao calor (bônus leve no Brasil)
+  espaco: 14,        // porte × moradia (contexto, não prisão)
+  portePreferido: 10, // porte da raça × porte que a pessoa prefere
+  dentroFora: 8,     // onde o cão vive × pelo, calor, solidão, porte
+  energia: 16,       // energia da raça × exercício oferecido (dois lados)
+  solidao: 14,       // tolerância a ficar sozinho × horas sozinho
+  criancas: 10,      // sociabilidade com crianças (só se houver crianças)
+  outrosAnimais: 8,  // sociabilidade/caça (só se houver outros animais)
+  pelo: 10,          // queda de pelo + escovação × tolerância e alergia
+  latido: 8,         // latido × necessidade de silêncio
+  experiencia: 8,    // facilidade de treino × experiência do tutor
+  adestramento: 8,   // teimosia/guarda × condição de adestrar
+  objetivo: 10,      // guarda/energia/companhia × o que a pessoa procura
+  aparencia: 8,      // visual da raça × preferência estética declarada
+  custo: 6,          // custo mensal × orçamento (só se respondido)
+  calor: 3           // adaptação ao calor (bônus leve no Brasil)
 };
 
 /* Diferença até aqui (pontos) em relação ao líder é empate técnico:
@@ -271,9 +361,25 @@ function normPouco(v) { return 0.1 + 0.9 * ((5 - v) / 4); }
  *    da própria nota (ver parciais de crianças, outros animais,
  *    alergia via pelo, experiência e objetivo).
  * ===================================================================== */
+/* Valores antigos de moradia (antes da granularidade de 23/12/2026)
+   continuam aceitos e viram o equivalente atual: apartamento grande
+   é o amplo de hoje; "casa com quintal" sem tamanho vira quintal
+   grande, que era a leitura generosa da v1. */
+var ALIASES_MORADIA = {
+  'apto-grande': 'apto-amplo',
+  'casa-com-quintal': 'casa-quintal-grande'
+};
 function normalizarRespostas(respostas) {
   var copia = {};
   Object.keys(respostas || {}).forEach(function (k) { copia[k] = respostas[k]; });
+  if (ALIASES_MORADIA[copia.moradia]) copia.moradia = ALIASES_MORADIA[copia.moradia];
+  /* Perguntas novas são opcionais para respostas antigas/testes:
+     ausência vira o padrão neutro de cada uma, sem inventar
+     preferência que a pessoa não declarou. */
+  if (!copia.portePreferido) copia.portePreferido = ['sem-preferencia'];
+  if (!copia.dentroFora) copia.dentroFora = 'ambos';
+  if (!copia.adestramento) copia.adestramento = 'basico';
+  if (!copia.aparencia) copia.aparencia = ['nao-me-importo'];
   PERGUNTAS.forEach(function (p) {
     if (!p.multipla) return;
     var bruto = copia[p.id];
@@ -340,15 +446,39 @@ function motivosEliminacao(raca, respostasBrutas) {
   var respostas = normalizarRespostas(respostasBrutas);
   var motivos = [];
 
-  /* Apartamento pequeno × porte grande/gigante ou energia máxima:
-     espaço físico e gasto de energia não têm negociação. */
+  /* Moradia × porte, rebalanceado (segundo feedback, 23/12/2026):
+     moradia é contexto, não prisão. Apartamento pequeno só elimina
+     o inviável de verdade — gigante sempre (não há onde deitar e
+     circular), grande/energia máxima apenas quando nem exercício a
+     pessoa oferece para compensar. Com 1h ou ritmo esportista, o
+     grande em apartamento pequeno sobrevive no ranking, penalizado
+     no espaço e com atenção explicada: cobertura, rotina e
+     compromisso reais existem, e quem decide é a pessoa informada. */
   if (respostas.moradia === 'apto-pequeno' && raca.porte !== 'variavel') {
-    if (raca.porte === 'grande' || raca.porte === 'gigante') {
-      motivos.push('Porte ' + (raca.porte === 'gigante' ? 'gigante' : 'grande') +
-        ' em apartamento pequeno: falta espaço para o cão se movimentar e descansar.');
-    } else if (raca.energia >= 5) {
-      motivos.push('Energia máxima em apartamento pequeno: sem espaço para gastar, o cão tende a ficar ansioso e destrutivo.');
+    if (raca.porte === 'gigante') {
+      motivos.push('Porte gigante em apartamento pequeno: falta espaço físico para o cão se movimentar, deitar e descansar.');
+    } else if (raca.porte === 'grande' && respostas.exercicio === 'leve') {
+      motivos.push('Porte grande em apartamento pequeno e só com passeio leve: sem espaço em casa nem gasto fora dela, o cão tende a ficar ansioso e destrutivo.');
+    } else if (raca.energia >= 5 && respostas.exercicio === 'leve') {
+      motivos.push('Energia máxima em apartamento pequeno e só com passeio leve: sem espaço para gastar, o cão tende a ficar ansioso e destrutivo.');
     }
+  }
+
+  /* Cão de fora × intolerância extrema ao calor: no Brasil, raça que
+     não tolera calor (nota 1 — em geral focinho curto e/ou pelo
+     denso) vivendo fora de casa é risco de superaquecimento, não
+     preferência. Dentro ou dentro-e-fora, ela sobrevive com atenção. */
+  if (respostas.dentroFora === 'fora' && raca.calor <= 1) {
+    motivos.push('Não tolera calor e viveria fora de casa: risco real de superaquecimento no clima brasileiro.');
+  }
+
+  /* Guarda máxima × primeiro cachorro sem adestramento: segurança
+     de quem mora na casa e de quem visita. Com adestrador ou treino
+     dedicado declarado, a mesma raça sobrevive — penalizada se a
+     experiência for pouca, mas sem veto. */
+  if (raca.guarda >= 5 && experienciaEfetiva(respostas) === 'primeiro' &&
+      (respostas.adestramento === 'sem-condicoes' || respostas.adestramento === 'basico')) {
+    motivos.push('Instinto de guarda máximo para um primeiro cachorro sem adestramento de verdade: risco para visitas e para a própria família.');
   }
 
   /* Alergia forte × queda de pelo alta: saúde de quem mora na casa. */
@@ -397,10 +527,16 @@ function motivosEliminacao(raca, respostasBrutas) {
    moradia porque o indivíduo é escolhível; não é 1,00 no apartamento
    pequeno porque a escolha exige critério (adulto, porte conhecido). */
 var NOTA_ESPACO = {
-  'apto-pequeno':     { mini: 1.00, pequeno: 1.00, medio: 0.70, grande: 0.15, gigante: 0.05, variavel: 0.90 },
-  'apto-grande':      { mini: 1.00, pequeno: 1.00, medio: 0.95, grande: 0.65, gigante: 0.35, variavel: 0.95 },
-  'casa-sem-quintal': { mini: 1.00, pequeno: 1.00, medio: 1.00, grande: 0.80, gigante: 0.55, variavel: 1.00 },
-  'casa-com-quintal': { mini: 1.00, pequeno: 1.00, medio: 1.00, grande: 1.00, gigante: 1.00, variavel: 1.00 }
+  'apto-pequeno':        { mini: 1.00, pequeno: 1.00, medio: 0.70, grande: 0.20, gigante: 0.05, variavel: 0.90 },
+  'apto-amplo':          { mini: 1.00, pequeno: 1.00, medio: 0.95, grande: 0.65, gigante: 0.35, variavel: 0.95 },
+  'cobertura-terraco':   { mini: 1.00, pequeno: 1.00, medio: 1.00, grande: 0.85, gigante: 0.60, variavel: 1.00 },
+  'casa-sem-quintal':    { mini: 1.00, pequeno: 1.00, medio: 1.00, grande: 0.80, gigante: 0.55, variavel: 1.00 },
+  'casa-quintal-pequeno':{ mini: 1.00, pequeno: 1.00, medio: 1.00, grande: 0.85, gigante: 0.60, variavel: 1.00 },
+  'casa-quintal-grande': { mini: 1.00, pequeno: 1.00, medio: 1.00, grande: 1.00, gigante: 1.00, variavel: 1.00 },
+  /* Rural amplo: grande e gigante em casa; mini perde um pouco —
+     predador, gado, cerca e distância do veterinário são riscos
+     reais para cão muito pequeno solto na área. */
+  'chacara-sitio-fazenda': { mini: 0.85, pequeno: 0.95, medio: 1.00, grande: 1.00, gigante: 1.00, variavel: 1.00 }
 };
 function parcialEspaco(raca, r) {
   var nota = NOTA_ESPACO[r.moradia][raca.porte];
@@ -410,6 +546,93 @@ function parcialEspaco(raca, r) {
     nota *= 0.85;
   }
   return clamp01(nota);
+}
+
+/* Porte preferido: preferência declarada ordena, não elimina.
+   Distância entre portes vizinhos perde pouco (quem quer pequeno
+   costuma aceitar médio); distância grande perde muito (quem quer
+   mini não quer gigante, e vice-versa). Sem preferência, a dimensão
+   sai da conta. SRD pontua alto: o indivíduo é escolhível no porte
+   desejado, com o critério de adotar adulto de tamanho conhecido. */
+var ORDEM_PORTE = { mini: 0, pequeno: 1, medio: 2, grande: 3, gigante: 4 };
+function parcialPortePreferido(raca, r) {
+  var prefs = (Array.isArray(r.portePreferido) ? r.portePreferido : [r.portePreferido])
+    .filter(function (v) { return ORDEM_PORTE[v] !== undefined; });
+  if (prefs.length === 0) return null;
+  if (raca.porte === 'variavel') return 0.85;
+  var distancia = Math.min.apply(null, prefs.map(function (v) {
+    return Math.abs(ORDEM_PORTE[v] - ORDEM_PORTE[raca.porte]);
+  }));
+  return [1.00, 0.65, 0.35, 0.18, 0.10][distancia];
+}
+
+/* Dentro/fora de casa: onde o cão vive de verdade.
+   - Dentro: queda de pelo é o atrito principal (sofá, roupa, cama).
+   - Fora: calor manda (exposição), pelo denso agrava, raça que sofre
+     sozinha não vira "cão de quintal" sem custo emocional, miniatura
+     solta fora é frágil, e latido fora incomoda vizinho — menos no
+     rural, onde distância resolve.
+   - Ambos: o cão escolhe o melhor dos dois mundos na maior parte do
+     tempo; nota inclinada ao melhor lado, sem fingir perfeição. */
+function parcialDentroFora(raca, r) {
+  var dentro = clamp01(0.65 + 0.35 * normPouco(raca.peloQueda));
+  var fora = 0.30 + 0.70 * normBom(raca.calor);
+  if (raca.peloQueda >= 4 && raca.calor <= 2) fora *= 0.80;
+  if (raca.solidao <= 2) fora *= 0.85;
+  if (raca.porte === 'mini') fora *= 0.80;
+  if (raca.latido >= 4 && r.moradia !== 'chacara-sitio-fazenda') fora *= 0.90;
+  fora = clamp01(fora);
+  if (r.dentroFora === 'dentro') return dentro;
+  if (r.dentroFora === 'fora') return fora;
+  return clamp01(0.65 * Math.max(dentro, fora) + 0.35 * Math.min(dentro, fora));
+}
+
+/* Adestramento: condição presente de treinar × dificuldade real da
+   raça (teimosia = treino baixo; risco = guarda alta). Profissional
+   contratado resolve quase tudo; treino por conta própria resolve
+   bem se a pessoa já é experiente; sem condições, raça teimosa ou de
+   guarda forte é penalizada com força — e o card diz por quê. */
+var NOTA_ADESTRAMENTO = {
+  'profissional':   { 1: 0.90, 2: 0.95, 3: 1.00, 4: 1.00, 5: 1.00 },
+  'por-conta':      { 1: 0.60, 2: 0.75, 3: 0.90, 4: 1.00, 5: 1.00 },
+  'basico':         { 1: 0.35, 2: 0.55, 3: 0.80, 4: 0.95, 5: 1.00 },
+  'sem-condicoes':  { 1: 0.15, 2: 0.35, 3: 0.65, 4: 0.90, 5: 1.00 }
+};
+function parcialAdestramento(raca, r) {
+  var nota = NOTA_ADESTRAMENTO[r.adestramento][raca.treino];
+  /* Experiente treinando por conta própria aproxima do profissional. */
+  if (r.adestramento === 'por-conta' && experienciaEfetiva(r) === 'experiente') {
+    nota = Math.max(nota, NOTA_ADESTRAMENTO['profissional'][raca.treino] - 0.10);
+  }
+  /* Guarda alta sem treino é o risco que a pergunta existe para
+     capturar: penalidade extra conforme a condição declarada. */
+  if (raca.guarda >= 4) {
+    if (r.adestramento === 'sem-condicoes') nota *= raca.guarda >= 5 ? 0.55 : 0.70;
+    else if (r.adestramento === 'basico') nota *= raca.guarda >= 5 ? 0.75 : 0.85;
+  }
+  return clamp01(nota);
+}
+
+/* Aparência: etiquetas de curadoria visual da ficha (campo
+   `aparencia`) × preferência declarada. Ordena, nunca elimina.
+   Sem preferência ("não me importo"), a dimensão sai da conta.
+   SRD pontua bem: dá para escolher um indivíduo com o visual
+   desejado — inclusive cara de lobo, comum em vira-lata. */
+var ROTULO_APARENCIA = {
+  'lobo': 'parecido com lobo', 'focinho-curto': 'focinho curto',
+  'pelo-longo': 'pelo longo ou denso', 'pelo-curto': 'pelo curto',
+  'orelhas-em-pe': 'orelhas em pé', 'visual-fofo': 'visual fofo'
+};
+function parcialAparencia(raca, r) {
+  var prefs = (Array.isArray(r.aparencia) ? r.aparencia : [r.aparencia])
+    .filter(function (v) { return ROTULO_APARENCIA[v] !== undefined; });
+  if (prefs.length === 0) return null;
+  if (raca.porte === 'variavel') return 0.70;
+  var tags = raca.aparencia || [];
+  var acertos = prefs.filter(function (v) { return tags.indexOf(v) !== -1; }).length;
+  if (acertos === prefs.length) return 1.00;
+  if (acertos === 0) return 0.20;
+  return clamp01(0.35 + 0.55 * (acertos / prefs.length));
 }
 
 /* Energia × exercício, dos DOIS lados: excesso sem gasto vira
@@ -562,6 +785,22 @@ function notasObjetivo(raca) {
 }
 function parcialObjetivo(raca, r) {
   var notas = notasObjetivo(raca);
+  /* Contexto de moradia (complemento de 23/12/2026): área rural ampla
+     potencializa função de verdade — trabalho, pastoreio, guarda e
+     caça têm onde acontecer; quintal pequeno e apartamento fazem o
+     contrário com pastoreio/trabalho, que viram promessa sem campo.
+     Ajuste moderado e só nessas funções: companhia e família não
+     dependem de hectare. */
+  var rural = r.moradia === 'chacara-sitio-fazenda';
+  var semCampo = r.moradia === 'apto-pequeno' || r.moradia === 'apto-amplo' ||
+    r.moradia === 'casa-sem-quintal' || r.moradia === 'casa-quintal-pequeno';
+  ['trabalho', 'pastoreio', 'guarda', 'caca'].forEach(function (f) {
+    if (rural) notas[f] = clamp01(notas[f] + (1 - notas[f]) * 0.25);
+  });
+  if (semCampo) {
+    notas.pastoreio = clamp01(notas.pastoreio * 0.70);
+    notas.trabalho = clamp01(notas.trabalho * 0.85);
+  }
   var marcados = (Array.isArray(r.objetivo) ? r.objetivo : [r.objetivo])
     .filter(function (v) { return notas[v] !== undefined; });
   if (marcados.length === 0) return null;
@@ -590,6 +829,8 @@ function parcialCalor(raca) { return 0.55 + 0.45 * ((raca.calor - 1) / 4); }
 /* Mapa dimensão → função parcial, na ordem de leitura do card. */
 var PARCIAIS = {
   espaco: parcialEspaco,
+  portePreferido: parcialPortePreferido,
+  dentroFora: parcialDentroFora,
   energia: parcialEnergia,
   solidao: parcialSolidao,
   criancas: parcialCriancas,
@@ -597,7 +838,9 @@ var PARCIAIS = {
   pelo: parcialPelo,
   latido: parcialLatido,
   experiencia: parcialExperiencia,
+  adestramento: parcialAdestramento,
   objetivo: parcialObjetivo,
+  aparencia: parcialAparencia,
   custo: parcialCusto,
   calor: parcialCalor
 };
@@ -622,13 +865,45 @@ var TEXTOS = {
       if (raca.porte === 'variavel') {
         return 'É SRD (vira-lata): dá para escolher um indivíduo adulto do porte e do temperamento que cabem na sua casa.';
       }
-      if (r.moradia === 'casa-com-quintal') return 'O ' + ROTULO_PORTE[raca.porte] + ' aproveita bem o quintal.';
+      if (r.moradia === 'chacara-sitio-fazenda') return 'O ' + ROTULO_PORTE[raca.porte] + ' tem área rural de sobra para viver e trabalhar.';
+      if (r.moradia === 'casa-quintal-grande' || r.moradia === 'cobertura-terraco') return 'O ' + ROTULO_PORTE[raca.porte] + ' aproveita bem a sua área externa.';
       return 'O ' + ROTULO_PORTE[raca.porte] + ' cabe bem no seu espaço.';
     },
-    atencao: function (raca) {
+    atencao: function (raca, r) {
       if (raca.porte === 'variavel') return 'Como o porte varia, escolha um cão adulto já com tamanho definido.';
+      if (raca.porte === 'mini' && r.moradia === 'chacara-sitio-fazenda') return 'Miniatura em área rural pede cerca segura e supervisão: predador, gado e fuga são riscos reais.';
+      if ((raca.porte === 'grande' || raca.porte === 'gigante') && r.moradia === 'apto-pequeno') {
+        return 'É um cão ' + (raca.porte === 'gigante' ? 'gigante' : 'grande') + ' em apartamento pequeno: só funciona com o exercício diário que você declarou, sem falhar — e um canto de descanso só dele.';
+      }
       if (raca.porte === 'grande' || raca.porte === 'gigante') return 'É um cão ' + (raca.porte === 'gigante' ? 'gigante' : 'grande') + ': precisa de espaço para circular, deitar e descansar.';
       return 'Confira se há um canto tranquilo para ele descansar longe da circulação.';
+    }
+  },
+  portePreferido: {
+    pro: function (raca) {
+      if (raca.porte === 'variavel') return 'Dá para adotar um SRD adulto exatamente no porte que você prefere.';
+      return 'É do porte que você prefere: ' + ROTULO_PORTE[raca.porte].replace('porte ', '') + '.';
+    },
+    atencao: function (raca, r) {
+      var prefs = (Array.isArray(r.portePreferido) ? r.portePreferido : [r.portePreferido])
+        .filter(function (v) { return ORDEM_PORTE[v] !== undefined; })
+        .map(function (v) { return ROTULO_PORTE[v].replace('porte ', ''); });
+      return 'O porte dele (' + ROTULO_PORTE[raca.porte].replace('porte ', '') +
+        ') foge da sua preferência (' + prefs.join(', ') + '): pense se o dia a dia — colo, carro, ração, força na guia — combina com esse tamanho.';
+    }
+  },
+  dentroFora: {
+    pro: function (raca, r) {
+      if (r.dentroFora === 'fora') return 'Aguenta bem viver fora de casa, com abrigo, sombra e água sempre.';
+      if (r.dentroFora === 'dentro') return 'Combina com vida dentro de casa, perto da família.';
+      return 'Se adapta bem a circular entre dentro e fora de casa.';
+    },
+    atencao: function (raca, r) {
+      if (r.dentroFora === 'fora' && raca.calor <= 2) return 'Sofre com calor vivendo fora: sombra de verdade, água fresca e abrigo ventilado são inegociáveis.';
+      if (r.dentroFora === 'fora' && raca.solidao <= 2) return 'Não é cão para ficar isolado no quintal: sofre sem companhia, mesmo com espaço.';
+      if (r.dentroFora === 'fora' && raca.porte === 'mini') return 'Miniatura fora de casa é frágil: cerca segura, abrigo protegido e supervisão.';
+      if (r.dentroFora === 'dentro' && raca.peloQueda >= 4) return 'Solta muito pelo dentro de casa: sofá, cama e roupa vão contar essa história.';
+      return 'Onde quer que ele fique, abrigo, água e convívio diário são o mínimo.';
     }
   },
   energia: {
@@ -757,6 +1032,38 @@ var TEXTOS = {
       return 'Nenhum cão faz tudo perfeito; o temperamento individual também conta.';
     }
   },
+  adestramento: {
+    pro: function (raca, r) {
+      if (r.adestramento === 'profissional') return 'Com adestrador contratado, a educação dele fica bem encaminhada.';
+      if (raca.treino >= 4) return 'Aprende fácil: não exige adestramento pesado para conviver bem.';
+      return 'Com a dedicação que você declarou, o treino dele é viável.';
+    },
+    atencao: function (raca, r) {
+      if (raca.guarda >= 4 && (r.adestramento === 'sem-condicoes' || r.adestramento === 'basico')) {
+        return 'Guarda forte sem adestramento de verdade é risco: socialização e comando precisam entrar no plano (e no orçamento).';
+      }
+      if (raca.treino <= 2) return 'Teimoso no treino: sem constância diária, ele aprende a mandar na casa.';
+      return 'Educação básica desde o início evita problema depois, mesmo em raça fácil.';
+    }
+  },
+  aparencia: {
+    pro: function (raca, r) {
+      var prefs = (Array.isArray(r.aparencia) ? r.aparencia : [r.aparencia])
+        .filter(function (v) { return ROTULO_APARENCIA[v] !== undefined; });
+      var tags = raca.aparencia || [];
+      var acertos = prefs.filter(function (v) { return tags.indexOf(v) !== -1; })
+        .map(function (v) { return ROTULO_APARENCIA[v]; });
+      if (raca.porte === 'variavel') return 'Entre os SRDs há indivíduos de todo visual — inclusive o que você procura.';
+      if (acertos.length) return 'Tem o visual que você procura: ' + acertos.join(', ') + '.';
+      return 'Visual próximo do que você procura.';
+    },
+    atencao: function (raca) {
+      if ((raca.aparencia || []).indexOf('focinho-curto') !== -1) {
+        return 'Focinho curto cobra preço em saúde: respiração, ronco, intolerância a calor e risco maior em anestesia. Escolha criador responsável e prepare o bolso para acompanhamento veterinário.';
+      }
+      return 'Aparência é o que menos importa no dia a dia: temperamento e rotina pesam mais que o visual.';
+    }
+  },
   custo: {
     pro: function (raca) {
       if (raca.custo <= 2) return 'Custo mensal tende a ser dos mais baixos.';
@@ -797,6 +1104,28 @@ function montarProsEAtencoes(raca, respostas, parciais) {
     var menor = porNotaAsc.filter(function (d) { return prosDims.indexOf(d) === -1; })[0];
     if (menor) atencoesDims.push(menor);
   }
+  /* Atenções de honestidade que entram mesmo quando a dimensão pontua
+     bem (segundo feedback, 23/12/2026): focinho curto sempre avisa o
+     custo de saúde; guarda forte sem adestramento sempre avisa o
+     risco; porte longe da preferência sempre é dito com todas as
+     letras. Entram na frente e respeitam o teto de 2 atenções. */
+  var forcadas = [];
+  if ((raca.aparencia || []).indexOf('focinho-curto') !== -1 &&
+      parciais.aparencia !== null && tem(respostas, 'aparencia', 'focinho-curto')) {
+    forcadas.push('aparencia');
+  }
+  if (raca.guarda >= 4 &&
+      (respostas.adestramento === 'sem-condicoes' || respostas.adestramento === 'basico')) {
+    forcadas.push('adestramento');
+  }
+  if (parciais.portePreferido !== null && parciais.portePreferido <= 0.35) {
+    forcadas.push('portePreferido');
+  }
+  forcadas.forEach(function (d) {
+    if (atencoesDims.indexOf(d) === -1) atencoesDims.unshift(d);
+    prosDims = prosDims.filter(function (p) { return p !== d; });
+  });
+  atencoesDims = atencoesDims.slice(0, 2);
   return {
     pros: prosDims.map(function (d) { return TEXTOS[d].pro(raca, respostas); }),
     atencoes: atencoesDims.map(function (d) { return TEXTOS[d].atencao(raca, respostas); })
@@ -818,9 +1147,14 @@ function validarRespostas(respostas) {
     var v = respostas[p.id];
     if (v === undefined || v === null || v === '' ||
         (Array.isArray(v) && v.length === 0)) {
-      if (p.id === 'orcamento') return; /* única opcional */
+      /* Orçamento sempre foi opcional; as perguntas do segundo
+         feedback também aceitam ausência (padrão neutro na
+         normalização), para respostas antigas continuarem válidas. */
+      if (['orcamento', 'portePreferido', 'dentroFora', 'adestramento', 'aparencia']
+          .indexOf(p.id) !== -1) return;
       throw new TypeError('recomendador: falta a resposta de "' + p.id + '".');
     }
+    if (p.id === 'moradia' && ALIASES_MORADIA[v]) return; /* valor antigo válido */
     /* Múltipla escolha: array de valores (string única também vale,
        por compatibilidade). Escolha única: só string. */
     var valores = Array.isArray(v) ? v : [v];
@@ -1225,6 +1559,18 @@ function iniciarInterface() {
     raiz.appendChild(el('p', 'rec-resultado-intro',
       'O percentual é compatibilidade com o que você respondeu — não é promessa de que vai dar certo. ' +
       'Cada card mostra por que a raça entrou e onde ela perde pontos.'));
+
+    /* Alerta de bem-estar: cão de fora (segundo feedback, 23/12/2026).
+       Fora de casa só é recomendação com abrigo, sombra, água e
+       convívio — isolado no quintal não é vida de cachorro. */
+    if (estado.respostas.dentroFora === 'fora') {
+      var foraAviso = el('p', 'rec-aviso rec-aviso-bemestar',
+        'Um aviso honesto sobre cão de fora: ele precisa de abrigo contra chuva e sol, sombra, água fresca sempre, ' +
+        'cerca segura e convívio diário com a família. Cachorro isolado ou acorrentado no quintal adoece, late e sofre — ' +
+        'se a ideia é companhia só de vez em quando, talvez ainda não seja a hora de ter um.');
+      foraAviso.setAttribute('role', 'alert');
+      raiz.appendChild(foraAviso);
+    }
 
     /* Alerta de bem-estar: mais de 8h sozinho (desenho, 7.1/10). */
     if (estado.respostas.solidao === 'mais-8h') {

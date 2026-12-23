@@ -8,9 +8,9 @@
   classificador. Nenhuma resposta do formulário sai do navegador.
 */
 window.RC_META = {
- "versao": "1.0.0",
+ "versao": "1.1.0",
  "dataAtualizacao": "2026-12-23",
- "metodologia": "Base de características das 41 raças populares do recorte v1 do recomendador + card de adoção SRD (desenho em docs/mvp-recomendador.md, seções 3, 4 e 6). Porte, peso e altura vêm de modelo/portes.json (referências AKC/FCI/Wikidata por raça), com ajustes marcados em 'estimativas' quando a faixa original era degenerada ou a variedade difere (Poodle toy/miniatura, Spitz Alemão Anão, Buldogue Campeiro e SRD). As notas 1-5 são síntese editorial a partir do padrão FCI/CBKC, das fichas da AKC e de consenso veterinário: 1 = muito baixo/fraco, 5 = muito alto/forte na característica nomeada (em 'solidao', 'criancas', 'caes', 'gatos', 'treino' e 'calor', 5 é o polo favorável: tolera bem ficar sozinho, convive bem, aprende fácil, tolera calor). Não são medições científicas: descrevem a tendência típica da raça, e o indivíduo, a socialização e o manejo pesam tanto quanto a raça. Campos mais opinativos (custo relativo sem valor em R$, solidao, calor, gatos e ajustes de faixa) estão listados em 'estimativas' de cada raça. 'presenca' é o selo de presença no Brasil da seção 3 do desenho: nível 1 só com evidência nomeável (top 10 do PetCenso 2025 ou raça brasileira CBKC/FCI), nível 2 para o restante do recorte sem checagem datada de ranking CBKC nesta versão, nível 3 apenas sem nenhuma evidência (nenhuma raça do recorte). Nunca há número de canis: a CBKC não publica base aberta de afixos. Saúde traz predisposições conhecidas sem alarmismo e sem promessa: não substitui avaliação veterinária nem testes genéticos dos pais.",
+ "metodologia": "Base de características das 41 raças populares do recorte v1 do recomendador + card de adoção SRD (desenho em docs/mvp-recomendador.md, seções 3, 4 e 6). Porte, peso e altura vêm de modelo/portes.json (referências AKC/FCI/Wikidata por raça), com ajustes marcados em 'estimativas' quando a faixa original era degenerada ou a variedade difere (Poodle toy/miniatura, Spitz Alemão Anão, Buldogue Campeiro e SRD). As notas 1-5 são síntese editorial a partir do padrão FCI/CBKC, das fichas da AKC e de consenso veterinário: 1 = muito baixo/fraco, 5 = muito alto/forte na característica nomeada (em 'solidao', 'criancas', 'caes', 'gatos', 'treino' e 'calor', 5 é o polo favorável: tolera bem ficar sozinho, convive bem, aprende fácil, tolera calor). Não são medições científicas: descrevem a tendência típica da raça, e o indivíduo, a socialização e o manejo pesam tanto quanto a raça. Campos mais opinativos (custo relativo sem valor em R$, solidao, calor, gatos e ajustes de faixa) estão listados em 'estimativas' de cada raça. 'presenca' é o selo de presença no Brasil da seção 3 do desenho: nível 1 só com evidência nomeável (top 10 do PetCenso 2025 ou raça brasileira CBKC/FCI), nível 2 para o restante do recorte sem checagem datada de ranking CBKC nesta versão, nível 3 apenas sem nenhuma evidência (nenhuma raça do recorte). Nunca há número de canis: a CBKC não publica base aberta de afixos. Saúde traz predisposições conhecidas sem alarmismo e sem promessa: não substitui avaliação veterinária nem testes genéticos dos pais. O campo 'aparencia' (23/12/2026, segundo feedback do formulário) é curadoria visual editorial — etiquetas como 'lobo' (tipo primitivo/spitz/pastor de orelhas em pé e focinho alongado), 'focinho-curto' (braquicefálico ou focinho visivelmente curto), 'pelo-longo', 'pelo-curto', 'orelhas-em-pe' e 'visual-fofo' — a partir do padrão da raça e da aparência típica; não é medição nem promessa sobre o indivíduo (SRD fica sem etiqueta porque varia).",
  "fontesGerais": [
   {
    "rotulo": "PetCenso 2025 (Petlove) — top 10 de cães no Brasil e metodologia (base de 1,8 milhão de pets do ecossistema Petlove)"
@@ -85,6 +85,11 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "focinho-curto",
+   "pelo-longo",
+   "visual-fofo"
+  ],
   "foto": {
    "src": "img/racas/shih-tzu.jpg",
    "autor": "claralieu",
@@ -146,6 +151,11 @@ window.RC_RACAS = [
    "gatos",
    "pesoKg",
    "solidao"
+  ],
+  "aparencia": [
+   "pelo-longo",
+   "orelhas-em-pe",
+   "visual-fofo"
   ],
   "foto": {
    "src": "img/racas/yorkshire-terrier.jpg",
@@ -210,6 +220,12 @@ window.RC_RACAS = [
    "pesoKg",
    "solidao"
   ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe",
+   "visual-fofo"
+  ],
   "foto": {
    "src": "img/racas/spitz-alemao-anao.jpg",
    "autor": "Anja",
@@ -270,6 +286,10 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "focinho-curto",
+   "pelo-longo"
   ],
   "foto": {
    "src": "img/racas/lhasa-apso.jpg",
@@ -332,6 +352,9 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "pelo-longo"
+  ],
   "foto": {
    "src": "img/racas/golden-retriever.jpg",
    "autor": "Barras",
@@ -392,6 +415,10 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "pelo-curto",
+   "orelhas-em-pe"
   ],
   "foto": {
    "src": "img/racas/pinscher-miniatura.jpg",
@@ -456,6 +483,9 @@ window.RC_RACAS = [
    "pesoKg",
    "solidao"
   ],
+  "aparencia": [
+   "pelo-curto"
+  ],
   "foto": {
    "src": "img/racas/dachshund.jpg",
    "autor": "Katemil94",
@@ -516,6 +546,11 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "focinho-curto",
+   "pelo-curto",
+   "visual-fofo"
   ],
   "foto": {
    "src": "img/racas/pug.jpg",
@@ -579,6 +614,10 @@ window.RC_RACAS = [
    "pesoKg",
    "solidao"
   ],
+  "aparencia": [
+   "pelo-longo",
+   "visual-fofo"
+  ],
   "foto": {
    "src": "img/racas/maltes.jpg",
    "autor": "Alfredo Borba",
@@ -640,6 +679,12 @@ window.RC_RACAS = [
    "gatos",
    "pesoKg",
    "solidao"
+  ],
+  "aparencia": [
+   "focinho-curto",
+   "pelo-curto",
+   "orelhas-em-pe",
+   "visual-fofo"
   ],
   "foto": {
    "src": "img/racas/bulldog-frances.jpg",
@@ -704,6 +749,10 @@ window.RC_RACAS = [
    "pesoKg",
    "solidao"
   ],
+  "aparencia": [
+   "pelo-longo",
+   "visual-fofo"
+  ],
   "foto": {
    "src": "img/racas/poodle.jpg",
    "autor": "Tim Wilson from Blaine, MN, USA",
@@ -764,6 +813,9 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "pelo-curto"
   ],
   "foto": {
    "src": "img/racas/labrador.jpg",
@@ -826,6 +878,11 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe"
+  ],
   "foto": {
    "src": "img/racas/border-collie.jpg",
    "autor": "Rebeccakhawk",
@@ -886,6 +943,11 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe"
   ],
   "foto": {
    "src": "img/racas/pastor-alemao.jpg",
@@ -948,6 +1010,9 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "pelo-curto"
+  ],
   "foto": {
    "src": "img/racas/rottweiler.jpg",
    "autor": "Dr. Manfred Herrmann Allgemeiner Deutscher Rottweiler-Klub (ADRK) e.V. http://www.ADRK.de",
@@ -1008,6 +1073,9 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "pelo-curto"
   ],
   "foto": {
    "src": "img/racas/beagle.jpg",
@@ -1070,6 +1138,10 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "focinho-curto",
+   "pelo-curto"
+  ],
   "foto": {
    "src": "img/racas/boxer.jpg",
    "autor": "Autor não identificado",
@@ -1130,6 +1202,12 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe",
+   "visual-fofo"
   ],
   "foto": {
    "src": "img/racas/chow-chow.jpg",
@@ -1192,6 +1270,11 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe"
+  ],
   "foto": {
    "src": "img/racas/husky-siberiano.jpg",
    "autor": "xJaM",
@@ -1251,6 +1334,11 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe"
   ],
   "foto": {
    "src": "img/racas/akita-inu.jpg",
@@ -1313,6 +1401,11 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe"
+  ],
   "foto": {
    "src": "img/racas/akita-americano.jpg",
    "autor": "Canarian",
@@ -1374,6 +1467,10 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "pelo-longo",
+   "visual-fofo"
+  ],
   "foto": {
    "src": "img/racas/cocker-spaniel-ingles.jpg",
    "autor": "Jean-Pol GRANDMONT",
@@ -1434,6 +1531,11 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "focinho-curto",
+   "pelo-longo",
+   "visual-fofo"
   ],
   "foto": {
    "src": "img/racas/cavalier-king-charles.jpg",
@@ -1497,6 +1599,11 @@ window.RC_RACAS = [
    "pesoKg",
    "solidao"
   ],
+  "aparencia": [
+   "pelo-curto",
+   "orelhas-em-pe",
+   "visual-fofo"
+  ],
   "foto": {
    "src": "img/racas/chihuahua.jpg",
    "autor": "Robert Simmons",
@@ -1557,6 +1664,9 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "pelo-longo"
   ],
   "foto": {
    "src": "img/racas/schnauzer-miniatura.jpg",
@@ -1619,6 +1729,11 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe"
+  ],
   "foto": {
    "src": "img/racas/pastor-de-shetland.jpg",
    "autor": "Flickr user nickobec (Nick Cowie)",
@@ -1679,6 +1794,11 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "pelo-longo",
+   "orelhas-em-pe",
+   "visual-fofo"
   ],
   "foto": {
    "src": "img/racas/corgi-pembroke.jpg",
@@ -1741,6 +1861,9 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "pelo-longo"
+  ],
   "foto": {
    "src": "img/racas/boiadeiro-bernes.jpg",
    "autor": "FriendlyToaster",
@@ -1801,6 +1924,10 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "focinho-curto",
+   "pelo-curto"
   ],
   "foto": {
    "src": "img/racas/cane-corso.jpg",
@@ -1863,6 +1990,9 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "pelo-curto"
+  ],
   "foto": {
    "src": "img/racas/doberman.jpg",
    "autor": "Canarian",
@@ -1923,6 +2053,9 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "pelo-curto"
   ],
   "foto": {
    "src": "img/racas/dogue-alemao.jpg",
@@ -1985,6 +2118,10 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "focinho-curto",
+   "pelo-curto"
+  ],
   "foto": {
    "src": "img/racas/bulldog-ingles.jpg",
    "autor": "SheltieBoy",
@@ -2045,6 +2182,9 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "pelo-curto"
   ],
   "foto": {
    "src": "img/racas/american-pit-bull-terrier.jpg",
@@ -2107,6 +2247,9 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "pelo-curto"
+  ],
   "foto": {
    "src": "img/racas/american-staffordshire-terrier.jpg",
    "autor": "Conny48592",
@@ -2168,6 +2311,11 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe"
+  ],
   "foto": {
    "src": "img/racas/boiadeiro-australiano.jpg",
    "autor": "Zingpix",
@@ -2228,6 +2376,10 @@ window.RC_RACAS = [
    "gatos",
    "pesoKg",
    "solidao"
+  ],
+  "aparencia": [
+   "pelo-curto",
+   "orelhas-em-pe"
   ],
   "foto": {
    "src": "img/racas/terrier-brasileiro.jpg",
@@ -2291,6 +2443,10 @@ window.RC_RACAS = [
    "pesoKg",
    "solidao"
   ],
+  "aparencia": [
+   "focinho-curto",
+   "pelo-curto"
+  ],
   "foto": {
    "src": "img/racas/buldogue-campeiro.jpg",
    "autor": "Tacosunday",
@@ -2351,6 +2507,9 @@ window.RC_RACAS = [
    "gatos",
    "pesoKg",
    "solidao"
+  ],
+  "aparencia": [
+   "pelo-curto"
   ],
   "foto": {
    "src": "img/racas/fila-brasileiro.jpg",
@@ -2413,6 +2572,11 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe"
+  ],
   "foto": {
    "src": "img/racas/shiba-inu.jpg",
    "autor": "Takashiba",
@@ -2474,6 +2638,12 @@ window.RC_RACAS = [
    "gatos",
    "solidao"
   ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe",
+   "visual-fofo"
+  ],
   "foto": {
    "src": "img/racas/samoieda.jpg",
    "autor": "Dllu",
@@ -2534,6 +2704,11 @@ window.RC_RACAS = [
    "custo",
    "gatos",
    "solidao"
+  ],
+  "aparencia": [
+   "lobo",
+   "pelo-longo",
+   "orelhas-em-pe"
   ],
   "foto": {
    "src": "img/racas/malamute-do-alasca.jpg",
@@ -2607,6 +2782,7 @@ window.RC_RACAS = [
    "treino",
    "vidaAnos"
   ],
+  "aparencia": [],
   "foto": {
    "src": "img/racas/vira-lata-srd.jpg",
    "autor": "Florencio Queiroz",
