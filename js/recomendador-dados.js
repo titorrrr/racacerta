@@ -5,7 +5,7 @@
 
   Os dados vão embutidos (e não via fetch de JSON) para o recomendador
   funcionar também aberto como arquivo local (file://), igual ao
-  classificador. Nenhuma resposta do formulário sai do navegador.
+  classificador.
 */
 window.RC_META = {
  "versao": "1.4.0",

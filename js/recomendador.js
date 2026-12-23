@@ -81,14 +81,17 @@
  *       válido de maior nível na normalização.
  *   - Interface: só roda se existir #rec-app no DOM e lê as raças de
  *     window.RC_RACAS. NENHUMA resposta do formulário sai do
- *     navegador: sem rede, sem cookies, sem localStorage de perfil.
+ *     navegador na versão atual: o motor não envia respostas nem usa
+ *     localStorage de perfil (o GA4 da página é outra camada; ver
+ *     docs/lgpd-e-coleta-futura.md).
  *     Para o botão Voltar do navegador não jogar a pessoa no início
  *     do formulário depois de ela abrir a página de uma raça
  *     (feedback do Thiago em 23/12/2026), o estado da sessão
  *     (respostas, etapa, lotes já revelados, rolagem exata do clique
  *     em "saiba mais") fica no sessionStorage DESTA aba — some ao
- *     fechar a aba, nunca vai a servidor — com um marcador leve por
- *     etapa no histórico (History API), para voltar/avançar andarem
+ *     fechar a aba e não é enviado ao RaçaCerta na versão atual —
+ *     com um marcador leve por etapa no histórico (History API),
+ *     para voltar/avançar andarem
  *     pelas perguntas e pelo resultado. Sem sessionStorage (ex.:
  *     file:// restrito), o snapshot viaja no próprio marcador do
  *     histórico. Restauração automática é SÓ no voltar/avançar do
@@ -99,8 +102,9 @@
  *     ele já me levou pro formulário automaticamente, e pulou o
  *     começo da página. não pode"). Ver a seção 6.1 (persistência)
  *     e o comportamento em docs/decisoes.md.
- *     Os únicos eventos externos são contagens agregadas no GA4 via
- *     window.gtag, se ele existir (ver dispararEvento).
+ *     Os eventos externos do módulo vão ao GA4 via window.gtag, se
+ *     ele existir, sem as respostas do questionário (ver
+ *     dispararEvento e docs/lgpd-e-coleta-futura.md).
  *
  * Saídas
  *   - recomendar(racas, respostas) devolve
@@ -1654,8 +1658,9 @@ function recomendar(racas, respostas) {
  *      resultado (feedback do Thiago em 23/12/2026: abriu a página
  *      de um card sugerido, clicou em Voltar e caiu no formulário).
  *
- *    O estado vive só nesta aba: sessionStorage (some ao fechar a
- *    aba, nunca vai a servidor) + um marcador leve por etapa no
+ *    Na versão atual, o estado vive só nesta aba: sessionStorage
+ *    (some ao fechar a aba e não é enviado ao RaçaCerta) + um
+ *    marcador leve por etapa no
  *    histórico do navegador (History API), para voltar/avançar
  *    andarem pelas perguntas e pelo resultado. As respostas NÃO vão
  *    no marcador quando há sessionStorage — assim "Refazer do zero"
@@ -1816,11 +1821,11 @@ function criarPersistencia(storage) {
 /* =====================================================================
  * 7. INTERFACE (só no navegador, só se existir #rec-app).
  *
- *    Privacidade (desenho, seções 2 e 9.1): respostas vivem apenas
- *    nesta aba (memória + sessionStorage; ver seção 6.1). Sem rede,
- *    sem cookie, sem localStorage. Os
- *    únicos eventos externos são contagens agregadas no GA4, e nenhum
- *    deles carrega resposta do formulário:
+ *    Privacidade na versão atual (desenho, seções 2 e 9.1):
+ *    respostas vivem apenas nesta aba (memória + sessionStorage;
+ *    ver seção 6.1), sem localStorage de perfil. Os eventos externos
+ *    do módulo vão ao GA4 e nenhum deles carrega as respostas do
+ *    questionário:
  *      recomendador_concluido        (terminou o formulário)
  *      recomendador_adocao_exibido   (concluiu vendo o bloco de
  *                                     adoção; só na conclusão, nunca
@@ -1875,14 +1880,15 @@ function formatarPeso(raca) {
   return num(raca.pesoKg[0]) + '–' + num(raca.pesoKg[1]) + ' kg';
 }
 
-/* Total de perguntas exibido na página: fonte única é PERGUNTAS.
-   O HTML traz o número estático (SEO e leitura sem JavaScript) e
-   esta sincronização o reescreve a partir de PERGUNTAS.length ao
-   carregar — tagline, selo, FAQ visível (marcados com
-   data-total-perguntas), meta description e JSON-LD. Assim, uma
-   pergunta nova não deixa contador para trás: progresso ("Pergunta
-   X de N"), aviso de retomada e textos da página derivam todos da
-   mesma lista. O teste do motor ainda confere o HTML estático e o
+/* Total de perguntas onde ele ainda aparece: fonte única é
+   PERGUNTAS. Tagline e selos do topo não exibem o número (decisão
+   do Thiago em 23/12/2026); ele fica no progresso funcional
+   ("Pergunta X de N"), no aviso de retomada e, estruturalmente, na
+   FAQ/JSON-LD. O HTML traz o número estático nesses pontos (SEO e
+   leitura sem JavaScript) e esta sincronização o reescreve a partir
+   de PERGUNTAS.length ao carregar — FAQ visível marcada com
+   data-total-perguntas, meta description e JSON-LD quando citarem o
+   total. Assim, uma pergunta nova não deixa contador para trás. O teste do motor ainda confere o HTML estático e o
    ?v= (hash do conteúdo) dos assets, para HTML novo nunca rodar
    com JS velho em cache — foi assim que a página chegou a dizer
    "18 perguntas" abrindo em "Pergunta 1 de 17" (23/12/2026). */
@@ -2209,9 +2215,8 @@ function iniciarInterface() {
     acoes.appendChild(continuar);
     caixa.appendChild(acoes);
     caixa.appendChild(el('p', 'rec-privacidade',
-      'Suas respostas ficam só nesta aba do seu navegador — guardadas apenas para você ' +
-      'poder voltar da página de uma raça sem perder o resultado, e apagadas ao fechar a aba. ' +
-      'Nada é enviado para servidor nem usado para perfil.'));
+      'Suas respostas ficam guardadas nesta aba para você poder voltar ' +
+      'da página de uma raça sem perder o resultado; somem ao fechar a aba.'));
 
     raiz.appendChild(caixa);
     atualizarContinuar();

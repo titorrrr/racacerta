@@ -2,11 +2,13 @@
  * classificador.js — RaçaCerta: identificação de raças de cães no navegador.
  *
  * O que faz:
- *   Classifica a raça de um cão entre as 330 que o modelo conhece, rodando
- *   100% no navegador do visitante (TensorFlow.js + pesos embutidos em
- *   js/modelo-parte1.js, parte2.js e parte3.js, carregados sob demanda).
- *   Foto, vídeo e câmera nunca saem
- *   do aparelho e a página funciona aberta como arquivo local (file://).
+ *   Classifica a raça de um cão entre as 330 que o modelo conhece. Na
+ *   versão atual, a análise roda no navegador do visitante
+ *   (TensorFlow.js + pesos embutidos em js/modelo-parte1.js, parte2.js
+ *   e parte3.js, carregados sob demanda) e a imagem analisada não é
+ *   enviada ao RaçaCerta; a página funciona aberta como arquivo local
+ *   (file://). Coleta futura consentida, se entrar, muda esta cópia e
+ *   segue docs/lgpd-e-coleta-futura.md — não prometer o contrário.
  *
  * Entradas aceitas (passo 2 do fluxo):
  *   - Foto enviada ou arrastada (desktop);
@@ -365,8 +367,8 @@
     if(mode==='known'&&declaredIdx>=0) renderKnown(probs,order,meta);
     else renderUnknown(order,meta);
     setStatus(meta&&meta.video
-      ?'Análise de vídeo feita no seu navegador — o vídeo não sai do seu aparelho.'
-      :'Análise feita no seu navegador — a foto não sai do seu aparelho.');
+      ?'Análise de vídeo concluída.'
+      :'Análise concluída.');
   }
   function renderUnknown(order,meta){
     $('clf-results').innerHTML=rowsHtml(order,-1);
@@ -566,7 +568,7 @@
   // Progresso dos quadros do video, na mesma barra do estado ocupado.
   // Sem anuncio a cada quadro (announce=false): o status ja diz a etapa.
   function showProgress(done,total){
-    showBusy('Analisando o vídeo… quadro '+done+' de '+total+' (vários ângulos, sem sair do aparelho).',
+    showBusy('Analisando o vídeo… quadro '+done+' de '+total+' (vários ângulos).',
       total?done/total*100:null,false);
   }
   function hideProgress(){
