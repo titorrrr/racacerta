@@ -1,8 +1,8 @@
 # RaçaCerta — Qual é a raça desse cachorro?
 
 Identificação de **330 raças de cães** por foto, vídeo ou câmera,
-rodando **100% no navegador** do visitante: a foto nunca sai do
-aparelho, não há servidor nem custo por uso.
+com confiança calibrada em testes e recomendador de raças para a
+casa e a rotina de quem quer ter um cachorro.
 
 > **Site publicado:** https://racacerta.com.br/
 > *(domínio próprio apontado para o GitHub Pages — ver arquivo

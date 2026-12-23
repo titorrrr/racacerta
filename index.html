@@ -4,9 +4,11 @@
 
   Aplicação web exclusiva do classificador (fora do site do Akita
   Americano), feita para compartilhar: funciona aberta como arquivo
-  local (file://) e em qualquer hospedagem estática, sem build e sem
-  servidor. A análise roda 100% no aparelho (TensorFlow.js); foto,
-  vídeo e câmera nunca saem do navegador.
+  local (file://) e em qualquer hospedagem estática, sem build.
+  Na versão atual, a análise roda no aparelho (TensorFlow.js) e a
+  imagem analisada não é enviada ao RaçaCerta. A cópia pública não
+  transforma isso em promessa permanente: coleta futura consentida
+  está prevista e desenhada em docs/lgpd-e-coleta-futura.md.
 
   Estrutura:
     - Este arquivo: página, identidade visual e textos (metodologia,
@@ -23,12 +25,11 @@
   Google Analytics 4 (gtag.js) — conta/propriedade "RaçaCerta",
   ID de medição G-PHYLZWSZH8.
 
-  Mede apenas visitas e uso agregados da página (quantas pessoas
-  acessam, de onde vêm, que aparelho usam), para acompanhar a
-  divulgação do projeto. NÃO recebe foto, vídeo nem resultado da
-  análise: a classificação continua rodando 100% no aparelho
-  (TensorFlow.js) e a imagem do usuário nunca sai do navegador.
-  Decisão registrada em docs/decisoes.md. Instalado só no
+  Mede visitas e uso da página (páginas acessadas, origem,
+  aparelho e identificadores de medição), para acompanhar a
+  divulgação do projeto. Não recebe foto, vídeo nem resultado da
+  análise atual. Decisão registrada em docs/decisoes.md e desenho
+  de coleta futura em docs/lgpd-e-coleta-futura.md. Instalado só no
   RaçaCerta; o site do Akita Americano (site/) não tem Analytics.
 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-PHYLZWSZH8"></script>
@@ -41,9 +42,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaçaCerta — Descubra a raça do seu cachorro por foto, grátis</title>
-<meta name="description" content="Descubra a raça do seu cachorro por foto, vídeo ou câmera, grátis e sem instalar nada: 330 raças, confiança calibrada em testes e análise 100% no navegador.">
+<meta name="description" content="Descubra a raça do seu cachorro por foto, vídeo ou câmera: 330 raças, dois modos de análise e confiança calibrada em testes. Grátis e sem cadastro para usar.">
 <meta property="og:title" content="RaçaCerta — Qual é a raça desse cachorro?">
-<meta property="og:description" content="330 raças, foto/vídeo/câmera, dois modos de análise e confiança calibrada. Roda no seu navegador: a foto não sai do aparelho.">
+<meta property="og:description" content="330 raças, foto/vídeo/câmera, dois modos de análise e confiança calibrada em testes. Grátis e sem cadastro para usar.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://racacerta.com.br/">
 <meta property="og:image" content="https://racacerta.com.br/og-image.png">
@@ -55,7 +56,7 @@
 <meta name="theme-color" content="#0e6e5c">
 <meta property="og:site_name" content="RaçaCerta">
 <meta name="twitter:title" content="RaçaCerta — Qual é a raça desse cachorro?">
-<meta name="twitter:description" content="Descubra a raça do seu cachorro por foto, vídeo ou câmera: 330 raças, confiança calibrada e análise 100% no navegador, sem enviar a foto.">
+<meta name="twitter:description" content="Descubra a raça do seu cachorro por foto, vídeo ou câmera: 330 raças, dois modos de análise e confiança calibrada em testes.">
 <meta name="twitter:image" content="https://racacerta.com.br/og-image.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://www.googletagmanager.com">
@@ -67,13 +68,13 @@
 -->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"WebApplication","name":"RaçaCerta","url":"https://racacerta.com.br/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"pt-BR","description":"Identificação de 330 raças de cães por foto, vídeo ou câmera, direto no navegador, com confiança calibrada em testes. A foto não sai do aparelho.","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"featureList":"330 raças; foto, vídeo e câmera; dois modos de análise; Índice de Dominância Relativa; análise 100% no navegador"},
+{"@type":"WebApplication","name":"RaçaCerta","url":"https://racacerta.com.br/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"pt-BR","description":"Identificação de 330 raças de cães por foto, vídeo ou câmera, com dois modos de análise e confiança calibrada em testes.","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"featureList":"330 raças; foto, vídeo e câmera; dois modos de análise; Índice de Dominância Relativa; confiança calibrada em testes"},
 {"@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Como descobrir a raça do meu cachorro por foto?","acceptedAnswer":{"@type":"Answer","text":"Envie uma foto nítida do cão inteiro, de preferência de perfil e com boa luz, ou um vídeo curto de vários ângulos. O RaçaCerta compara a imagem com 330 raças e mostra as cinco mais prováveis, com percentuais e um selo de acerto calibrado em testes. A análise roda no seu navegador e a foto não é enviada para servidor algum."}},
+{"@type":"Question","name":"Como descobrir a raça do meu cachorro por foto?","acceptedAnswer":{"@type":"Answer","text":"Envie uma foto nítida do cão inteiro, de preferência de perfil e com boa luz, ou um vídeo curto de vários ângulos. O RaçaCerta compara a imagem com 330 raças e mostra as cinco mais prováveis, com percentuais e um selo de acerto calibrado em testes."}},
 {"@type":"Question","name":"O RaçaCerta funciona com vira-lata (SRD)?","acceptedAnswer":{"@type":"Answer","text":"Funciona como leitura de semelhança visual: o resultado mostra com quais raças os traços do seu cão mais se parecem. Percentuais não são composição genética — um vira-lata pode parecer com raças que não estão na ancestralidade dele. Resultado espalhado entre várias raças costuma indicar mistura. Para composição genética real, só teste de DNA."}},
 {"@type":"Question","name":"A análise é um teste de DNA ou comprova pedigree?","acceptedAnswer":{"@type":"Answer","text":"Não. É uma estimativa estatística a partir de padrões visuais, calibrada em 2.985 fotos de teste. Ela não substitui teste genético, pedigree nem avaliação de especialista."}},
-{"@type":"Question","name":"Ainda não tenho cachorro. Qual raça combina com a minha casa?","acceptedAnswer":{"@type":"Answer","text":"Use o recomendador do RaçaCerta: responda sobre moradia, rotina, crianças, outros animais, alergia e experiência, e veja as raças populares no Brasil rankeadas pelo quanto combinam com as suas respostas, com pontos a favor e de atenção. Tudo é calculado no seu navegador, sem cadastro."}},
-{"@type":"Question","name":"Preciso instalar aplicativo ou pagar?","acceptedAnswer":{"@type":"Answer","text":"Não. O RaçaCerta é gratuito, roda direto no navegador do celular ou do computador, sem cadastro, e a foto, o vídeo e a imagem da câmera nunca saem do seu aparelho."}},
+{"@type":"Question","name":"Ainda não tenho cachorro. Qual raça combina com a minha casa?","acceptedAnswer":{"@type":"Answer","text":"Use o recomendador do RaçaCerta: responda sobre moradia, rotina, crianças, outros animais, alergia e experiência, e veja as raças populares no Brasil rankeadas pelo quanto combinam com as suas respostas, com pontos a favor e de atenção. Grátis e sem cadastro para usar."}},
+{"@type":"Question","name":"Preciso instalar aplicativo ou pagar?","acceptedAnswer":{"@type":"Answer","text":"Não. O RaçaCerta é gratuito e sem cadastro para usar. Na versão atual, a análise da foto, do vídeo ou da câmera é feita no aparelho e a imagem analisada não é enviada ao RaçaCerta; o site usa o Google Analytics para medir visitas e uso, sem receber a imagem nem o resultado."}},
 {"@type":"Question","name":"Por que o resultado às vezes vem espalhado entre várias raças?","acceptedAnswer":{"@type":"Answer","text":"Confiança espalhada costuma indicar mistura de raças, raça fora das 330 do modelo, foto atípica (pose, luz, filhote) ou raças muito parecidas entre si. Nesses casos, um vídeo de vários ângulos tende a concentrar melhor o resultado."}}
 ]}]}
 </script>
@@ -94,8 +95,6 @@ header{padding:44px 0 8px;text-align:center}
 .logo{font-size:clamp(2.4rem,6vw,4rem);font-weight:800;letter-spacing:-.02em;margin:0}
 .logo b{color:var(--accent)}
 .tagline{font-size:clamp(1.05rem,2.6vw,1.35rem);color:var(--muted);max-width:720px;margin:10px auto 0}
-.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 6px;padding:0;list-style:none}
-.pills li{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.92rem}
 section{padding:28px 0}
 h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 10px}
 .lead{color:var(--muted);max-width:820px;margin:0 0 22px}
@@ -198,11 +197,7 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 <body>
 <header><div class="wrap">
   <h1 class="logo">Raça<b>Certa</b></h1>
-  <p class="tagline">Identificação de raças de cães por foto, vídeo e câmera — com o <strong>Índice de Dominância Relativa</strong> e confiança calibrada em testes reais. Tudo roda no seu navegador: a foto não sai do aparelho.</p>
-  <ul class="pills">
-    <li>330 raças</li><li>Foto, vídeo e câmera</li><li>Dois modos de análise</li>
-    <li>Sem servidor</li><li>Em português</li>
-  </ul>
+  <p class="tagline">Identificação de raças de cães por foto, vídeo e câmera — com o <strong>Índice de Dominância Relativa</strong> e confiança calibrada em testes reais.</p>
   <!-- Duas portas: quem já tem cão vai ao classificador (âncora nesta
        página); quem quer ter vai ao recomendador (escolher-raca/). -->
   <nav class="doors" aria-label="O que você procura?">
@@ -218,7 +213,7 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 <section id="classificador"><div class="wrap">
 
 <h2>Qual é a raça desse cachorro?</h2>
-<p class="lead">Dois jeitos de analisar: se você <strong>não sabe a raça</strong>, o modelo mostra as cinco mais prováveis entre as 330 que conhece; se você <strong>sabe a raça</strong>, declare antes e a análise confirma quanto a foto se comporta como as de cães puros daquela raça. Tudo roda inteiramente no seu navegador.</p>
+<p class="lead">Dois jeitos de analisar: se você <strong>não sabe a raça</strong>, o modelo mostra as cinco mais prováveis entre as 330 que conhece; se você <strong>sabe a raça</strong>, declare antes e a análise confirma quanto a foto se comporta como as de cães puros daquela raça.</p>
 <div class="clf">
 <div class="clf-media">
 <div class="clf-steps">
@@ -285,7 +280,7 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
   <div class="cols">
     <div class="card"><h3>1. Foto boa, resultado melhor</h3><p class="muted">Cão inteiro no quadro, de perfil e de frente, boa luz e fundo simples. Filhotes mudam muito ao crescer, então o resultado neles é mais incerto. Um vídeo curto de vários ângulos reduz o erro de uma foto única.</p></div>
     <div class="card"><h3>2. Confiança que dá para ler</h3><p class="muted">Em vez de um percentual solto, o selo mostra o acerto medido em testes para resultados parecidos com o seu: de 80,0% a 98,4% conforme a concentração do ranking. Resultado espalhado é sinal de mistura — e a página diz isso, em vez de fingir certeza.</p></div>
-    <div class="card"><h3>3. Sua foto não sai do aparelho</h3><p class="muted">A análise roda 100% no seu navegador (TensorFlow.js), sem servidor e sem cadastro. Nenhuma foto, vídeo ou imagem da câmera é enviada para lugar algum.</p></div>
+    <div class="card"><h3>3. Grátis e sem cadastro para usar</h3><p class="muted">Envie uma foto ou um vídeo, ou ligue a câmera, e veja o resultado explicado — sem instalar aplicativo.</p></div>
   </div>
 </div></section>
 
@@ -297,16 +292,16 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 
 <section id="perguntas" class="faq"><div class="wrap">
   <h2>Perguntas frequentes</h2>
-  <details><summary>Como descobrir a raça do meu cachorro por foto?</summary><p>Envie uma foto nítida do cão inteiro, de preferência de perfil e com boa luz, ou um vídeo curto de vários ângulos. O RaçaCerta compara a imagem com 330 raças e mostra as cinco mais prováveis, com percentuais e um selo de acerto calibrado em testes. A análise roda no seu navegador e a foto não é enviada para servidor algum.</p></details>
+  <details><summary>Como descobrir a raça do meu cachorro por foto?</summary><p>Envie uma foto nítida do cão inteiro, de preferência de perfil e com boa luz, ou um vídeo curto de vários ângulos. O RaçaCerta compara a imagem com 330 raças e mostra as cinco mais prováveis, com percentuais e um selo de acerto calibrado em testes.</p></details>
   <details><summary>O RaçaCerta funciona com vira-lata (SRD)?</summary><p>Funciona como leitura de semelhança visual: o resultado mostra com quais raças os traços do seu cão mais se parecem. Percentuais não são composição genética — um vira-lata pode parecer com raças que não estão na ancestralidade dele. Resultado espalhado entre várias raças costuma indicar mistura. Para composição genética real, só teste de DNA.</p></details>
   <details><summary>A análise é um teste de DNA ou comprova pedigree?</summary><p>Não. É uma estimativa estatística a partir de padrões visuais, calibrada em 2.985 fotos de teste. Ela não substitui teste genético, pedigree nem avaliação de especialista.</p></details>
-  <details><summary>Ainda não tenho cachorro. Qual raça combina com a minha casa?</summary><p>Use o <a href="escolher-raca/">recomendador do RaçaCerta</a>: responda sobre moradia, rotina, crianças, outros animais, alergia e experiência, e veja as raças populares no Brasil rankeadas pelo quanto combinam com as suas respostas, com pontos a favor e de atenção. Tudo é calculado no seu navegador, sem cadastro.</p></details>
-  <details><summary>Preciso instalar aplicativo ou pagar?</summary><p>Não. O RaçaCerta é gratuito, roda direto no navegador do celular ou do computador, sem cadastro, e a foto, o vídeo e a imagem da câmera nunca saem do seu aparelho.</p></details>
+  <details><summary>Ainda não tenho cachorro. Qual raça combina com a minha casa?</summary><p>Use o <a href="escolher-raca/">recomendador do RaçaCerta</a>: responda sobre moradia, rotina, crianças, outros animais, alergia e experiência, e veja as raças populares no Brasil rankeadas pelo quanto combinam com as suas respostas, com pontos a favor e de atenção. Grátis e sem cadastro para usar.</p></details>
+  <details><summary>Preciso instalar aplicativo ou pagar?</summary><p>Não. O RaçaCerta é gratuito e sem cadastro para usar. Na versão atual, a análise da foto, do vídeo ou da câmera é feita no aparelho e a imagem analisada não é enviada ao RaçaCerta; o site usa o Google Analytics para medir visitas e uso, sem receber a imagem nem o resultado.</p></details>
   <details><summary>Por que o resultado às vezes vem espalhado entre várias raças?</summary><p>Confiança espalhada costuma indicar mistura de raças, raça fora das 330 do modelo, foto atípica (pose, luz, filhote) ou raças muito parecidas entre si. Nesses casos, um vídeo de vários ângulos tende a concentrar melhor o resultado.</p></details>
 </div></section>
 
 <footer><div class="wrap">
-  <p><strong>RaçaCerta</strong> — análise 100% no navegador (TensorFlow.js). Nenhuma foto, vídeo ou imagem da câmera é enviado para servidor algum.</p>
+  <p><strong>RaçaCerta</strong> — identificação de raças por foto, vídeo e câmera e recomendador de raças para a sua casa.</p>
 </div></footer>
 
 <script src="js/classificador.js" defer></script>

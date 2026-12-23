@@ -1,7 +1,7 @@
 {
   "name": "RaçaCerta — Qual é a raça desse cachorro?",
   "short_name": "RaçaCerta",
-  "description": "Identificação de 330 raças de cães por foto, vídeo ou câmera, direto no navegador.",
+  "description": "Identificação de 330 raças de cães por foto, vídeo ou câmera, com confiança calibrada em testes.",
   "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
