@@ -1,0 +1,94 @@
+/*
+ * RaçaCerta — banner de cookies e central de preferências.
+ *
+ * Propósito
+ *   Estilos do módulo js/consentimento.js (LGPD fase 0), carregado
+ *   em todas as páginas: home, recomendador, páginas de raça e
+ *   /privacidade/. Folha própria porque a home usa CSS inline e as
+ *   demais usam css/recomendador.css — o banner precisa ser o
+ *   mesmo componente em todo o site sem duplicar regra.
+ *
+ * Entradas/saídas
+ *   Classes rc-cons-* são o contrato com js/consentimento.js.
+ *   Tokens copiados da identidade do site (verde-petróleo + âmbar
+ *   sobre fundo quente); se a paleta mudar, atualizar aqui também.
+ *
+ * Desenho / acessibilidade
+ *   Modal centrado no meio da tela, com overlay bloqueando o
+ *   fundo até a pessoa escolher Sim, Não ou Preferências — sem
+ *   botão fechar. Recusar desbloqueia o site inteiro com um
+ *   clique e sem perda de função; não é parede que condicione o
+ *   uso ao aceite. Os três caminhos têm tamanho e destaque
+ *   equivalentes. Alvos de 48px+, foco visível âmbar, cartão
+ *   rolável em tela baixa, responsivo de mobile a ultrawide e
+ *   prefers-reduced-motion sem animação.
+ */
+:root{
+  --rc-cons-bg:#f6f3ec; --rc-cons-surface:#fffdf8;
+  --rc-cons-surface2:#efe9db; --rc-cons-line:#ddd3bf;
+  --rc-cons-ink:#1d2a26; --rc-cons-muted:#5c6b64;
+  --rc-cons-accent:#0e6e5c; --rc-cons-accent-ink:#084c3f;
+  --rc-cons-amber:#c47b12;
+}
+.rc-cons-banner{position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;background:rgba(29,42,38,.58);
+  font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.rc-cons-banner[hidden]{display:none}
+.rc-cons-cartao{width:min(680px,100%);
+  max-height:calc(100dvh - 32px);overflow-y:auto;
+  background:var(--rc-cons-surface);color:var(--rc-cons-ink);
+  border:1px solid var(--rc-cons-line);border-radius:18px;
+  box-shadow:0 18px 48px rgba(29,42,38,.28);
+  padding:24px;animation:rc-cons-entra .25s ease}
+@keyframes rc-cons-entra{
+  from{transform:translateY(12px);opacity:0}
+  to{transform:none;opacity:1}
+}
+.rc-cons-titulo{font-size:1.25rem;margin:0 0 8px;text-align:center}
+.rc-cons-titulo:focus{outline:none}
+.rc-cons-texto{margin:0;color:var(--rc-cons-muted);text-align:center}
+.rc-cons-texto a{color:var(--rc-cons-accent-ink);font-weight:600}
+.rc-cons-categorias{margin-top:16px;display:grid;gap:10px}
+.rc-cons-categorias[hidden]{display:none}
+.rc-cons-categoria{display:flex;gap:12px;align-items:flex-start;
+  min-height:48px;box-sizing:border-box;
+  background:var(--rc-cons-surface2);border:1px solid var(--rc-cons-line);
+  border-radius:14px;padding:14px 16px;cursor:pointer}
+.rc-cons-categoria input{width:22px;height:22px;margin:2px 0 0;
+  accent-color:var(--rc-cons-accent);flex:none}
+.rc-cons-categoria input:disabled{cursor:not-allowed}
+.rc-cons-acoes{display:flex;flex-wrap:wrap;gap:10px;
+  justify-content:center;margin-top:18px}
+.rc-cons-btn{font:inherit;font-weight:700;min-height:52px;
+  flex:1 1 180px;padding:12px 18px;border-radius:999px;cursor:pointer;
+  border:2px solid var(--rc-cons-accent)}
+/* Sim, Não e Preferências: mesmo tamanho, borda e peso visual.
+   Só o aceite é preenchido; recusar e preferências nunca ficam
+   menores, transparentes ou escondidos. */
+.rc-cons-aceitar{background:var(--rc-cons-accent);color:#fff}
+.rc-cons-rejeitar,.rc-cons-personalizar{
+  background:var(--rc-cons-surface);
+  color:var(--rc-cons-accent-ink)}
+.rc-cons-salvar{justify-self:center;flex:none;min-width:min(320px,100%);
+  background:var(--rc-cons-accent);color:#fff}
+.rc-cons-btn:hover{filter:brightness(1.06)}
+.rc-cons-btn:focus-visible,.rc-cons-categoria input:focus-visible{
+  outline:3px solid var(--rc-cons-amber);outline-offset:2px}
+@media(max-width:640px){
+  .rc-cons-banner{padding:10px}
+  .rc-cons-cartao{max-height:calc(100dvh - 20px);padding:18px 16px}
+  .rc-cons-acoes{flex-direction:column;align-items:stretch}
+  .rc-cons-btn{width:100%}
+  .rc-cons-salvar{width:100%}
+}
+/* Botão permanente de rever a escolha (rodapé e política):
+   aparência de link, alvo de toque confortável. */
+button[data-rc-abrir-preferencias]{font:inherit;font-weight:600;
+  color:var(--rc-cons-accent-ink);background:none;border:0;
+  padding:6px 2px;cursor:pointer;text-decoration:underline}
+button[data-rc-abrir-preferencias]:focus-visible{
+  outline:3px solid var(--rc-cons-amber);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+  .rc-cons-cartao{animation:none}
+}
