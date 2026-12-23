@@ -299,7 +299,15 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .rec-placeholder-pata{font-size:2.6rem;line-height:1}
 .rec-placeholder-inicial{font-size:2rem;font-weight:800;line-height:1}
 .rec-credito{color:var(--muted);font-size:.8rem;margin:0}
-.rec-card-nome{margin:4px 0 0;font-size:1.35rem}
+/* Cabeçalho do card (feedback visual de 23/12/2026): nome e selo
+   "♥ Faz sentido" lado a lado, no alto do card. O nome ocupa o
+   espaço que sobra e pode quebrar em mais de uma linha; o selo
+   não encolhe, não some e não sobrepõe, mesmo em card estreito
+   de mobile com nome longo. */
+.rec-card-cabecalho{display:flex;align-items:flex-start;gap:10px;
+  margin-top:4px;min-width:0}
+.rec-card-nome{margin:0;font-size:1.35rem;flex:1 1 auto;min-width:0;
+  overflow-wrap:break-word}
 .rec-card-meta{color:var(--muted);font-weight:600;margin:0}
 /* Expectativa de vida no card (feedback de 23/12/2026): linha própria,
    legível e sem alarme — mesma hierarquia do meta, tinta de destaque. */
@@ -331,7 +339,15 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .rec-presenca-3{background:var(--warn-bg);color:var(--warn);border-color:var(--amber)}
 .rec-presenca-alerta{margin:8px 0 0;font-weight:700}
 .rec-presenca-fonte{margin:8px 0 0;font-size:.85rem;opacity:.85}
-.rec-saiba-mais{margin-top:auto;align-self:flex-start}
+/* "Saiba mais sobre esta raça" (feedback visual de 23/12/2026):
+   fundo forte no verde do "Ver as próximas" (é o .rec-btn base,
+   sem o .rec-btn-alt transparente), texto claro, UMA linha só e
+   100% centralizado — botão ocupando a largura do card e texto
+   no centro. Fonte levemente menor e padding lateral curto para
+   caber sem quebrar nem no card estreito de mobile. */
+.rec-saiba-mais{margin-top:auto;align-self:center;width:100%;
+  max-width:100%;justify-content:center;text-align:center;
+  white-space:nowrap;font-size:.95rem;padding-inline:12px}
 .rec-proximas{display:flex;margin:20px auto 0}
 /* Revelar o próximo lote anexa cards à grade, acima do botão: sem
    isto, a ancoragem de rolagem do navegador pode "compensar" o
@@ -345,19 +361,45 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .rec-eliminadas-lista>li{margin-bottom:14px}
 .rec-eliminadas-lista>li:last-child{margin-bottom:0}
 .rec-eliminada-score{color:var(--muted)}
-/* Disclaimer do selo por raça (feedback de 23/12/2026): bloquinho
-   discreto logo acima dos cards (e abaixo da adoção), centrado na
-   coluna de leitura, sem competir com os cards. */
-.rec-selo-aviso{color:var(--muted);font-weight:600;text-align:center;
-  max-width:var(--leitura);margin:0 auto 16px}
-/* Selo "Faz sentido pra mim" por card: botão-pílula com estado
-   ligado/desligado claro (check + fundo de destaque quando
-   marcado), área de toque confortável e foco visível. */
-.rec-selo-sentido{align-self:flex-start;min-height:44px;padding:10px 16px;
-  border-radius:999px;border:2px solid var(--accent);background:var(--surface);
-  color:var(--accent-ink);font:inherit;font-weight:700;cursor:pointer}
-.rec-selo-sentido:hover{background:var(--accent-soft)}
-.rec-selo-sentido-marcado{background:var(--accent);color:#fff}
+/* Disclaimer do selo por raça (feedback de 23/12/2026, reforçado
+   na revisão visual do mesmo dia): bloco próprio com cor forte e
+   chamativa e símbolo de atenção, logo acima dos cards e abaixo
+   da adoção — o bloquinho discreto anterior passava despercebido.
+   Fundo âmbar escuro (--warn) com texto branco: contraste alto
+   nos dois sentidos, sem depender só da cor (ícone + título de
+   atenção dizem o mesmo). Centrado na coluna de leitura. */
+.rec-selo-aviso{display:flex;align-items:center;gap:14px;
+  background:var(--warn);color:#fff;border:2px solid #5c3805;
+  border-radius:var(--radius);padding:16px 20px;
+  max-width:var(--leitura);margin:0 auto 18px;
+  box-shadow:0 6px 18px rgba(122,77,8,.28)}
+.rec-selo-aviso-icone{flex:0 0 auto;display:inline-flex;
+  align-items:center;justify-content:center;width:44px;height:44px;
+  border-radius:50%;background:#fff;color:var(--warn);
+  font-size:1.45rem;font-weight:900;line-height:1}
+.rec-selo-aviso-textos{min-width:0}
+.rec-selo-aviso-titulo{display:block;font-size:1.08rem;
+  font-weight:900;letter-spacing:.01em}
+.rec-selo-aviso-texto{margin:3px 0 0;font-weight:600}
+@media(max-width:640px){
+  .rec-selo-aviso{align-items:flex-start;padding:14px 16px;gap:12px}
+  .rec-selo-aviso-icone{width:38px;height:38px;font-size:1.25rem}
+}
+/* Selo "♥ Faz sentido" por card (feedback visual de 23/12/2026):
+   pílula compacta ao lado do nome da raça, fundo forte mesmo
+   desmarcado (âmbar escuro com texto branco) para ser vista de
+   imediato; marcada, vira verde escuro com check — estado
+   evidente sem depender só de cor. Toque de 40px apesar do
+   visual compacto, foco visível âmbar. */
+.rec-selo-sentido{flex:0 0 auto;display:inline-flex;align-items:center;
+  gap:5px;min-height:40px;padding:7px 11px;border-radius:999px;
+  border:2px solid #7a4d08;background:#9a5f0c;color:#fff;
+  font:inherit;font-size:.82rem;font-weight:800;line-height:1.15;
+  white-space:nowrap;cursor:pointer}
+.rec-selo-sentido:hover{background:#7a4d08}
+.rec-selo-sentido-icone{font-size:.95rem;line-height:1}
+.rec-selo-sentido-marcado{background:var(--accent-ink);
+  border-color:var(--accent-ink);color:#fff}
 .rec-selo-sentido-marcado:hover{background:var(--accent)}
 .rec-selo-sentido:focus-visible{outline:3px solid var(--amber);
   outline-offset:2px}
