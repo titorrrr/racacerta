@@ -72,6 +72,7 @@
 {"@type":"Question","name":"Como descobrir a raça do meu cachorro por foto?","acceptedAnswer":{"@type":"Answer","text":"Envie uma foto nítida do cão inteiro, de preferência de perfil e com boa luz, ou um vídeo curto de vários ângulos. O RaçaCerta compara a imagem com 330 raças e mostra as cinco mais prováveis, com percentuais e um selo de acerto calibrado em testes. A análise roda no seu navegador e a foto não é enviada para servidor algum."}},
 {"@type":"Question","name":"O RaçaCerta funciona com vira-lata (SRD)?","acceptedAnswer":{"@type":"Answer","text":"Funciona como leitura de semelhança visual: o resultado mostra com quais raças os traços do seu cão mais se parecem. Percentuais não são composição genética — um vira-lata pode parecer com raças que não estão na ancestralidade dele. Resultado espalhado entre várias raças costuma indicar mistura. Para composição genética real, só teste de DNA."}},
 {"@type":"Question","name":"A análise é um teste de DNA ou comprova pedigree?","acceptedAnswer":{"@type":"Answer","text":"Não. É uma estimativa estatística a partir de padrões visuais, calibrada em 2.985 fotos de teste. Ela não substitui teste genético, pedigree nem avaliação de especialista."}},
+{"@type":"Question","name":"Ainda não tenho cachorro. Qual raça combina com a minha casa?","acceptedAnswer":{"@type":"Answer","text":"Use o recomendador do RaçaCerta: responda sobre moradia, rotina, crianças, outros animais, alergia e experiência, e veja as raças populares no Brasil rankeadas pelo quanto combinam com as suas respostas, com pontos a favor e de atenção. Tudo é calculado no seu navegador, sem cadastro."}},
 {"@type":"Question","name":"Preciso instalar aplicativo ou pagar?","acceptedAnswer":{"@type":"Answer","text":"Não. O RaçaCerta é gratuito, roda direto no navegador do celular ou do computador, sem cadastro, e a foto, o vídeo e a imagem da câmera nunca saem do seu aparelho."}},
 {"@type":"Question","name":"Por que o resultado às vezes vem espalhado entre várias raças?","acceptedAnswer":{"@type":"Answer","text":"Confiança espalhada costuma indicar mistura de raças, raça fora das 330 do modelo, foto atípica (pose, luz, filhote) ou raças muito parecidas entre si. Nesses casos, um vídeo de vários ângulos tende a concentrar melhor o resultado."}}
 ]}]}
@@ -183,6 +184,14 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .faq p{margin:10px 0 2px;color:var(--muted)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+/* --- Duas portas (classificador × recomendador) --- */
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:860px;margin:26px auto 0;text-align:left}
+.door{display:block;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:18px 20px;color:var(--ink);text-decoration:none}
+.door:hover{border-color:var(--accent)}
+.door b{display:block;font-size:1.15rem;color:var(--accent-ink)}
+.door span{color:var(--muted);font-size:.95rem}
+.door .go{display:block;margin-top:10px;font-weight:700;color:var(--accent)}
+@media(max-width:640px){.doors{grid-template-columns:1fr}}
 @media(min-width:1920px){.wrap{max-width:1240px}}
 </style>
 </head>
@@ -194,6 +203,16 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
     <li>330 raças</li><li>Foto, vídeo e câmera</li><li>Dois modos de análise</li>
     <li>Sem servidor</li><li>Em português</li>
   </ul>
+  <!-- Duas portas: quem já tem cão vai ao classificador (âncora nesta
+       página); quem quer ter vai ao recomendador (escolher-raca/). -->
+  <nav class="doors" aria-label="O que você procura?">
+    <a class="door" href="#classificador"><b>Já tenho um cachorro</b>
+      <span>Descubra a raça dele por foto, vídeo ou câmera, com confiança calibrada em testes.</span>
+      <span class="go">Identificar pela foto →</span></a>
+    <a class="door" href="escolher-raca/"><b>Quero ter um cachorro</b>
+      <span>Responda sobre sua casa e rotina e veja quais raças combinam com você, em %.</span>
+      <span class="go">Descobrir a raça certa →</span></a>
+  </nav>
 </div></header>
 
 <section id="classificador"><div class="wrap">
@@ -281,6 +300,7 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
   <details><summary>Como descobrir a raça do meu cachorro por foto?</summary><p>Envie uma foto nítida do cão inteiro, de preferência de perfil e com boa luz, ou um vídeo curto de vários ângulos. O RaçaCerta compara a imagem com 330 raças e mostra as cinco mais prováveis, com percentuais e um selo de acerto calibrado em testes. A análise roda no seu navegador e a foto não é enviada para servidor algum.</p></details>
   <details><summary>O RaçaCerta funciona com vira-lata (SRD)?</summary><p>Funciona como leitura de semelhança visual: o resultado mostra com quais raças os traços do seu cão mais se parecem. Percentuais não são composição genética — um vira-lata pode parecer com raças que não estão na ancestralidade dele. Resultado espalhado entre várias raças costuma indicar mistura. Para composição genética real, só teste de DNA.</p></details>
   <details><summary>A análise é um teste de DNA ou comprova pedigree?</summary><p>Não. É uma estimativa estatística a partir de padrões visuais, calibrada em 2.985 fotos de teste. Ela não substitui teste genético, pedigree nem avaliação de especialista.</p></details>
+  <details><summary>Ainda não tenho cachorro. Qual raça combina com a minha casa?</summary><p>Use o <a href="escolher-raca/">recomendador do RaçaCerta</a>: responda sobre moradia, rotina, crianças, outros animais, alergia e experiência, e veja as raças populares no Brasil rankeadas pelo quanto combinam com as suas respostas, com pontos a favor e de atenção. Tudo é calculado no seu navegador, sem cadastro.</p></details>
   <details><summary>Preciso instalar aplicativo ou pagar?</summary><p>Não. O RaçaCerta é gratuito, roda direto no navegador do celular ou do computador, sem cadastro, e a foto, o vídeo e a imagem da câmera nunca saem do seu aparelho.</p></details>
   <details><summary>Por que o resultado às vezes vem espalhado entre várias raças?</summary><p>Confiança espalhada costuma indicar mistura de raças, raça fora das 330 do modelo, foto atípica (pose, luz, filhote) ou raças muito parecidas entre si. Nesses casos, um vídeo de vários ângulos tende a concentrar melhor o resultado.</p></details>
 </div></section>
