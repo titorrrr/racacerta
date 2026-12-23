@@ -127,6 +127,9 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .rec-credito{color:var(--muted);font-size:.8rem;margin:0}
 .rec-card-nome{margin:4px 0 0;font-size:1.35rem}
 .rec-card-meta{color:var(--muted);font-weight:600;margin:0}
+/* Expectativa de vida no card (feedback de 23/12/2026): linha própria,
+   legível e sem alarme — mesma hierarquia do meta, tinta de destaque. */
+.rec-card-vida{color:var(--accent-ink);font-weight:700;margin:0}
 .rec-card-resumo{color:var(--muted);margin:0}
 .rec-barra-wrap{margin-top:6px}
 .rec-barra-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}
