@@ -4,7 +4,7 @@
  * O que faz:
  *   Classifica a raça de um cão entre as 330 que o modelo conhece, rodando
  *   100% no navegador do visitante (TensorFlow.js + pesos embutidos em
- *   js/modelo-parte1.js e js/modelo-parte2.js, carregados sob demanda).
+ *   js/modelo-parte1.js, parte2.js e parte3.js, carregados sob demanda).
  *   Foto, vídeo e câmera nunca saem
  *   do aparelho e a página funciona aberta como arquivo local (file://).
  *
@@ -25,20 +25,33 @@
  *   confiança da 1ª raça + dominância dela sobre a 2ª (p1/(p1+p2)).
  *   O selo mostra o acerto medido em 2.985 fotos de teste nunca vistas,
  *   por faixa de confiança (sempre com a 1ª raça >= 2,5x a 2ª):
- *   >=90% -> 97,2% | 80-90% -> 94,7% | 70-80% -> 86,3% | 60-70% -> 76,1%.
+ *   >=90% -> 98,8% | 80-90% -> 95,6% | 70-80% -> 89,9% | 60-70% -> 81,1%.
+ *   (Fase 5: entrada 224x224, ensemble de 5 cabeças sobre EfficientNetB0
+ *   congelada, TTA por espelhamento — média da foto e do seu espelho.
+ *   Medido no mesmo teste separado de 2.985 fotos da fase 4:
+ *   top-1 72,3%, top-5 93,2%.)
  *   No vídeo, o selo continua sendo esse, calibrado em fotos: ainda não há
  *   conjunto de vídeos rotulados para calibrar um número próprio de vídeo.
  *
  * Dependências: js/tf.min.js e os pesos fatiados em
  * js/modelo-parte1.js + js/modelo-parte2.js, locais e carregados sob
- * demanda por ensureModel(). O modelo original (modelo.js, ~26 MB)
- * foi fatiado em duas partes de ~13 MB porque o upload pelo navegador
+ * demanda por ensureModel(). O modelo original (modelo.js, ~44 MB)
+ * foi fatiado em três partes porque o upload pelo navegador
  * do GitHub limita cada arquivo a 25 MiB; carregadas em ordem, as
  * partes remontam o JSON original (ver modelo/fatiar_modelo.py no
  * repositório de desenvolvimento).
  */
 (function(){
   var LABELS=["Affenpinscher", "Galgo Afegão", "Airedale Terrier", "Akita Inu", "Malamute do Alasca", "Alpine Dachsbracke", "Akita Americano", "American Eskimo Dog", "American Foxhound", "American Hairless Terrier", "American Pit Bull Terrier", "American Staffordshire Terrier", "American Water Spaniel", "Boiadeiro de Appenzell", "Ariege Pointing Dog", "Ariegeois", "Artois Hound", "Atlas Mountain Dog (Aidi)", "Boiadeiro Australiano (Blue Heeler)", "Kelpie Australiano", "Pastor Australiano", "Australian Silky Terrier", "Australian Stumpy Tail Cattle Dog", "Australian Terrier", "Austrian  Pinscher", "Austrian Black And Tan Hound", "Auvergne Pointer", "Azawakh", "Basenji", "Basset Hound", "Beagle", "Bearded Collie", "Bedlington Terrier", "Pastor Belga", "Bergamasco Shepherd Dog", "Berger de Beauce", "Boiadeiro Bernês", "Bichon Frise", "Black and Tan Coonhound", "Bloodhound", "Blue Gascony Griffon", "Blue Picardy Spaniel", "Bluetick Coonhound", "Bohemian Shepherd Dog", "Bohemian Wire-Haired Pointing Griffon", "Bolognese", "Border Collie", "Border Terrier", "Borzoi", "Bosnian and Herzegovinian - Croatian Shepherd Dog", "Boston Terrier", "Bourbonnais Pointing Dog", "Bouvier Des Ardennes", "Bouvier Des Flandres", "Boxer", "Terrier Brasileiro (Fox Paulistinha)", "Brazilian Tracker", "Briard", "Briquet Griffon Vendeen", "Brittany Spaniel", "Broholmer", "Bull Terrier", "Bulldog Inglês", "Bullmastiff", "Burgos Pointing Dog", "Cairn Terrier", "Canaan Dog", "Cão Esquimó Canadense", "Canarian Warren Hound", "Cão de Castro Laboreiro", "Catalan Sheepdog", "Pastor Caucasiano", "Cavalier King Charles", "Pastor da Ásia Central", "Cesky Terrier", "Chesapeake Bay Retriever", "Chihuahua", "Cão de Crista Chinês", "Chow Chow", "Cimarrón Uruguayo", "Cirneco Dell'Etna", "Clumber Spaniel", "Coarse-Haired Styrian Hound", "Collie (pelo longo)", "Collie (pelo curto)", "Continental Bulldog", "Papillon/Phalène", "Coton De Tulear", "Croatian Shepherd Dog", "Curly Coated Retriever", "Czechoslovakian Wolfdog", "Dachshund (Salsicha)", "Dálmata", "Dandie Dinmont Terrier", "Danish-Swedish Farmdog", "Deerhound", "Doberman", "Dogo Argentino", "Dogue De Bordeaux", "Drentsche Partridge Dog", "Drever", "Dutch Schapendoes", "Pastor Holandês", "Dutch Smoushond", "Laika da Sibéria Oriental", "Cocker Spaniel Inglês", "English Foxhound", "Pointer Inglês", "Setter Inglês", "Springer Spaniel Inglês", "Boiadeiro de Entlebuch", "Estonian Hound", "Cão da Serra da Estrela", "Eurasian", "Fawn Brittany Griffon", "Field Spaniel", "Fila Brasileiro", "Finnish Hound", "Finnish Lapponian Dog", "Finnish Spitz", "Flat Coated Retriever", "Fox Terrier pelo liso", "Fox Terrier pelo duro", "Bulldog Francês", "French Pointing Dog - Pyrenean Type", "French Spaniel", "French Water Dog", "Frisian Water Dog", "Gascon Saintongeois", "German Hound", "German Hunting Terrier", "German Long-Haired Pointing Dog", "Pinscher Alemão", "Pastor Alemão", "Braco Alemão de pelo curto", "German Spaniel", "Spitz Alemão", "German Wire- Haired Pointing Dog", "Schnauzer Gigante", "Golden Retriever", "Setter Gordon", "Great Anglo-French Tricolour Hound", "Dogue Alemão", "Boiadeiro Suíço", "Galgo Inglês (Greyhound)", "Griffon Belga", "Griffon Bruxellois", "Griffon Nivernais", "Halden Hound", "Hamiltonstövare", "Hanoverian Scent Hound", "Harrier", "Havanese", "Hellenic Hound", "Hokkaido", "Hovawart", "Hungarian Greyhound", "Hungarian Hound - Transylvanian Scent Hound", "Vizsla", "Hungarian Wire-Haired Pointer", "Hygen Hound", "Ibizan Podenco", "Pastor Islandês", "Irish Glen Of Imaal Terrier", "Irish Red And White Setter", "Setter Irlandês", "Irish Soft Coated Wheaten Terrier", "Terrier Irlandês", "Spaniel de Água Irlandês", "Galgo Irlandês", "Cane Corso", "Italian Pointing Dog", "Galgo Italiano", "Italian Spinone", "Italian Volpino", "Jack Russell Terrier", "Chin Japonês", "Spitz Japonês", "Japanese Terrier", "Jämthund", "Kai", "Kangal", "Karelian Bear Dog", "Karst Shepherd Dog", "Kerry Blue Terrier", "King Charles Spaniel", "Kintamani-Bali Dog", "Kishu", "Kleiner Münsterländer", "Komondor", "Korea Jindo Dog", "Kromfohrländer", "Kuvasz", "Labrador", "Lakeland Terrier", "Lancashire Heeler", "Landseer (European Continental Type)", "Lapponian Herder", "Large Munsterlander", "Leonberger", "Lhasa Apso", "Little Lion Dog", "Long-Haired Pyrenean Sheepdog", "Majorca Mastiff", "Majorca Shepherd Dog", "Maltês", "Manchester Terrier", "Maremma And The Abruzzes Sheepdog", "Mastiff Inglês", "Miniature American Shepherd", "Bull Terrier Miniatura", "Pinscher Miniatura", "Schnauzer Miniatura", "Montenegrin Mountain Hound", "Mudi", "Mastim Napolitano", "Nederlandse Kooikerhondje", "Terra Nova", "Norfolk Terrier", "Norman Artesien Basset", "Norrbottenspitz", "Norwegian Buhund", "Elkhound Norueguês", "Norwegian Lundehund", "Norwich Terrier", "Toller", "Old Danish Pointing Dog", "Old English Sheepdog (Bobtail)", "Otterhound", "Parson Russell Terrier", "Pequinês", "Peruvian Hairless Dog", "Petit Basset Griffon Vendeen", "Pharaoh Hound", "Picardy Sheepdog", "Picardy Spaniel", "Poitevin", "Polish Greyhound", "Polish Hound", "Polish Hunting Dog", "Polish Lowland Sheepdog", "Pont-Audemer Spaniel", "Poodle", "Porcelaine", "Portuguese Pointing Dog", "Portuguese Sheepdog", "Portuguese Warren Hound-Portuguese Podengo", "Cão de Água Português", "Posavatz Hound", "Prague Ratter", "Presa Canário", "Pudelpointer", "Pug", "Puli", "Pumi", "Mastim dos Pireneus", "Cão de Montanha dos Pireneus", "Pyrenean Sheepdog - Smooth Faced", "Rafeiro Of Alentejo", "Redbone Coonhound", "Rhodesian Ridgeback", "Romagna Water Dog", "Romanian Bucovina Shepherd", "Romanian Carpathian Shepherd Dog", "Romanian Mioritic Shepherd Dog", "Rottweiler", "Terrier Preto Russo", "Russian Toy", "Laika Russo-Europeu", "Saarloos Wolfhond", "Saint Germain Pointer", "Saint Miguel Cattle Dog", "Saluki", "Samoieda", "Schillerstövare", "Schipperke", "Schnauzer Standard", "Scottish Terrier", "Sealyham Terrier", "Segugio Maremmano", "Serbian Hound", "Shar Pei", "Pastor de Shetland", "Shiba Inu", "Shih Tzu", "Shikoku", "Husky Siberiano", "Skye Terrier", "Sloughi", "Slovakian Chuvach", "Slovakian Hound", "South Russian Shepherd Dog", "Spanish Greyhound", "Spanish Hound", "Mastim Espanhol", "Cão de Água Espanhol", "São Bernardo", "Stabijhoun", "Staffordshire Bull Terrier", "Sussex Spaniel", "Swedish Lapphund", "Swedish Vallhund", "Taiwan Dog", "Pastor de Tatra", "Thai Bangkaew Dog", "Thai Ridgeback Dog", "Mastim Tibetano", "Tibetan Spaniel", "Terrier Tibetano", "Tosa Inu", "Transmontano Mastiff", "Treeing Walker Coonhound", "Tyrolean Hound", "Valencian Terrier", "Weimaraner", "Corgi Cardigan", "Corgi Pembroke", "Welsh Springer Spaniel", "Welsh Terrier", "West Highland White Terrier", "Laika da Sibéria Ocidental", "Westphalian Dachsbracke", "Whippet", "Pastor Branco Suíço", "Wire-Haired Pointing Griffon Korthals", "Wirehaired Slovakian Pointer", "Xoloitzcuintli (Pelado Mexicano)", "Laika de Yakutia", "Yorkshire Terrier", "Yugoslavian Shepherd Dog - Sharplanina"];
+  // Grupo de porte de cada raça, na MESMA ordem de LABELS (mini, pequeno,
+  // medio, grande, gigante). Gerado de modelo/portes.json (script
+  // modelo/gerar_portes.py; altura/peso típicos de adulto — AKC, Wikidata
+  // e padrões FCI). Usado só no modo "Sei a raça": a verificação compara
+  // a raça declarada apenas com raças do mesmo porte — o modelo não sabe
+  // o tamanho do cão na foto, então um Shiba (pequeno) não deve competir
+  // com um Akita Inu (grande) numa confirmação.
+  var PORTES=["mini", "grande", "grande", "grande", "grande", "pequeno", "grande", "pequeno", "grande", "pequeno", "medio", "medio", "pequeno", "medio", "grande", "medio", "medio", "grande", "medio", "medio", "medio", "mini", "medio", "mini", "medio", "medio", "grande", "grande", "pequeno", "medio", "pequeno", "medio", "pequeno", "grande", "grande", "grande", "grande", "mini", "grande", "grande", "medio", "grande", "grande", "medio", "grande", "mini", "medio", "pequeno", "grande", "grande", "pequeno", "medio", "grande", "grande", "grande", "pequeno", "grande", "grande", "medio", "medio", "gigante", "medio", "medio", "gigante", "grande", "mini", "medio", "grande", "grande", "grande", "medio", "gigante", "pequeno", "grande", "mini", "grande", "mini", "pequeno", "medio", "grande", "medio", "medio", "medio", "grande", "grande", "medio", "mini", "mini", "medio", "grande", "grande", "mini", "medio", "mini", "pequeno", "gigante", "grande", "grande", "grande", "grande", "pequeno", "medio", "grande", "pequeno", "grande", "pequeno", "grande", "grande", "grande", "medio", "medio", "medio", "grande", "medio", "pequeno", "pequeno", "grande", "medio", "medio", "medio", "grande", "pequeno", "pequeno", "pequeno", "medio", "grande", "medio", "medio", "grande", "medio", "pequeno", "grande", "medio", "grande", "grande", "medio", "pequeno", "grande", "grande", "grande", "grande", "grande", "gigante", "gigante", "gigante", "mini", "mini", "grande", "medio", "medio", "grande", "medio", "mini", "medio", "medio", "grande", "grande", "grande", "grande", "grande", "medio", "grande", "pequeno", "pequeno", "grande", "grande", "medio", "medio", "grande", "gigante", "grande", "grande", "pequeno", "grande", "mini", "mini", "mini", "pequeno", "pequeno", "grande", "pequeno", "gigante", "medio", "grande", "medio", "mini", "medio", "medio", "medio", "grande", "medio", "pequeno", "grande", "grande", "pequeno", "mini", "gigante", "medio", "grande", "gigante", "mini", "pequeno", "pequeno", "grande", "grande", "mini", "pequeno", "grande", "gigante", "pequeno", "pequeno", "mini", "pequeno", "medio", "pequeno", "gigante", "pequeno", "gigante", "mini", "pequeno", "pequeno", "pequeno", "medio", "pequeno", "mini", "medio", "medio", "grande", "grande", "pequeno", "mini", "medio", "pequeno", "grande", "grande", "grande", "grande", "gigante", "grande", "medio", "medio", "medio", "medio", "grande", "medio", "medio", "medio", "medio", "medio", "mini", "grande", "grande", "mini", "pequeno", "pequeno", "gigante", "gigante", "pequeno", "grande", "grande", "grande", "pequeno", "grande", "grande", "gigante", "grande", "grande", "mini", "medio", "grande", "grande", "medio", "grande", "medio", "medio", "mini", "medio", "mini", "pequeno", "medio", "medio", "medio", "pequeno", "pequeno", "mini", "medio", "medio", "pequeno", "grande", "grande", "medio", "grande", "grande", "medio", "gigante", "medio", "gigante", "medio", "pequeno", "pequeno", "medio", "pequeno", "medio", "grande", "medio", "medio", "gigante", "mini", "pequeno", "grande", "gigante", "grande", "medio", "pequeno", "grande", "pequeno", "pequeno", "medio", "pequeno", "mini", "medio", "pequeno", "medio", "grande", "medio", "grande", "medio", "medio", "mini", "grande"];
+  var PORTE_NOME={mini:'mini',pequeno:'pequeno',medio:'médio',grande:'grande',gigante:'gigante'};
   var model=null, loading=null, stream=null, raf=null;
   var mode='unknown';           // 'unknown' (descoberta) | 'known' (confirmacao)
   var declaredIdx=-1;           // raca declarada no modo 'known'
@@ -53,10 +66,10 @@
   function ratioTxt(r){return r>=10?'mais de 10×':(Math.round(r*10)/10).toString().replace('.',',')+'×';}
   // Faixas calibradas (teste de 2.985 fotos nunca vistas; 1a raca >=2,5x a 2a):
   function tierFor(top){
-    if(top>=0.9) return {pct:'97,2%',faixa:'confiança de 90% ou mais',forca:'praticamente comprova a raça do ponto de vista visual'};
-    if(top>=0.8) return {pct:'94,7%',faixa:'confiança entre 80% e 90%',forca:'praticamente comprova a raça do ponto de vista visual'};
-    if(top>=0.7) return {pct:'86,3%',faixa:'confiança entre 70% e 80%',forca:'é um indício muito forte da raça do ponto de vista visual'};
-    return {pct:'76,1%',faixa:'confiança entre 60% e 70%',forca:'é um indício forte da raça do ponto de vista visual'};
+    if(top>=0.9) return {pct:'98,8%',faixa:'confiança de 90% ou mais',forca:'praticamente comprova a raça do ponto de vista visual'};
+    if(top>=0.8) return {pct:'95,6%',faixa:'confiança entre 80% e 90%',forca:'praticamente comprova a raça do ponto de vista visual'};
+    if(top>=0.7) return {pct:'89,9%',faixa:'confiança entre 70% e 80%',forca:'é um indício muito forte da raça do ponto de vista visual'};
+    return {pct:'81,1%',faixa:'confiança entre 60% e 70%',forca:'é um indício forte da raça do ponto de vista visual'};
   }
   function showProof(tier,extra){
     var proof=$('clf-proof'); if(!proof) return;
@@ -85,7 +98,8 @@
     // upload pelo navegador do GitHub): carregar EM ORDEM, remontar o
     // JSON e liberar a string grande depois do parse.
     loading=loadScript('js/tf.min.js').then(function(){registerNormalization();return loadScript('js/modelo-parte1.js');})
-    .then(function(){return loadScript('js/modelo-parte2.js');}).then(function(){
+    .then(function(){return loadScript('js/modelo-parte2.js');})
+    .then(function(){return loadScript('js/modelo-parte3.js');}).then(function(){
       var p=JSON.parse(window.AKITA_MODEL_JSON);
       window.AKITA_MODEL_JSON=null;
       var bin=atob(p.weights_b64); var buf=new ArrayBuffer(bin.length); var view=new Uint8Array(buf);
@@ -97,20 +111,35 @@
     return loading;
   }
   // Recorta o quadrado central da fonte (foto, quadro de video ou camera)
-  // num canvas 160x160 — o tamanho de entrada que o modelo espera.
+  // num canvas 224x224 — o tamanho de entrada do modelo da fase 5
+  // (a fase 4 usava 160x160; 224 é a resolução nativa da EfficientNetB0
+  // e foi o maior ganho isolado medido: +6,9 pontos de top-1 no teste).
   function centerCropCanvas(source,w,h){
     var size=Math.min(w,h), sx=(w-size)/2, sy=(h-size)/2;
-    var c=document.createElement('canvas');c.width=160;c.height=160;
-    c.getContext('2d').drawImage(source,sx,sy,size,size,0,0,160,160);
+    var c=document.createElement('canvas');c.width=224;c.height=224;
+    c.getContext('2d').drawImage(source,sx,sy,size,size,0,0,224,224);
     return c;
   }
   // Roda o modelo sobre um canvas ja recortado e devolve as 330
   // probabilidades (sem renderizar — quem chama decide o que fazer).
+  // TTA por espelhamento: roda tambem a imagem espelhada na horizontal
+  // e tira a media das duas — o treino usou original+espelho, e a media
+  // reduz o ruido de pose/lado da foto. Custa o dobro de inferencia,
+  // ainda assim fracao de segundo no aparelho.
   function predictCanvas(c){
     return ensureModel().then(function(m){
-      var t=tf.tidy(function(){return tf.browser.fromPixels(c).expandDims(0).toFloat();});
+      var t=tf.tidy(function(){
+        var img=tf.browser.fromPixels(c).toFloat();
+        var flip=tf.reverse(img,[1]);
+        return tf.stack([img,flip]);
+      });
       var out=m.predict(t);
-      return out.data().then(function(d){t.dispose();out.dispose();return Array.from(d);});
+      return out.data().then(function(d){
+        t.dispose();out.dispose();
+        var n=d.length/2, probs=new Array(n);
+        for(var i=0;i<n;i++) probs[i]=(d[i]+d[i+n])/2;
+        return probs;
+      });
     });
   }
   // Foto/camera: classifica um quadro e renderiza direto.
@@ -144,7 +173,7 @@
     $('clf-mode-unknown').setAttribute('aria-pressed',m==='unknown');
     $('clf-mode-known').setAttribute('aria-pressed',m==='known');
     $('clf-breed-wrap').style.display=m==='known'?'block':'none';
-    clearResult(m==='known'?'A análise vai girar em torno da raça que você declarar — posição dela entre as 330, percentual, dominância e conformidade.':'As cinco raças mais prováveis, entre as 330 que o modelo conhece, aparecem aqui com os percentuais.');
+    clearResult(m==='known'?'A análise vai girar em torno da raça que você declarar — posição dela entre as raças do mesmo porte, percentual, dominância e conformidade.':'As cinco raças mais prováveis, entre as 330 que o modelo conhece, aparecem aqui com os percentuais.');
     refreshStart();
   }
   $('clf-mode-unknown').addEventListener('click',function(){setMode('unknown');});
@@ -235,35 +264,71 @@
     }
   }
   function renderKnown(probs,order,meta){
-    var name=LABELS[declaredIdx], p=probs[declaredIdx];
-    var rank=1; for(var i=0;i<order.length;i++){if(order[i][1]===declaredIdx){rank=i+1;break;}}
-    var bestOther=order[0][1]===declaredIdx?order[1]:order[0];
+    // Inteligência de porte: a verificação compara a raça declarada
+    // apenas com as raças do MESMO grupo de porte (PORTES). O modelo
+    // não sabe o tamanho do cão na foto, então sem esse recorte um
+    // Shiba (pequeno) compete com um Akita Inu (grande) só pelo visual.
+    // Posição, dominância, conformidade e as barras são calculados
+    // dentro do grupo, com probabilidades renormalizadas no recorte —
+    // e o texto diz isso explicitamente, com o tamanho do grupo.
+    // O selo calibrado (% de acerto medido), porém, NÃO é inflado pelo
+    // recorte: ele só aparece quando a raça declarada também lidera a
+    // comparação global nas 330 com o padrão forte calibrado em testes.
+    var name=LABELS[declaredIdx];
+    var porte=PORTES[declaredIdx];
+    var grupo=[]; // índices das raças do mesmo porte
+    for(var i=0;i<LABELS.length;i++) if(PORTES[i]===porte) grupo.push(i);
+    var somaGrupo=0;
+    for(var i=0;i<grupo.length;i++) somaGrupo+=probs[grupo[i]];
+    // Probabilidades renormalizadas dentro do grupo de porte.
+    var probsGrupo=grupo.map(function(idx){
+      return [somaGrupo>0?probs[idx]/somaGrupo:0, idx];
+    }).sort(function(a,b){return b[0]-a[0]});
+    var p=0, rank=1;
+    for(var i=0;i<probsGrupo.length;i++){
+      if(probsGrupo[i][1]===declaredIdx){p=probsGrupo[i][0];rank=i+1;break;}
+    }
+    var bestOther=probsGrupo[0][1]===declaredIdx?probsGrupo[1]:probsGrupo[0];
     var dom=(p+bestOther[0])>0?p/(p+bestOther[0]):1;
     var ratio=bestOther[0]>0.0005?p/bestOther[0]:99;
-    // Medidor de conformidade (0-100): 55% percentual da raca declarada +
-    // 25% dominancia dela sobre a melhor concorrente + 20% posicao (1/raiz da posicao).
+    // Medidor de conformidade (0-100): 55% percentual da raça declarada
+    // no grupo + 25% dominância sobre a melhor concorrente do mesmo
+    // porte + 20% posição no grupo (1/raiz da posição). Medido no teste
+    // separado: declaração correta média 76, declaração errada (outra
+    // raça do mesmo porte) média 5 — o recorte não destrói a separação.
     var conformity=Math.round(100*(0.55*p+0.25*dom+0.20*(1/Math.sqrt(rank))));
-    var html=rowsHtml(order,declaredIdx);
-    if(rank>5) html+='<div class="clf-row clf-row-declared clf-row-out"><span>'+esc(name)+' <em>(declarada, '+rank+'ª de '+LABELS.length+')</em></span><div class="clf-bar"><i style="width:'+pct(p)+'%"></i></div><b>'+pct(p)+'%</b></div>';
+    var html=rowsHtml(probsGrupo,declaredIdx);
+    if(rank>5) html+='<div class="clf-row clf-row-declared clf-row-out"><span>'+esc(name)+' <em>(declarada, '+rank+'ª de '+grupo.length+' no porte)</em></span><div class="clf-bar"><i style="width:'+pct(p)+'%"></i></div><b>'+pct(p)+'%</b></div>';
     $('clf-results').innerHTML=html;
     var meter=$('clf-meter'); meter.style.display='block';
     $('clf-meter-fill').style.width=conformity+'%';
     $('clf-meter-val').textContent=conformity+'%';
     $('clf-meter-label').textContent='Conformidade visual com o padrão típico de '+name;
     var badge=$('clf-badge'); hideProof();
-    var head='Você declarou '+name+': ela ficou em '+rank+'º lugar entre as '+LABELS.length+' raças, com '+pct(p)+'% de confiança e '+pct(dom)+'% de dominância sobre a melhor concorrente ('+LABELS[bestOther[1]]+', '+pct(bestOther[0])+'%).';
-    if(rank===1&&p>=0.6&&ratio>=2.5){
-      var tier=tierFor(p);
-      badge.textContent=head+' A foto se comporta como as fotos de cães puros de '+name+' nos testes: essa concentração '+tier.forca+', e fotos com padrão de resultado semelhante ('+tier.faixa+', primeira raça pelo menos 2,5× a segunda) tiveram a raça confirmada em '+tier.pct+' dos casos.'+videoNote(meta);
+    var head='Você declarou '+name+' (porte '+PORTE_NOME[porte]+'): a verificação comparou só as '+grupo.length+' raças de porte '+PORTE_NOME[porte]+', tirando da disputa cães de outros tamanhos. Nesse grupo, '+name+' ficou em '+rank+'º lugar, com '+pct(p)+'% da probabilidade do grupo e '+pct(dom)+'% de dominância sobre a melhor concorrente do mesmo porte ('+LABELS[bestOther[1]]+', '+pct(bestOther[0])+'%).';
+    // Líder global fora do grupo: avisar com honestidade que ela foi
+    // excluída pelo porte, sem esconder o resultado sem recorte.
+    var liderGlobal=order[0];
+    var notaGlobal='';
+    if(liderGlobal[1]!==declaredIdx&&PORTES[liderGlobal[1]]!==porte){
+      notaGlobal=' Sem o recorte de porte, quem lideraria entre as '+LABELS.length+' raças seria '+LABELS[liderGlobal[1]]+' (porte '+PORTE_NOME[PORTES[liderGlobal[1]]]+', '+pct(liderGlobal[0])+'%) — ela saiu da comparação por ser de outro tamanho; se o seu cão não tem o porte típico de '+name+', vale conferir também no modo "Não sei a raça".';
+    }
+    // Selo calibrado: só com liderança GLOBAL no padrão forte medido.
+    var pGlobal=probs[declaredIdx];
+    var segundaGlobal=order[0][1]===declaredIdx?order[1][0]:order[0][0];
+    var razaoGlobal=segundaGlobal>0.0005?pGlobal/segundaGlobal:99;
+    if(order[0][1]===declaredIdx&&pGlobal>=0.6&&razaoGlobal>=2.5){
+      var tier=tierFor(pGlobal);
+      badge.textContent=head+' E não é só dentro do porte: entre todas as '+LABELS.length+' raças, a foto se comporta como as fotos de cães puros de '+name+' nos testes — essa concentração '+tier.forca+', e fotos com padrão de resultado semelhante ('+tier.faixa+', primeira raça pelo menos 2,5× a segunda) tiveram a raça confirmada em '+tier.pct+' dos casos.'+videoNote(meta);
       showProof(tier,' — confirmação da raça declarada'); badge.className='clf-badge ok';
     }else if(rank===1){
-      badge.textContent=head+' A raça declarada venceu, mas sem concentração esmagadora — o resultado é compatível com '+name+', sem o padrão forte típico das fotos de cães puros nos testes. Foto em ângulo ou luz atípicos, idade, tosa e variação dentro da raça podem espalhar o resultado.'+videoNote(meta);
+      badge.textContent=head+' A raça declarada venceu dentro do porte dela, mas sem o padrão forte que, nos testes, praticamente comprova a raça — o resultado é compatível com '+name+', sem concentração esmagadora. Foto em ângulo ou luz atípicos, idade, tosa e variação dentro da raça podem espalhar o resultado.'+notaGlobal+videoNote(meta);
       badge.className='clf-badge warn';
     }else if(rank<=5){
-      badge.textContent=head+' Quem lidera é '+LABELS[order[0][1]]+' ('+pct(order[0][0])+'%), mas '+name+' está entre as cinco mais prováveis. Isso não significa que a declaração esteja errada: pode indicar mistura de raças, variação dentro da raça, semelhança forte com a raça líder ou uma foto atípica (ângulo, luz, idade, tosa). Vale testar outra foto, de perfil e com boa luz.'+videoNote(meta);
+      badge.textContent=head+' Quem lidera no porte é '+LABELS[probsGrupo[0][1]]+' ('+pct(probsGrupo[0][0])+'% do grupo), mas '+name+' está entre as cinco mais prováveis do tamanho dela. Isso não significa que a declaração esteja errada: pode indicar mistura de raças, variação dentro da raça, semelhança forte com a raça líder ou uma foto atípica (ângulo, luz, idade, tosa). Vale testar outra foto, de perfil e com boa luz.'+notaGlobal+videoNote(meta);
       badge.className='clf-badge warn';
     }else{
-      badge.textContent=head+' Nesta foto, os traços combinam bem mais com '+LABELS[order[0][1]]+' ('+pct(order[0][0])+'%) do que com a raça declarada. Isso não prova que a declaração esteja errada — mistura de raças, variação dentro da raça ou foto atípica podem afastar o resultado do padrão típico. Se outras fotos, em boas condições, repetirem esse padrão, vale investigar mistura ou outra raça predominante.'+videoNote(meta);
+      badge.textContent=head+' Nesta foto, mesmo comparando só com cães do mesmo porte, os traços combinam bem mais com '+LABELS[probsGrupo[0][1]]+' ('+pct(probsGrupo[0][0])+'% do grupo) do que com a raça declarada. Isso não prova que a declaração esteja errada — mistura de raças, variação dentro da raça ou foto atípica podem afastar o resultado do padrão típico. Se outras fotos, em boas condições, repetirem esse padrão, vale investigar mistura ou outra raça predominante.'+notaGlobal+videoNote(meta);
       badge.className='clf-badge warn';
     }
   }
