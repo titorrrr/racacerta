@@ -32,7 +32,14 @@
  *       outrosAnimais, alergia, pelo, latido, experiencia, objetivo,
  *       orcamento? } com os valores definidos em PERGUNTAS abaixo
  *       (orcamento é opcional; ausente ou 'pular' = sem pontuação de
- *       custo).
+ *       custo). Perguntas de múltipla escolha (criancas,
+ *       outrosAnimais, alergia, experiencia e objetivo — feedback do
+ *       Thiago em 23/12/2026) chegam como ARRAY de valores; o motor
+ *       também aceita string única nessas perguntas, para respostas
+ *       antigas/testes continuarem válidos. Opções marcadas
+ *       `exclusiva: true` ("Não", "É o primeiro", "Um pouco de tudo")
+ *       desmarcam as demais na interface e são descartadas na
+ *       normalização se vierem junto de outra opção.
  *   - Interface: só roda se existir #rec-app no DOM e lê as raças de
  *     window.RC_RACAS. NENHUMA resposta do formulário sai do
  *     navegador: sem rede, sem cookies, sem localStorage de perfil.
@@ -101,9 +108,10 @@ var PERGUNTAS = [
   {
     id: 'criancas',
     titulo: 'Tem crianças em casa?',
-    ajuda: 'Bebês pedem raça paciente e sem fragilidade extrema.',
+    ajuda: 'Marque todas que se aplicam: pode ter bebê e criança maior ao mesmo tempo. Bebês pedem raça paciente e sem fragilidade extrema.',
+    multipla: true,
     opcoes: [
-      { valor: 'nao', rotulo: 'Não', descricao: 'Só adultos (visitas ocasionais não contam)' },
+      { valor: 'nao', rotulo: 'Não', descricao: 'Só adultos (visitas ocasionais não contam)', exclusiva: true },
       { valor: 'bebes', rotulo: 'Bebês ou crianças bem pequenas', descricao: 'Até uns 4 anos, colo e chão' },
       { valor: 'maiores', rotulo: 'Crianças maiores', descricao: 'Já entendem como tratar um cachorro' }
     ]
@@ -111,9 +119,10 @@ var PERGUNTAS = [
   {
     id: 'outrosAnimais',
     titulo: 'Tem outros animais em casa?',
-    ajuda: 'Instinto de caça alto combina mal com gato e bicho pequeno.',
+    ajuda: 'Marque todas que se aplicam: cachorro, gato e bicho pequeno podem morar juntos. Instinto de caça alto combina mal com gato e bicho pequeno.',
+    multipla: true,
     opcoes: [
-      { valor: 'nao', rotulo: 'Não', descricao: 'Seria o único animal da casa' },
+      { valor: 'nao', rotulo: 'Não', descricao: 'Seria o único animal da casa', exclusiva: true },
       { valor: 'caes', rotulo: 'Outro(s) cachorro(s)', descricao: 'Vai conviver com cão que já mora aí' },
       { valor: 'gatos', rotulo: 'Gato(s)', descricao: 'Precisa respeitar o gato da casa' },
       { valor: 'outros', rotulo: 'Outros bichos', descricao: 'Coelho, ave, roedor e afins' }
@@ -122,11 +131,12 @@ var PERGUNTAS = [
   {
     id: 'alergia',
     titulo: 'Alguém em casa tem alergia a pelo de cachorro?',
-    ajuda: 'Nenhuma raça é 100% hipoalergênica, mas a queda de pelo varia muito.',
+    ajuda: 'Marque todas que se aplicam: pode haver uma pessoa com alergia leve e outra com alergia forte. Nenhuma raça é 100% hipoalergênica, mas a queda de pelo varia muito — e vale a alergia mais forte da casa.',
+    multipla: true,
     opcoes: [
-      { valor: 'nao', rotulo: 'Não', descricao: 'Ninguém espirra por causa de cachorro' },
-      { valor: 'leve', rotulo: 'Alergia leve', descricao: 'Incomoda um pouco, dá para conviver' },
-      { valor: 'forte', rotulo: 'Alergia forte', descricao: 'Pelo solto é problema sério' }
+      { valor: 'nao', rotulo: 'Não', descricao: 'Ninguém espirra por causa de cachorro', exclusiva: true },
+      { valor: 'leve', rotulo: 'Alguém com alergia leve', descricao: 'Incomoda um pouco, dá para conviver' },
+      { valor: 'forte', rotulo: 'Alguém com alergia forte', descricao: 'Pelo solto é problema sério' }
     ]
   },
   {
@@ -151,23 +161,35 @@ var PERGUNTAS = [
   },
   {
     id: 'experiencia',
-    titulo: 'É o seu primeiro cachorro?',
-    ajuda: 'Raça teimosa ou muito independente pede tutor experiente.',
+    titulo: 'Qual é a sua experiência com cachorro?',
+    ajuda: 'Marque todas que se aplicam. Raça teimosa ou muito independente pede tutor experiente — e quem já tem cachorro em casa precisa de raça que conviva bem com ele.',
+    multipla: true,
     opcoes: [
-      { valor: 'primeiro', rotulo: 'É o primeiro', descricao: 'Nunca cuidei de um cachorro meu' },
+      { valor: 'primeiro', rotulo: 'Seria o primeiro', descricao: 'Nunca cuidei de um cachorro meu', exclusiva: true },
       { valor: 'ja-tive', rotulo: 'Já tive cachorro', descricao: 'Conheço o básico da rotina' },
+      { valor: 'tenho-hoje', rotulo: 'Tenho outro(s) cachorro(s) hoje', descricao: 'O novo cão vai conviver com quem já mora aí' },
       { valor: 'experiente', rotulo: 'Sou experiente', descricao: 'Já lidei com raça difícil e adestramento' }
     ]
   },
   {
     id: 'objetivo',
-    titulo: 'O que você mais procura num cachorro?',
-    ajuda: 'Companhia, guarda e esporte pedem temperamentos diferentes.',
+    titulo: 'O que você procura num cachorro?',
+    ajuda: 'Marque todas que se aplicam: companhia, alerta, guarda, trabalho e esporte pedem temperamentos diferentes, e o resultado procura quem equilibra o conjunto — sem fingir que algum cão faz tudo perfeito.',
+    multipla: true,
     opcoes: [
       { valor: 'companhia', rotulo: 'Companhia', descricao: 'Um parceiro grudado no dia a dia' },
-      { valor: 'guarda', rotulo: 'Guarda', descricao: 'Proteger a casa e avisar estranho' },
-      { valor: 'esporte', rotulo: 'Esporte', descricao: 'Parceiro de corrida e aventura' },
-      { valor: 'tudo', rotulo: 'Um pouco de tudo', descricao: 'Companhia, presença e disposição' }
+      { valor: 'familia', rotulo: 'Parceiro da família', descricao: 'Conviver bem com crianças, visitas e a casa cheia' },
+      { valor: 'alerta', rotulo: 'Alerta', descricao: 'Latir e avisar quando alguém chega ou algo muda' },
+      { valor: 'guarda', rotulo: 'Guarda', descricao: 'Proteger a casa e impor respeito a estranho' },
+      { valor: 'trabalho', rotulo: 'Trabalho', descricao: 'Cão com função: tarefas, rotina e comando' },
+      { valor: 'pastoreio', rotulo: 'Pastoreio', descricao: 'Lidar com rebanho ou viver em ambiente rural' },
+      { valor: 'esporte', rotulo: 'Corrida e aventura', descricao: 'Parceiro de corrida, trilha e ar livre' },
+      { valor: 'agility', rotulo: 'Agility e obediência', descricao: 'Treino, truques, esporte canino e competição' },
+      { valor: 'caca', rotulo: 'Caça', descricao: 'Acompanhar em campo, farejar e buscar' },
+      { valor: 'terapia', rotulo: 'Terapia e apoio emocional', descricao: 'Presença calma e sociável (exige seleção e treino próprios)' },
+      { valor: 'exposicao', rotulo: 'Exposição', descricao: 'Pista e apresentação (pedigree e padrão não são medidos aqui)' },
+      { valor: 'criacao', rotulo: 'Criação responsável', descricao: 'Reprodução planejada (saúde e genética exigem exame próprio)' },
+      { valor: 'tudo', rotulo: 'Um pouco de tudo', descricao: 'Companhia, presença e disposição', exclusiva: true }
     ]
   },
   {
@@ -234,6 +256,76 @@ function normBom(v) { return 0.1 + 0.9 * ((v - 1) / 4); }
 function normPouco(v) { return 0.1 + 0.9 * ((5 - v) / 4); }
 
 /* =====================================================================
+ * 2.1 NORMALIZAÇÃO das respostas de múltipla escolha.
+ *
+ *    Perguntas com `multipla: true` aceitam array de valores (o que a
+ *    interface envia) ou string única (respostas antigas e testes).
+ *    normalizarRespostas devolve uma CÓPIA em que toda pergunta
+ *    múltipla vira array sem duplicatas e sem opção exclusiva junto de
+ *    outra ("Não" + "Gato(s)" = só "Gato(s)": a marcação concreta
+ *    vence a negação). As demais perguntas passam intactas. Todo o
+ *    motor abaixo trabalha sobre a cópia normalizada — é isso que
+ *    garante que filtro duro dispare por qualquer item marcado e que
+ *    nenhuma dimensão puna duas vezes pelo mesmo motivo: cada
+ *    dimensão lê o CONJUNTO uma única vez e combina os itens dentro
+ *    da própria nota (ver parciais de crianças, outros animais,
+ *    alergia via pelo, experiência e objetivo).
+ * ===================================================================== */
+function normalizarRespostas(respostas) {
+  var copia = {};
+  Object.keys(respostas || {}).forEach(function (k) { copia[k] = respostas[k]; });
+  PERGUNTAS.forEach(function (p) {
+    if (!p.multipla) return;
+    var bruto = copia[p.id];
+    if (bruto === undefined || bruto === null || bruto === '') { copia[p.id] = []; return; }
+    var lista = Array.isArray(bruto) ? bruto.slice() : [bruto];
+    /* Sem duplicatas, preservando a ordem das opções da pergunta. */
+    lista = p.opcoes.map(function (o) { return o.valor; })
+      .filter(function (v) { return lista.indexOf(v) !== -1; });
+    /* Exclusiva só sobrevive sozinha. */
+    var exclusivas = p.opcoes.filter(function (o) { return o.exclusiva; })
+      .map(function (o) { return o.valor; });
+    if (lista.length > 1) {
+      lista = lista.filter(function (v) { return exclusivas.indexOf(v) === -1; });
+    }
+    copia[p.id] = lista;
+  });
+  /* "Tenho outro(s) cachorro(s) hoje" (pergunta 9) também é fato de
+     convivência: mesmo se a pergunta 5 vier "Não" ou vazia, o cão
+     novo vai morar com outro cão, então a dimensão de outros animais
+     precisa enxergar 'caes'. A marcação da 9 vence a negação da 5. */
+  if (copia.experiencia.indexOf('tenho-hoje') !== -1 &&
+      copia.outrosAnimais.indexOf('caes') === -1) {
+    copia.outrosAnimais = copia.outrosAnimais
+      .filter(function (v) { return v !== 'nao'; })
+      .concat(['caes']);
+  }
+  return copia;
+}
+/* Atalhos de leitura do conjunto normalizado. */
+function tem(respostas, id, valor) {
+  var v = respostas[id];
+  return Array.isArray(v) ? v.indexOf(valor) !== -1 : v === valor;
+}
+/* Alergia efetiva da casa: a mais forte marcada. Marcar leve + forte
+   (pessoas diferentes) NÃO soma penalidade: vale só a forte. */
+function alergiaEfetiva(respostas) {
+  if (tem(respostas, 'alergia', 'forte')) return 'forte';
+  if (tem(respostas, 'alergia', 'leve')) return 'leve';
+  return 'nao';
+}
+/* Nível de experiência efetivo: o maior marcado. "Tenho cachorro
+   hoje" conta como 'ja-tive' (rotina conhecida), não como
+   'experiente' — conviver com um cão não prova lidar com raça
+   difícil. */
+function experienciaEfetiva(respostas) {
+  if (tem(respostas, 'experiencia', 'experiente')) return 'experiente';
+  if (tem(respostas, 'experiencia', 'ja-tive') ||
+      tem(respostas, 'experiencia', 'tenho-hoje')) return 'ja-tive';
+  return 'primeiro';
+}
+
+/* =====================================================================
  * 3. HARD FILTERS (desenho, seção 7.1) — eliminação com motivo em
  *    português. Devolve a lista de motivos (vazia = raça sobrevive).
  *    Uma raça pode acumular mais de um motivo; mostramos todos.
@@ -244,7 +336,8 @@ function normPouco(v) { return 0.1 + 0.9 * ((5 - v) / 4); }
  *    na casa dela. As demais regras (alergia, latido etc.) valem pela
  *    característica típica registrada na ficha.
  * ===================================================================== */
-function motivosEliminacao(raca, respostas) {
+function motivosEliminacao(raca, respostasBrutas) {
+  var respostas = normalizarRespostas(respostasBrutas);
   var motivos = [];
 
   /* Apartamento pequeno × porte grande/gigante ou energia máxima:
@@ -259,7 +352,7 @@ function motivosEliminacao(raca, respostas) {
   }
 
   /* Alergia forte × queda de pelo alta: saúde de quem mora na casa. */
-  if (respostas.alergia === 'forte' && raca.peloQueda >= 4) {
+  if (alergiaEfetiva(respostas) === 'forte' && raca.peloQueda >= 4) {
     motivos.push('Solta muito pelo, e há alergia forte em casa.');
   }
 
@@ -270,7 +363,7 @@ function motivosEliminacao(raca, respostas) {
      NÃO é eliminada só pelo tamanho — entra no ranking, com a
      atenção de fragilidade no card. Já tolerância 1 elimina em
      qualquer porte: bebê não entende limite e a raça não tolera. */
-  if (respostas.criancas === 'bebes') {
+  if (tem(respostas, 'criancas', 'bebes')) {
     if (raca.criancas <= 1) {
       motivos.push('Tolerância muito baixa a crianças, e há bebê em casa.');
     } else if (raca.porte === 'mini' && raca.criancas <= 2) {
@@ -343,10 +436,14 @@ function parcialSolidao(raca, r) { return NOTA_SOLIDAO[r.solidao][raca.solidao];
    miniatura que sobreviveu ao filtro ainda perde um pouco pela
    fragilidade física (pisão, queda do colo) — atenção, não veto. */
 function parcialCriancas(raca, r) {
-  if (r.criancas === 'nao') return null;
+  var bebes = tem(r, 'criancas', 'bebes');
+  var maiores = tem(r, 'criancas', 'maiores');
+  if (!bebes && !maiores) return null;
+  /* Bebê + criança maior: manda o critério mais exigente (bebê).
+     A nota é uma só — marcar os dois não pune duas vezes. */
   var nota = normBom(raca.criancas);
-  if (r.criancas === 'bebes' && raca.porte === 'mini') nota *= 0.90;
-  if (r.criancas === 'bebes' && (raca.porte === 'gigante')) nota *= 0.92;
+  if (bebes && raca.porte === 'mini') nota *= 0.90;
+  if (bebes && raca.porte === 'gigante') nota *= 0.92;
   return clamp01(nota);
 }
 
@@ -354,13 +451,24 @@ function parcialCriancas(raca, r) {
    tolerância a gatos com instinto de caça baixo; bicho pequeno é
    quase só instinto de caça (presa em potencial). */
 function parcialOutrosAnimais(raca, r) {
-  if (r.outrosAnimais === 'nao') return null;
-  if (r.outrosAnimais === 'caes') return normBom(raca.caes);
-  if (r.outrosAnimais === 'gatos') {
-    return clamp01(0.7 * normBom(raca.gatos) + 0.3 * normPouco(raca.caca));
+  var subnotas = [];
+  if (tem(r, 'outrosAnimais', 'caes')) subnotas.push(normBom(raca.caes));
+  if (tem(r, 'outrosAnimais', 'gatos')) {
+    subnotas.push(clamp01(0.7 * normBom(raca.gatos) + 0.3 * normPouco(raca.caca)));
   }
-  /* 'outros' */
-  return clamp01(0.7 * normPouco(raca.caca) + 0.3 * normBom(raca.gatos));
+  if (tem(r, 'outrosAnimais', 'outros')) {
+    subnotas.push(clamp01(0.7 * normPouco(raca.caca) + 0.3 * normBom(raca.gatos)));
+  }
+  if (subnotas.length === 0) return null;
+  if (subnotas.length === 1) return subnotas[0];
+  /* Vários animais: a convivência é tão boa quanto o elo mais fraco,
+     mas sem somar punições — média inclinada ao mínimo, dentro do
+     mesmo peso da dimensão. Gato + bicho pequeno compartilham o
+     instinto de caça nas subnotas e mesmo assim a dimensão conta
+     uma vez só no score. */
+  var media = subnotas.reduce(function (a, b) { return a + b; }, 0) / subnotas.length;
+  var minima = Math.min.apply(null, subnotas);
+  return clamp01(0.4 * media + 0.6 * minima);
 }
 
 /* Pelo: carga de manutenção = média de queda de pelo e escovação.
@@ -374,8 +482,9 @@ function parcialPelo(raca, r) {
   if (r.pelo === 'praticidade') nota = 1 - 0.22 * (carga - 1);      /* carga 5 → 0,12 */
   else if (r.pelo === 'normal') nota = 1 - 0.12 * (carga - 1);      /* carga 5 → 0,52 */
   else nota = carga <= 1.5 ? 0.85 : (carga >= 4.5 ? 0.95 : 1.00);   /* adoro-cuidar */
-  if (r.alergia === 'leve') nota *= 1 - 0.12 * (raca.peloQueda - 1);
-  if (r.alergia === 'forte') nota *= 1 - 0.25 * (raca.peloQueda - 1);
+  var alergia = alergiaEfetiva(r);
+  if (alergia === 'leve') nota *= 1 - 0.12 * (raca.peloQueda - 1);
+  if (alergia === 'forte') nota *= 1 - 0.25 * (raca.peloQueda - 1);
   return clamp01(nota);
 }
 
@@ -396,24 +505,70 @@ var NOTA_EXPERIENCIA = {
   'ja-tive':     { 1: 0.50, 2: 0.70, 3: 0.90, 4: 1.00, 5: 1.00 },
   'experiente':  { 1: 0.85, 2: 0.90, 3: 0.95, 4: 1.00, 5: 1.00 }
 };
-function parcialExperiencia(raca, r) { return NOTA_EXPERIENCIA[r.experiencia][raca.treino]; }
+function parcialExperiencia(raca, r) { return NOTA_EXPERIENCIA[experienciaEfetiva(r)][raca.treino]; }
 
-/* Objetivo: companhia valoriza sociabilidade e guarda baixa (cão
-   grudado, não sentinela); guarda combina instinto com presença
-   física do porte; esporte é energia com um toque de calor;
-   'tudo' é a média das três leituras (equilíbrio, sem extremo). */
-function parcialObjetivo(raca, r) {
-  var companhia = clamp01(
-    0.55 * normBom((raca.criancas + raca.caes) / 2) +
-    0.45 * (1 - 0.15 * (raca.guarda - 1))
-  );
+/* Objetivo (pergunta 10, múltipla escolha ampliada em 23/12/2026):
+   cada função desejada tem uma leitura própria a partir das
+   características que a ficha JÁ tem (guarda, caça, energia, treino,
+   sociabilidade, latido, escovação) — nenhuma nota nova foi inventada
+   nas fichas. Limites honestos: exposição e criação responsável não
+   são medidos pela ficha (pedigree, padrão, saúde e genética não
+   estão nela); a nota dessas duas opções reflete só manejo, treino e
+   temperamento estável, e o texto do card diz isso. Terapia idem:
+   presença calma e sociável, sem prometer cão de assistência.
+   Marcar várias funções combina as leituras com inclinação ao elo
+   mais fraco (quem quer companhia E guarda precisa das duas), dentro
+   do mesmo peso da dimensão — não é soma de punições. */
+var ROTULO_OBJETIVO = {
+  companhia: 'companhia', familia: 'parceiro da família', alerta: 'alerta',
+  guarda: 'guarda', trabalho: 'trabalho', pastoreio: 'pastoreio',
+  esporte: 'corrida e aventura', agility: 'agility e obediência',
+  caca: 'caça', terapia: 'terapia e apoio emocional',
+  exposicao: 'exposição', criacao: 'criação responsável',
+  tudo: 'um pouco de tudo'
+};
+function notasObjetivo(raca) {
   var presencaPorte = { mini: 0.60, pequeno: 0.80, medio: 0.95, grande: 1.00, gigante: 1.00, variavel: 0.90 }[raca.porte];
+  var sociavel = normBom((raca.criancas + raca.caes) / 2);
+  var companhia = clamp01(0.55 * sociavel + 0.45 * (1 - 0.15 * (raca.guarda - 1)));
   var guarda = clamp01(normBom(raca.guarda) * presencaPorte);
   var esporte = clamp01(0.85 * NOTA_ENERGIA['esportista'][raca.energia] + 0.15 * normBom(raca.calor));
-  if (r.objetivo === 'companhia') return companhia;
-  if (r.objetivo === 'guarda') return guarda;
-  if (r.objetivo === 'esporte') return esporte;
-  return clamp01((companhia + guarda + esporte) / 3); /* 'tudo' */
+  /* Energia "de função": trabalho/pastoreio/agility/caça pedem fôlego
+     sem exigir o extremo do corredor; terapia pede o contrário. */
+  var energiaFuncao = { 1: 0.20, 2: 0.50, 3: 0.80, 4: 1.00, 5: 0.95 }[raca.energia];
+  /* Pastoreio/agility/caça pedem fôlego de verdade: energia 3 é
+     pouco, não "quase lá". E latido/caça usam escala direta (sem o
+     piso de normBom) para a função marcada diferenciar de verdade,
+     mesmo com o peso moderado da dimensão objetivo. */
+  var energiaIntensa = { 1: 0.05, 2: 0.25, 3: 0.55, 4: 0.90, 5: 1.00 }[raca.energia];
+  var latidoDireto = 0.05 + 0.90 * ((raca.latido - 1) / 4);
+  var cacaDireta = 0.05 + 0.90 * ((raca.caca - 1) / 4);
+  var energiaCalma = { 1: 1.00, 2: 1.00, 3: 0.80, 4: 0.45, 5: 0.20 }[raca.energia];
+  return {
+    companhia: companhia,
+    familia: clamp01(0.65 * normBom(raca.criancas) + 0.35 * sociavel),
+    alerta: clamp01(0.65 * latidoDireto + 0.35 * normBom(raca.guarda)),
+    guarda: guarda,
+    trabalho: clamp01(0.45 * normBom(raca.treino) + 0.35 * energiaFuncao + 0.20 * normBom(raca.guarda)),
+    pastoreio: clamp01(0.40 * normBom(raca.treino) + 0.35 * energiaIntensa + 0.25 * cacaDireta),
+    esporte: esporte,
+    agility: clamp01(0.55 * normBom(raca.treino) + 0.45 * energiaIntensa),
+    caca: clamp01(0.70 * cacaDireta + 0.30 * energiaIntensa),
+    terapia: clamp01(0.40 * sociavel + 0.30 * energiaCalma + 0.30 * normPouco(raca.latido)),
+    exposicao: clamp01(0.45 * normBom(raca.treino) + 0.35 * normBom(raca.escovacao) + 0.20 * sociavel),
+    criacao: clamp01(0.50 * sociavel + 0.50 * normBom(raca.treino)),
+    tudo: clamp01((companhia + guarda + esporte) / 3)
+  };
+}
+function parcialObjetivo(raca, r) {
+  var notas = notasObjetivo(raca);
+  var marcados = (Array.isArray(r.objetivo) ? r.objetivo : [r.objetivo])
+    .filter(function (v) { return notas[v] !== undefined; });
+  if (marcados.length === 0) return null;
+  if (marcados.length === 1) return notas[marcados[0]];
+  var valores = marcados.map(function (v) { return notas[v]; });
+  var media = valores.reduce(function (a, b) { return a + b; }, 0) / valores.length;
+  return clamp01(0.5 * media + 0.5 * Math.min.apply(null, valores));
 }
 
 /* Custo × orçamento: só entra se a pessoa respondeu (não 'pular').
@@ -500,22 +655,36 @@ var TEXTOS = {
     }
   },
   criancas: {
-    pro: function () { return 'Paciente e sociável com crianças.'; },
+    pro: function (raca, r) {
+      if (tem(r, 'criancas', 'bebes') && tem(r, 'criancas', 'maiores')) {
+        return 'Paciente e sociável com crianças, do bebê à criança maior.';
+      }
+      return 'Paciente e sociável com crianças.';
+    },
     atencao: function (raca, r) {
-      if (raca.porte === 'mini' && r.criancas === 'bebes') return 'É miniatura e frágil: bebê precisa de supervisão para não machucar o cão sem querer.';
+      if (raca.porte === 'mini' && tem(r, 'criancas', 'bebes')) return 'É miniatura e frágil: bebê precisa de supervisão para não machucar o cão sem querer.';
       if (raca.criancas <= 2) return 'Pouca paciência com criança: convivência pede supervisão e limites claros.';
       return 'Como todo cão, convivência com criança pede supervisão de adulto.';
     }
   },
   outrosAnimais: {
     pro: function (raca, r) {
-      if (r.outrosAnimais === 'caes') return 'Costuma se dar bem com outros cachorros.';
-      if (r.outrosAnimais === 'gatos') return 'Tende a respeitar gatos da casa, com apresentação cuidadosa.';
-      return 'Instinto de caça baixo: convive melhor com bichos pequenos.';
+      var partes = [];
+      if (tem(r, 'outrosAnimais', 'caes')) partes.push('costuma se dar bem com outros cachorros');
+      if (tem(r, 'outrosAnimais', 'gatos')) partes.push('tende a respeitar gatos da casa');
+      if (tem(r, 'outrosAnimais', 'outros')) partes.push('tem instinto de caça baixo para bichos pequenos');
+      if (partes.length === 0) return 'Convive bem com outros animais.';
+      var texto = partes.join(', ');
+      return texto.charAt(0).toUpperCase() + texto.slice(1) + ', com apresentação cuidadosa.';
     },
     atencao: function (raca, r) {
-      if (raca.caca >= 4 && r.outrosAnimais !== 'caes') return 'Instinto de caça alto: bicho pequeno pode virar presa aos olhos dele.';
-      if (r.outrosAnimais === 'caes' && raca.caes <= 2) return 'Nem sempre aceita outro cachorro: apresentação lenta e supervisionada.';
+      var temPresa = tem(r, 'outrosAnimais', 'gatos') || tem(r, 'outrosAnimais', 'outros');
+      if (raca.caca >= 4 && temPresa) return 'Instinto de caça alto: gato e bicho pequeno podem virar presa aos olhos dele.';
+      if (tem(r, 'outrosAnimais', 'caes') && raca.caes <= 2) {
+        return tem(r, 'experiencia', 'tenho-hoje')
+          ? 'Nem sempre aceita outro cachorro: com o cão que você já tem, apresentação lenta e supervisionada é essencial.'
+          : 'Nem sempre aceita outro cachorro: apresentação lenta e supervisionada.';
+      }
       return 'Apresentação a outro animal deve ser gradual, nunca de uma vez.';
     }
   },
@@ -542,25 +711,49 @@ var TEXTOS = {
     }
   },
   experiencia: {
-    pro: function (raca) {
+    pro: function (raca, r) {
       if (raca.treino >= 4) return 'Aprende fácil: bom para quem está começando.';
+      if (tem(r, 'experiencia', 'tenho-hoje')) return 'Você já vive a rotina de ter cachorro: o treino dele é administrável.';
       return 'Com a sua experiência, o treino dele é administrável.';
     },
-    atencao: function (raca) {
+    atencao: function (raca, r) {
       if (raca.treino <= 2) return 'Teimoso ou independente no treino: pede paciência, constância e reforço positivo.';
+      if (tem(r, 'experiencia', 'tenho-hoje')) return 'Com outro cão em casa, treine também separado: cada um precisa da sua rotina e atenção.';
       return 'Educação básica desde filhote (ou desde a adoção) evita problema depois.';
     }
   },
   objetivo: {
     pro: function (raca, r) {
-      if (r.objetivo === 'guarda') return 'Instinto de guarda presente: avisa e impõe respeito.';
-      if (r.objetivo === 'esporte') return 'Perfil de parceiro de esporte e aventura.';
-      if (r.objetivo === 'tudo') return 'Equilibrado: companhia, presença e disposição no mesmo cão.';
-      return 'Perfil de companhia: gosta de estar junto no dia a dia.';
+      var notas = notasObjetivo(raca);
+      var marcados = (Array.isArray(r.objetivo) ? r.objetivo : [r.objetivo])
+        .filter(function (v) { return notas[v] !== undefined; });
+      var fortes = marcados.filter(function (v) { return notas[v] >= 0.70; })
+        .map(function (v) { return ROTULO_OBJETIVO[v]; });
+      if (fortes.length) {
+        return 'Combina com o que você procura: ' + fortes.join(', ') + '.';
+      }
+      return 'Perfil próximo do que você procura num cachorro.';
     },
     atencao: function (raca, r) {
-      if (r.objetivo === 'guarda' && raca.guarda <= 2) return 'Não é cão de guarda: tende a receber estranho como visita.';
-      if (r.objetivo === 'companhia' && raca.guarda >= 4) return 'Tem lado sentinela forte: socialização cedo para não estranhar visita.';
+      var notas = notasObjetivo(raca);
+      var marcados = (Array.isArray(r.objetivo) ? r.objetivo : [r.objetivo])
+        .filter(function (v) { return notas[v] !== undefined; });
+      /* Ressalvas que a ficha não mede vêm primeiro: são o limite
+         honesto da indicação, não defeito da raça. */
+      if (marcados.indexOf('criacao') !== -1) {
+        return 'Criação responsável não se decide por esta ficha: exige exames de saúde, genética, pedigree e acompanhamento veterinário.';
+      }
+      if (marcados.indexOf('exposicao') !== -1) {
+        return 'Exposição não se decide por esta ficha: pedigree, padrão da raça e linhagem precisam de avaliação própria.';
+      }
+      if (marcados.indexOf('terapia') !== -1 && notas.terapia >= 0.70) {
+        return 'Para terapia, temperamento calmo ajuda, mas seleção individual e treino profissional são indispensáveis.';
+      }
+      var fracos = marcados.filter(function (v) { return notas[v] <= 0.45; })
+        .map(function (v) { return ROTULO_OBJETIVO[v]; });
+      if (fracos.length) {
+        return 'Não é o forte dele: ' + fracos.join(', ') + '.';
+      }
       return 'Nenhum cão faz tudo perfeito; o temperamento individual também conta.';
     }
   },
@@ -623,12 +816,21 @@ function validarRespostas(respostas) {
   }
   PERGUNTAS.forEach(function (p) {
     var v = respostas[p.id];
-    if (v === undefined || v === null || v === '') {
+    if (v === undefined || v === null || v === '' ||
+        (Array.isArray(v) && v.length === 0)) {
       if (p.id === 'orcamento') return; /* única opcional */
       throw new TypeError('recomendador: falta a resposta de "' + p.id + '".');
     }
-    var ok = p.opcoes.some(function (o) { return o.valor === v; });
-    if (!ok) throw new TypeError('recomendador: valor inválido para "' + p.id + '": ' + v);
+    /* Múltipla escolha: array de valores (string única também vale,
+       por compatibilidade). Escolha única: só string. */
+    var valores = Array.isArray(v) ? v : [v];
+    if (!p.multipla && Array.isArray(v)) {
+      throw new TypeError('recomendador: "' + p.id + '" é de escolha única, não array.');
+    }
+    valores.forEach(function (valor) {
+      var ok = p.opcoes.some(function (o) { return o.valor === valor; });
+      if (!ok) throw new TypeError('recomendador: valor inválido para "' + p.id + '": ' + valor);
+    });
   });
 }
 
@@ -636,7 +838,8 @@ function validarRespostas(respostas) {
    aplicáveis. Raça eliminada também recebe score (para a seção
    "ver mesmo assim" mostrar o tamanho da incompatibilidade), mas
    nunca entra no ranking. */
-function avaliarRaca(raca, respostas) {
+function avaliarRaca(raca, respostasBrutas) {
+  var respostas = normalizarRespostas(respostasBrutas);
   var motivos = motivosEliminacao(raca, respostas);
   var parciais = {};
   var somaPonderada = 0, somaPesos = 0;
@@ -710,8 +913,10 @@ function recomendar(racas, respostas) {
  *    Se window.gtag não existir (bloqueador, file://, teste), nada
  *    acontece — a ferramenta funciona igual.
  *
- *    Acessibilidade: opções são radios de verdade (teclado nativo,
- *    setas entre opções), barra de progresso e de compatibilidade com
+ *    Acessibilidade: opções são radios/checkboxes de verdade (teclado
+ *    nativo; múltipla escolha usa checkbox com "marque todas que se
+ *    aplicam" e opção exclusiva desmarcando as demais), barra de
+ *    progresso e de compatibilidade com
  *    role=progressbar, foco movido para o título a cada passo, foco
  *    visível no CSS e prefers-reduced-motion respeitado lá também.
  *    Decisão de UX: selecionar NÃO avança sozinho (seta do teclado
@@ -802,27 +1007,54 @@ function iniciarInterface() {
     caixa.appendChild(titulo);
     if (pergunta.ajuda) caixa.appendChild(el('p', 'rec-pergunta-ajuda', pergunta.ajuda));
 
-    /* Radios de verdade dentro de fieldset/legend: leitor de tela e
-       teclado funcionam sem truque. O legend repete o título para o
-       grupo fazer sentido fora de contexto visual. */
+    /* Radios/checkboxes de verdade dentro de fieldset/legend: leitor
+       de tela e teclado funcionam sem truque. O legend repete o
+       título para o grupo fazer sentido fora de contexto visual.
+       Pergunta múltipla: checkbox, estado como array de valores e
+       opção exclusiva ("Não", "Seria o primeiro", "Um pouco de
+       tudo") desmarcando as demais — e vice-versa. */
+    if (pergunta.multipla) {
+      caixa.appendChild(el('p', 'rec-multipla-dica',
+        'Múltipla escolha: marque todas as opções que se aplicam.'));
+    }
     var grupo = el('fieldset', 'rec-opcoes');
-    var legenda = el('legend', 'rec-sr-only', pergunta.titulo);
+    var legenda = el('legend', 'rec-sr-only',
+      pergunta.titulo + (pergunta.multipla ? ' (marque todas que se aplicam)' : ''));
     grupo.appendChild(legenda);
+    var entradas = [];
     pergunta.opcoes.forEach(function (opcao) {
       var rotulo = el('label', 'rec-opcao');
-      var radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'rec-' + pergunta.id;
-      radio.value = opcao.valor;
-      radio.checked = estado.respostas[pergunta.id] === opcao.valor;
-      radio.addEventListener('change', function () {
-        estado.respostas[pergunta.id] = opcao.valor;
+      var entrada = document.createElement('input');
+      entrada.type = pergunta.multipla ? 'checkbox' : 'radio';
+      entrada.name = 'rec-' + pergunta.id;
+      entrada.value = opcao.valor;
+      var atual = estado.respostas[pergunta.id];
+      entrada.checked = Array.isArray(atual)
+        ? atual.indexOf(opcao.valor) !== -1
+        : atual === opcao.valor;
+      entrada.addEventListener('change', function () {
+        if (!pergunta.multipla) {
+          estado.respostas[pergunta.id] = opcao.valor;
+        } else {
+          if (entrada.checked && opcao.exclusiva) {
+            entradas.forEach(function (e) { if (e !== entrada) e.checked = false; });
+          } else if (entrada.checked) {
+            entradas.forEach(function (e) {
+              var outra = pergunta.opcoes.filter(function (o) { return o.valor === e.value; })[0];
+              if (outra && outra.exclusiva) e.checked = false;
+            });
+          }
+          estado.respostas[pergunta.id] = entradas
+            .filter(function (e) { return e.checked; })
+            .map(function (e) { return e.value; });
+        }
         atualizarContinuar();
       });
+      entradas.push(entrada);
       var textos = el('span', 'rec-opcao-textos');
       textos.appendChild(el('b', null, opcao.rotulo));
       if (opcao.descricao) textos.appendChild(el('span', 'rec-opcao-desc', opcao.descricao));
-      rotulo.appendChild(radio);
+      rotulo.appendChild(entrada);
       rotulo.appendChild(textos);
       grupo.appendChild(rotulo);
     });
@@ -849,8 +1081,11 @@ function iniciarInterface() {
     focarTitulo(titulo);
 
     function atualizarContinuar() {
-      /* Orçamento é opcional: sem seleção vale como 'pular'. */
-      continuar.disabled = !(estado.respostas[pergunta.id] || pergunta.id === 'orcamento');
+      /* Orçamento é opcional: sem seleção vale como 'pular'.
+         Múltipla escolha exige ao menos uma opção marcada. */
+      var v = estado.respostas[pergunta.id];
+      var respondido = Array.isArray(v) ? v.length > 0 : !!v;
+      continuar.disabled = !(respondido || pergunta.id === 'orcamento');
     }
     function avancar() {
       if (pergunta.id === 'orcamento' && !estado.respostas.orcamento) {
@@ -1113,6 +1348,7 @@ var RCRecomendador = {
   PESOS: PESOS,
   MARGEM_EMPATE_TECNICO: MARGEM_EMPATE_TECNICO,
   rotuloCompatibilidade: rotuloCompatibilidade,
+  normalizarRespostas: normalizarRespostas,
   motivosEliminacao: motivosEliminacao,
   avaliarRaca: avaliarRaca,
   recomendar: recomendar
