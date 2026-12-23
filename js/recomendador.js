@@ -3,10 +3,12 @@
  * na minha casa?" (motor de pontuação + interface).
  *
  * Propósito
- *   A partir de 15 respostas sobre moradia, rotina e preferências
- *   (14 + orçamento opcional; segundo feedback do Thiago em
+ *   A partir de 16 respostas sobre moradia, rotina e preferências
+ *   (15 + orçamento opcional; segundo feedback do Thiago em
  *   23/12/2026 acrescentou porte preferido, dentro/fora de casa,
- *   adestramento e aparência, e deu granularidade à moradia),
+ *   adestramento e aparência, e deu granularidade à moradia; o
+ *   feedback seguinte, no mesmo dia — "TEMPERATURA da cidade onde
+ *   mora!" — acrescentou o clima da cidade),
  *   ordenar as raças da base por compatibilidade com o que a pessoa
  *   respondeu, explicando em português de leigo por que cada raça
  *   entrou (pontos a favor), onde ela perde pontos (atenções) e quais
@@ -23,10 +25,11 @@
  *         porte: 'mini'|'pequeno'|'medio'|'grande'|'gigante'|'variavel',
  *         pesoKg: [min, max], alturaCm: [min, max],
  *         energia, peloQueda, escovacao, latido, solidao, criancas,
- *         caes, gatos, treino, guarda, caca, custo, calor
- *           (todos 1–5; solidao/criancas/caes/gatos/treino/calor:
+ *         caes, gatos, treino, guarda, caca, custo, calor, frio
+ *           (todos 1–5; solidao/criancas/caes/gatos/treino/calor/frio:
  *            5 = bom, tolera bem; energia/peloQueda/escovacao/latido/
- *            guarda/caca/custo: 5 = muito),
+ *            guarda/caca/custo: 5 = muito; calor e frio são síntese
+ *            editorial registrada na metodologia de racas.json),
  *         aparencia: ['lobo'|'focinho-curto'|'pelo-longo'|'pelo-curto'|
  *           'orelhas-em-pe'|'visual-fofo'] (curadoria visual editorial,
  *           registrada na metodologia de racas.json; SRD = []),
@@ -34,7 +37,7 @@
  *         presenca: { nivel: 1|2|3, texto, fonte, data },
  *         fontes: [{ rotulo, url? }], estimativas: [...],
  *         foto: { src, autor, licenca, fonteUrl } | null }
- *   - Respostas: { moradia, portePreferido, dentroFora, solidao,
+ *   - Respostas: { moradia, clima, portePreferido, dentroFora, solidao,
  *       exercicio, criancas, outrosAnimais, alergia, pelo, latido,
  *       experiencia, adestramento, objetivo, aparencia, orcamento? }
  *       com os valores definidos em PERGUNTAS abaixo (orcamento é
@@ -101,6 +104,25 @@ var PERGUNTAS = [
       { valor: 'casa-quintal-pequeno', rotulo: 'Casa com quintal pequeno', descricao: 'Área externa modesta: tomar sol e fazer as necessidades, sem correr' },
       { valor: 'casa-quintal-grande', rotulo: 'Casa com quintal grande', descricao: 'Espaço externo de verdade para correr e brincar' },
       { valor: 'chacara-sitio-fazenda', rotulo: 'Chácara, sítio ou fazenda', descricao: 'Área rural ampla, com ou sem outros animais de criação' }
+    ]
+  },
+  {
+    /* Clima da cidade (feedback do Thiago em 23/12/2026: "TEMPERATURA
+       da cidade onde mora!"). Sem esta pergunta, o motor tratava o
+       Brasil inteiro como um clima só: Samoieda em Manaus e Chihuahua
+       na serra gaúcha recebiam o mesmo bônus leve de calor. As faixas
+       são em linguagem de leigo, com cidades de referência — ninguém
+       precisa saber graus para responder. A pontuação cruza o clima
+       com a tolerância a calor E a frio da ficha e com dentro/fora
+       (ver parcialClima e o filtro duro em motivosEliminacao). */
+    id: 'clima',
+    titulo: 'Como é o clima da cidade onde você mora?',
+    ajuda: 'Pense no ano inteiro, não só hoje. Calor e frio pesam de verdade: pelo denso em cidade quente e pelo curto em cidade fria cobram preço do cachorro.',
+    opcoes: [
+      { valor: 'muito-quente', rotulo: 'Muito quente o ano todo', descricao: 'Calor forte quase sempre, inverno quase não existe — tipo Manaus, Belém, Fortaleza, Cuiabá' },
+      { valor: 'quente', rotulo: 'Quente, com inverno ameno', descricao: 'Verão bem quente e inverno curto e leve — tipo Rio de Janeiro, Goiânia, Vitória, Campo Grande' },
+      { valor: 'ameno', rotulo: 'Ameno, com estações marcadas', descricao: 'Verão moderado e inverno de verdade, sem exagero — tipo São Paulo, Belo Horizonte, Brasília, Florianópolis' },
+      { valor: 'frio', rotulo: 'Frio, com geada', descricao: 'Inverno frio, geada e até neve de vez em quando — tipo Curitiba, Gramado e a serra gaúcha, Campos do Jordão, São Joaquim' }
     ]
   },
   {
@@ -298,13 +320,15 @@ var PERGUNTAS = [
  *    ninguém perde ponto por uma característica que não vive.
  *
  *    Rotina e espaço pesam mais (energia, espaço, solidão = 44 de
- *    ~136): é o que decide se o cão cabe na vida real da pessoa.
+ *    ~146): é o que decide se o cão cabe na vida real da pessoa.
  *    Preferência declarada (porte, aparência) ordena com peso
- *    moderado, sem atropelar rotina e bem-estar. Calor é bônus leve
- *    (3): relevante no Brasil, mas administrável com sombra, água e
- *    horário de passeio — e a exposição de verdade já entra na
- *    dimensão dentro/fora. Os valores são relativos, não
- *    percentuais — a renormalização cuida da escala.
+ *    moderado, sem atropelar rotina e bem-estar. Clima pesa 8 (era
+ *    bônus leve de 3 quando não havia pergunta de temperatura): com
+ *    a cidade declarada, tolerância a calor/frio × exposição
+ *    dentro/fora é bem-estar, não detalhe — mas continua abaixo de
+ *    rotina e espaço, porque sombra, água, abrigo e horário de
+ *    passeio administram parte do problema. Os valores são
+ *    relativos, não percentuais — a renormalização cuida da escala.
  * ===================================================================== */
 var PESOS = {
   espaco: 14,        // porte × moradia (contexto, não prisão)
@@ -321,7 +345,7 @@ var PESOS = {
   objetivo: 10,      // guarda/energia/companhia × o que a pessoa procura
   aparencia: 8,      // visual da raça × preferência estética declarada
   custo: 6,          // custo mensal × orçamento (só se respondido)
-  calor: 3           // adaptação ao calor (bônus leve no Brasil)
+  clima: 8           // clima da cidade × tolerância a calor/frio × dentro/fora
 };
 
 /* Diferença até aqui (pontos) em relação ao líder é empate técnico:
@@ -376,6 +400,10 @@ function normalizarRespostas(respostas) {
   /* Perguntas novas são opcionais para respostas antigas/testes:
      ausência vira o padrão neutro de cada uma, sem inventar
      preferência que a pessoa não declarou. */
+  /* Sem clima declarado (resposta anterior à pergunta), assume-se
+     'quente': é o Brasil majoritário e preserva o comportamento que
+     o filtro duro de calor tinha antes da pergunta existir. */
+  if (!copia.clima) copia.clima = 'quente';
   if (!copia.portePreferido) copia.portePreferido = ['sem-preferencia'];
   if (!copia.dentroFora) copia.dentroFora = 'ambos';
   if (!copia.adestramento) copia.adestramento = 'basico';
@@ -464,12 +492,23 @@ function motivosEliminacao(raca, respostasBrutas) {
     }
   }
 
-  /* Cão de fora × intolerância extrema ao calor: no Brasil, raça que
-     não tolera calor (nota 1 — em geral focinho curto e/ou pelo
-     denso) vivendo fora de casa é risco de superaquecimento, não
-     preferência. Dentro ou dentro-e-fora, ela sobrevive com atenção. */
-  if (respostas.dentroFora === 'fora' && raca.calor <= 1) {
-    motivos.push('Não tolera calor e viveria fora de casa: risco real de superaquecimento no clima brasileiro.');
+  /* Cão de fora × intolerância extrema ao calor × cidade quente:
+     raça que não tolera calor (nota 1 — em geral focinho curto e/ou
+     pelo denso) vivendo fora de casa em cidade quente ou muito
+     quente é risco de superaquecimento, não preferência. Com a
+     pergunta de clima (23/12/2026), o filtro ficou preciso: a mesma
+     raça fora de casa em cidade amena ou fria (Samoieda na serra)
+     NÃO é eliminada — pontua pelo clima e recebe atenção se caber.
+     Dentro ou dentro-e-fora em cidade quente, ela sobrevive com
+     penalidade forte e atenção forçada no card, sem veto: sombra,
+     água, ambiente ventilado e passeio fora do pico administram,
+     embora ar-condicionado não seja premissa. Não há filtro duro
+     simétrico para frio: geada com abrigo seco e protegido é
+     administrável de um jeito que superaquecimento não é — frio
+     penaliza e avisa, não elimina. */
+  if (respostas.dentroFora === 'fora' && raca.calor <= 1 &&
+      (respostas.clima === 'quente' || respostas.clima === 'muito-quente')) {
+    motivos.push('Não tolera calor e viveria fora de casa em cidade quente: risco real de superaquecimento.');
   }
 
   /* Guarda máxima × primeiro cachorro sem adestramento: segurança
@@ -822,9 +861,43 @@ function parcialCusto(raca, r) {
   return NOTA_CUSTO[r.orcamento][raca.custo];
 }
 
-/* Calor: bônus leve. Piso 0,55 — raça que sofre no calor perde pouco
-   na conta (peso 4), mas perde; no Brasil isso é informação real. */
-function parcialCalor(raca) { return 0.55 + 0.45 * ((raca.calor - 1) / 4); }
+/* Clima da cidade × tolerância da raça × exposição (feedback
+   "TEMPERATURA da cidade onde mora!", 23/12/2026). Substitui o
+   antigo bônus leve de calor, que tratava o Brasil como um clima só.
+   Duas leituras da ficha, combinadas por produto (as duas precisam
+   passar; uma não compensa a outra):
+   - tolerância a CALOR manda em cidade quente/muito quente e quase
+     não importa em cidade fria;
+   - tolerância a FRIO (campo novo das fichas, mesma síntese
+     editorial do calor) manda em cidade fria e quase não importa
+     em cidade quente.
+   Depois, a exposição dentro/fora escala a PENALIDADE: fora de casa
+   amplifica (sem escapatória do clima), dentro amortece sem apagar
+   (ar-condicionado não é premissa: passeio, quintal e dia de calor
+   extremo continuam existindo), dentro-e-fora fica no meio. Piso de
+   0,05: a dimensão pesa, mas não zera uma raça sozinha — quem zera
+   é o filtro duro, e só no caso de risco real. */
+var NOTA_CLIMA_CALOR = {
+  'muito-quente': { 1: 0.05, 2: 0.25, 3: 0.55, 4: 0.85, 5: 1.00 },
+  'quente':       { 1: 0.20, 2: 0.45, 3: 0.75, 4: 0.95, 5: 1.00 },
+  'ameno':        { 1: 0.55, 2: 0.75, 3: 0.90, 4: 1.00, 5: 1.00 },
+  'frio':         { 1: 0.90, 2: 0.95, 3: 1.00, 4: 1.00, 5: 1.00 }
+};
+var NOTA_CLIMA_FRIO = {
+  'muito-quente': { 1: 1.00, 2: 1.00, 3: 1.00, 4: 1.00, 5: 1.00 },
+  'quente':       { 1: 0.95, 2: 1.00, 3: 1.00, 4: 1.00, 5: 1.00 },
+  'ameno':        { 1: 0.70, 2: 0.85, 3: 0.95, 4: 1.00, 5: 1.00 },
+  'frio':         { 1: 0.10, 2: 0.35, 3: 0.65, 4: 0.90, 5: 1.00 }
+};
+var FATOR_EXPOSICAO_CLIMA = { dentro: 0.80, ambos: 1.00, fora: 1.20 };
+function parcialClima(raca, r) {
+  /* Ficha antiga sem 'frio' (ou sintética de teste): 3 neutro, sem
+     inventar tolerância que ninguém registrou. */
+  var frio = raca.frio >= 1 && raca.frio <= 5 ? raca.frio : 3;
+  var nota = NOTA_CLIMA_CALOR[r.clima][raca.calor] * NOTA_CLIMA_FRIO[r.clima][frio];
+  var fator = FATOR_EXPOSICAO_CLIMA[r.dentroFora] || 1.00;
+  return clamp01(Math.max(0.05, 1 - (1 - nota) * fator));
+}
 
 /* Mapa dimensão → função parcial, na ordem de leitura do card. */
 var PARCIAIS = {
@@ -842,7 +915,7 @@ var PARCIAIS = {
   objetivo: parcialObjetivo,
   aparencia: parcialAparencia,
   custo: parcialCusto,
-  calor: parcialCalor
+  clima: parcialClima
 };
 
 /* =====================================================================
@@ -1074,11 +1147,38 @@ var TEXTOS = {
       return 'Reserve uma margem para veterinário e imprevistos de saúde.';
     }
   },
-  calor: {
-    pro: function () { return 'Lida bem com o calor brasileiro.'; },
-    atencao: function (raca) {
-      if (raca.calor <= 2) return 'Sofre com calor: sombra, água fresca e passeio fora do horário de pico.';
-      return 'Em dia muito quente, passeio cedo ou no fim da tarde.';
+  clima: {
+    pro: function (raca, r) {
+      if ((r.clima === 'muito-quente' || r.clima === 'quente') && raca.calor >= 4) {
+        return 'Lida bem com o calor da sua cidade' +
+          (r.clima === 'muito-quente' ? ', mesmo sendo quente o ano todo.' : '.');
+      }
+      if (r.clima === 'frio' && (raca.frio || 3) >= 4) {
+        return 'Pelagem e constituição para o frio da sua cidade: geada não é problema para ele.';
+      }
+      if (r.clima === 'ameno') return 'O clima ameno da sua cidade combina bem com ele.';
+      return 'O clima da sua cidade não é obstáculo para ele.';
+    },
+    atencao: function (raca, r) {
+      var frio = raca.frio || 3;
+      if ((r.clima === 'muito-quente' || r.clima === 'quente') && raca.calor <= 2) {
+        return 'Na sua cidade quente, ele sofre com calor' +
+          (raca.peloQueda >= 4 ? ' — o pelo denso pede' : ': pede') +
+          ' sombra, água fresca, ambiente ventilado e passeio fora do pico de calor' +
+          (r.dentroFora === 'fora'
+            ? '; fora de casa, abrigo fresco e ventilado é inegociável.'
+            : '; dentro de casa ajuda, mas ar-condicionado não pode ser a única defesa.');
+      }
+      if (r.clima === 'frio' && frio <= 2) {
+        return 'Na sua cidade fria, ele tem pouca proteção contra o frio' +
+          (r.dentroFora === 'fora'
+            ? ': fora de casa em noite de geada pede abrigo seco, protegido do vento e bem isolado — e dormir dentro nos dias mais frios.'
+            : ': em noite de geada, dormir dentro de casa e roupinha não são frescura.');
+      }
+      if (r.clima === 'ameno' && raca.calor <= 2) {
+        return 'Em onda de calor, ele sofre: sombra, água fresca e passeio cedo ou no fim da tarde.';
+      }
+      return 'Em dia de clima extremo, ajuste horário de passeio, sombra e água.';
     }
   }
 };
@@ -1121,6 +1221,14 @@ function montarProsEAtencoes(raca, respostas, parciais) {
   if (parciais.portePreferido !== null && parciais.portePreferido <= 0.35) {
     forcadas.push('portePreferido');
   }
+  /* Clima em zona de risco (nota <= 0,35: pelo denso em cidade muito
+     quente, pelo curto fora de casa na geada) sempre é dito, mesmo
+     se outras dimensões forem ainda menores. Entra por último na
+     lista porque o unshift abaixo coloca a última forçada na frente
+     das atenções: bem-estar climático vem primeiro. */
+  if (parciais.clima !== null && parciais.clima <= 0.35) {
+    forcadas.push('clima');
+  }
   forcadas.forEach(function (d) {
     if (atencoesDims.indexOf(d) === -1) atencoesDims.unshift(d);
     prosDims = prosDims.filter(function (p) { return p !== d; });
@@ -1150,7 +1258,7 @@ function validarRespostas(respostas) {
       /* Orçamento sempre foi opcional; as perguntas do segundo
          feedback também aceitam ausência (padrão neutro na
          normalização), para respostas antigas continuarem válidas. */
-      if (['orcamento', 'portePreferido', 'dentroFora', 'adestramento', 'aparencia']
+      if (['orcamento', 'clima', 'portePreferido', 'dentroFora', 'adestramento', 'aparencia']
           .indexOf(p.id) !== -1) return;
       throw new TypeError('recomendador: falta a resposta de "' + p.id + '".');
     }

@@ -8,9 +8,9 @@
   classificador. Nenhuma resposta do formulário sai do navegador.
 */
 window.RC_META = {
- "versao": "1.1.0",
+ "versao": "1.2.0",
  "dataAtualizacao": "2026-12-23",
- "metodologia": "Base de características das 41 raças populares do recorte v1 do recomendador + card de adoção SRD (desenho em docs/mvp-recomendador.md, seções 3, 4 e 6). Porte, peso e altura vêm de modelo/portes.json (referências AKC/FCI/Wikidata por raça), com ajustes marcados em 'estimativas' quando a faixa original era degenerada ou a variedade difere (Poodle toy/miniatura, Spitz Alemão Anão, Buldogue Campeiro e SRD). As notas 1-5 são síntese editorial a partir do padrão FCI/CBKC, das fichas da AKC e de consenso veterinário: 1 = muito baixo/fraco, 5 = muito alto/forte na característica nomeada (em 'solidao', 'criancas', 'caes', 'gatos', 'treino' e 'calor', 5 é o polo favorável: tolera bem ficar sozinho, convive bem, aprende fácil, tolera calor). Não são medições científicas: descrevem a tendência típica da raça, e o indivíduo, a socialização e o manejo pesam tanto quanto a raça. Campos mais opinativos (custo relativo sem valor em R$, solidao, calor, gatos e ajustes de faixa) estão listados em 'estimativas' de cada raça. 'presenca' é o selo de presença no Brasil da seção 3 do desenho: nível 1 só com evidência nomeável (top 10 do PetCenso 2025 ou raça brasileira CBKC/FCI), nível 2 para o restante do recorte sem checagem datada de ranking CBKC nesta versão, nível 3 apenas sem nenhuma evidência (nenhuma raça do recorte). Nunca há número de canis: a CBKC não publica base aberta de afixos. Saúde traz predisposições conhecidas sem alarmismo e sem promessa: não substitui avaliação veterinária nem testes genéticos dos pais. O campo 'aparencia' (23/12/2026, segundo feedback do formulário) é curadoria visual editorial — etiquetas como 'lobo' (tipo primitivo/spitz/pastor de orelhas em pé e focinho alongado), 'focinho-curto' (braquicefálico ou focinho visivelmente curto), 'pelo-longo', 'pelo-curto', 'orelhas-em-pe' e 'visual-fofo' — a partir do padrão da raça e da aparência típica; não é medição nem promessa sobre o indivíduo (SRD fica sem etiqueta porque varia).",
+ "metodologia": "Base de características das 41 raças populares do recorte v1 do recomendador + card de adoção SRD (desenho em docs/mvp-recomendador.md, seções 3, 4 e 6). Porte, peso e altura vêm de modelo/portes.json (referências AKC/FCI/Wikidata por raça), com ajustes marcados em 'estimativas' quando a faixa original era degenerada ou a variedade difere (Poodle toy/miniatura, Spitz Alemão Anão, Buldogue Campeiro e SRD). As notas 1-5 são síntese editorial a partir do padrão FCI/CBKC, das fichas da AKC e de consenso veterinário: 1 = muito baixo/fraco, 5 = muito alto/forte na característica nomeada (em 'solidao', 'criancas', 'caes', 'gatos', 'treino', 'calor' e 'frio', 5 é o polo favorável: tolera bem ficar sozinho, convive bem, aprende fácil, tolera calor, tolera frio). Não são medições científicas: descrevem a tendência típica da raça, e o indivíduo, a socialização e o manejo pesam tanto quanto a raça. Campos mais opinativos (custo relativo sem valor em R$, solidao, calor, frio, gatos e ajustes de faixa) estão listados em 'estimativas' de cada raça. 'presenca' é o selo de presença no Brasil da seção 3 do desenho: nível 1 só com evidência nomeável (top 10 do PetCenso 2025 ou raça brasileira CBKC/FCI), nível 2 para o restante do recorte sem checagem datada de ranking CBKC nesta versão, nível 3 apenas sem nenhuma evidência (nenhuma raça do recorte). Nunca há número de canis: a CBKC não publica base aberta de afixos. Saúde traz predisposições conhecidas sem alarmismo e sem promessa: não substitui avaliação veterinária nem testes genéticos dos pais. O campo 'aparencia' (23/12/2026, segundo feedback do formulário) é curadoria visual editorial — etiquetas como 'lobo' (tipo primitivo/spitz/pastor de orelhas em pé e focinho alongado), 'focinho-curto' (braquicefálico ou focinho visivelmente curto), 'pelo-longo', 'pelo-curto', 'orelhas-em-pe' e 'visual-fofo' — a partir do padrão da raça e da aparência típica; não é medição nem promessa sobre o indivíduo (SRD fica sem etiqueta porque varia). O campo 'frio' (23/12/2026, feedback 'temperatura da cidade onde mora') é a tolerância típica ao frio (5 = tolera bem), síntese editorial a partir de pelagem e subpelo, massa corporal, focinho e origem da raça, no mesmo estatuto do campo 'calor': raça de subpelo denso e origem fria (Husky, Samoieda, Malamute, Akitas, Chow Chow, Bernês) fica no topo; miniatura de pelo curto e sem subpelo (Chihuahua, Pinscher Miniatura) fica na base. Está listado em 'estimativas' de cada raça e cruza com o clima da cidade declarado no formulário.",
  "fontesGerais": [
   {
    "rotulo": "PetCenso 2025 (Petlove) — top 10 de cães no Brasil e metodologia (base de 1,8 milhão de pets do ecossistema Petlove)"
@@ -57,6 +57,7 @@ window.RC_RACAS = [
   "caca": 1,
   "custo": 3,
   "calor": 2,
+  "frio": 3,
   "vidaAnos": [
    10,
    16
@@ -82,6 +83,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -123,6 +125,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 3,
   "calor": 3,
+  "frio": 2,
   "vidaAnos": [
    11,
    15
@@ -148,6 +151,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "pesoKg",
    "solidao"
@@ -190,6 +194,7 @@ window.RC_RACAS = [
   "caca": 2,
   "custo": 3,
   "calor": 2,
+  "frio": 4,
   "vidaAnos": [
    12,
    16
@@ -216,6 +221,7 @@ window.RC_RACAS = [
    "alturaCm",
    "calor",
    "custo",
+   "frio",
    "gatos",
    "pesoKg",
    "solidao"
@@ -259,6 +265,7 @@ window.RC_RACAS = [
   "caca": 2,
   "custo": 3,
   "calor": 3,
+  "frio": 4,
   "vidaAnos": [
    12,
    15
@@ -284,6 +291,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -324,6 +332,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 4,
   "calor": 3,
+  "frio": 4,
   "vidaAnos": [
    10,
    12
@@ -349,6 +358,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -388,6 +398,7 @@ window.RC_RACAS = [
   "caca": 4,
   "custo": 2,
   "calor": 4,
+  "frio": 1,
   "vidaAnos": [
    12,
    16
@@ -413,6 +424,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -453,6 +465,7 @@ window.RC_RACAS = [
   "caca": 5,
   "custo": 2,
   "calor": 3,
+  "frio": 2,
   "vidaAnos": [
    12,
    16
@@ -479,6 +492,7 @@ window.RC_RACAS = [
    "alturaCm",
    "calor",
    "custo",
+   "frio",
    "gatos",
    "pesoKg",
    "solidao"
@@ -519,6 +533,7 @@ window.RC_RACAS = [
   "caca": 1,
   "custo": 3,
   "calor": 1,
+  "frio": 2,
   "vidaAnos": [
    12,
    15
@@ -544,6 +559,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -585,6 +601,7 @@ window.RC_RACAS = [
   "caca": 1,
   "custo": 3,
   "calor": 3,
+  "frio": 2,
   "vidaAnos": [
    12,
    15
@@ -610,6 +627,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "pesoKg",
    "solidao"
@@ -651,6 +669,7 @@ window.RC_RACAS = [
   "caca": 2,
   "custo": 4,
   "calor": 1,
+  "frio": 2,
   "vidaAnos": [
    10,
    12
@@ -676,6 +695,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "pesoKg",
    "solidao"
@@ -719,6 +739,7 @@ window.RC_RACAS = [
   "caca": 2,
   "custo": 3,
   "calor": 3,
+  "frio": 3,
   "vidaAnos": [
    14,
    18
@@ -745,6 +766,7 @@ window.RC_RACAS = [
    "alturaCm",
    "calor",
    "custo",
+   "frio",
    "gatos",
    "pesoKg",
    "solidao"
@@ -786,6 +808,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 4,
   "calor": 3,
+  "frio": 4,
   "vidaAnos": [
    11,
    13
@@ -811,6 +834,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -850,6 +874,7 @@ window.RC_RACAS = [
   "caca": 4,
   "custo": 3,
   "calor": 3,
+  "frio": 4,
   "vidaAnos": [
    12,
    15
@@ -875,6 +900,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -916,6 +942,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 4,
   "calor": 3,
+  "frio": 5,
   "vidaAnos": [
    9,
    13
@@ -941,6 +968,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -982,6 +1010,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 4,
   "calor": 3,
+  "frio": 4,
   "vidaAnos": [
    9,
    11
@@ -1007,6 +1036,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1046,6 +1076,7 @@ window.RC_RACAS = [
   "caca": 5,
   "custo": 3,
   "calor": 4,
+  "frio": 3,
   "vidaAnos": [
    12,
    15
@@ -1071,6 +1102,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1110,6 +1142,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 4,
   "calor": 2,
+  "frio": 2,
   "vidaAnos": [
    10,
    12
@@ -1135,6 +1168,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1175,6 +1209,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 3,
   "calor": 1,
+  "frio": 5,
   "vidaAnos": [
    8,
    12
@@ -1200,6 +1235,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1242,6 +1278,7 @@ window.RC_RACAS = [
   "caca": 5,
   "custo": 3,
   "calor": 1,
+  "frio": 5,
   "vidaAnos": [
    12,
    14
@@ -1267,6 +1304,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1308,6 +1346,7 @@ window.RC_RACAS = [
   "caca": 4,
   "custo": 4,
   "calor": 2,
+  "frio": 5,
   "vidaAnos": [
    10,
    13
@@ -1332,6 +1371,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1373,6 +1413,7 @@ window.RC_RACAS = [
   "caca": 4,
   "custo": 4,
   "calor": 2,
+  "frio": 5,
   "vidaAnos": [
    10,
    13
@@ -1398,6 +1439,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1439,6 +1481,7 @@ window.RC_RACAS = [
   "caca": 4,
   "custo": 3,
   "calor": 3,
+  "frio": 3,
   "vidaAnos": [
    12,
    14
@@ -1464,6 +1507,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1504,6 +1548,7 @@ window.RC_RACAS = [
   "caca": 2,
   "custo": 4,
   "calor": 2,
+  "frio": 3,
   "vidaAnos": [
    12,
    15
@@ -1529,6 +1574,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1570,6 +1616,7 @@ window.RC_RACAS = [
   "caca": 2,
   "custo": 2,
   "calor": 4,
+  "frio": 1,
   "vidaAnos": [
    14,
    16
@@ -1595,6 +1642,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "pesoKg",
    "solidao"
@@ -1637,6 +1685,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 3,
   "calor": 3,
+  "frio": 3,
   "vidaAnos": [
    12,
    15
@@ -1662,6 +1711,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1701,6 +1751,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 3,
   "calor": 2,
+  "frio": 4,
   "vidaAnos": [
    12,
    14
@@ -1726,6 +1777,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1767,6 +1819,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 3,
   "calor": 2,
+  "frio": 4,
   "vidaAnos": [
    12,
    15
@@ -1792,6 +1845,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1833,6 +1887,7 @@ window.RC_RACAS = [
   "caca": 2,
   "custo": 5,
   "calor": 1,
+  "frio": 5,
   "vidaAnos": [
    7,
    10
@@ -1858,6 +1913,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1897,6 +1953,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 5,
   "calor": 3,
+  "frio": 3,
   "vidaAnos": [
    9,
    12
@@ -1922,6 +1979,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -1962,6 +2020,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 4,
   "calor": 3,
+  "frio": 2,
   "vidaAnos": [
    10,
    13
@@ -1987,6 +2046,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -2026,6 +2086,7 @@ window.RC_RACAS = [
   "caca": 2,
   "custo": 5,
   "calor": 2,
+  "frio": 2,
   "vidaAnos": [
    7,
    10
@@ -2051,6 +2112,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -2090,6 +2152,7 @@ window.RC_RACAS = [
   "caca": 1,
   "custo": 5,
   "calor": 1,
+  "frio": 2,
   "vidaAnos": [
    8,
    10
@@ -2115,6 +2178,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -2155,6 +2219,7 @@ window.RC_RACAS = [
   "caca": 5,
   "custo": 3,
   "calor": 4,
+  "frio": 2,
   "vidaAnos": [
    12,
    14
@@ -2180,6 +2245,7 @@ window.RC_RACAS = [
    "alturaCm",
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -2219,6 +2285,7 @@ window.RC_RACAS = [
   "caca": 4,
   "custo": 3,
   "calor": 4,
+  "frio": 2,
   "vidaAnos": [
    12,
    16
@@ -2244,6 +2311,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -2283,6 +2351,7 @@ window.RC_RACAS = [
   "caca": 4,
   "custo": 3,
   "calor": 5,
+  "frio": 3,
   "vidaAnos": [
    12,
    16
@@ -2308,6 +2377,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -2349,6 +2419,7 @@ window.RC_RACAS = [
   "caca": 4,
   "custo": 2,
   "calor": 5,
+  "frio": 2,
   "vidaAnos": [
    12,
    15
@@ -2373,6 +2444,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "pesoKg",
    "solidao"
@@ -2414,6 +2486,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 4,
   "calor": 4,
+  "frio": 3,
   "vidaAnos": [
    10,
    12
@@ -2439,6 +2512,7 @@ window.RC_RACAS = [
    "alturaCm",
    "calor",
    "custo",
+   "frio",
    "gatos",
    "pesoKg",
    "solidao"
@@ -2480,6 +2554,7 @@ window.RC_RACAS = [
   "caca": 4,
   "custo": 4,
   "calor": 5,
+  "frio": 3,
   "vidaAnos": [
    9,
    11
@@ -2504,6 +2579,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "pesoKg",
    "solidao"
@@ -2544,6 +2620,7 @@ window.RC_RACAS = [
   "caca": 4,
   "custo": 3,
   "calor": 2,
+  "frio": 4,
   "vidaAnos": [
    13,
    16
@@ -2569,6 +2646,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -2610,6 +2688,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 4,
   "calor": 1,
+  "frio": 5,
   "vidaAnos": [
    12,
    14
@@ -2635,6 +2714,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -2677,6 +2757,7 @@ window.RC_RACAS = [
   "caca": 5,
   "custo": 4,
   "calor": 1,
+  "frio": 5,
   "vidaAnos": [
    10,
    14
@@ -2702,6 +2783,7 @@ window.RC_RACAS = [
   "estimativas": [
    "calor",
    "custo",
+   "frio",
    "gatos",
    "solidao"
   ],
@@ -2743,6 +2825,7 @@ window.RC_RACAS = [
   "caca": 3,
   "custo": 2,
   "calor": 4,
+  "frio": 3,
   "vidaAnos": [
    12,
    16
@@ -2773,6 +2856,7 @@ window.RC_RACAS = [
    "custo",
    "energia",
    "escovacao",
+   "frio",
    "gatos",
    "guarda",
    "latido",
