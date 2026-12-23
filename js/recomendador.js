@@ -75,13 +75,20 @@
  *     Para o botão Voltar do navegador não jogar a pessoa no início
  *     do formulário depois de ela abrir a página de uma raça
  *     (feedback do Thiago em 23/12/2026), o estado da sessão
- *     (respostas, etapa, lotes já revelados, rolagem) fica no
- *     sessionStorage DESTA aba — some ao fechar a aba, nunca vai a
- *     servidor — com um marcador leve por etapa no histórico
- *     (History API), para voltar/avançar andarem pelas perguntas e
- *     pelo resultado. Sem sessionStorage (ex.: file:// restrito), o
- *     snapshot viaja no próprio marcador do histórico. Ver a seção
- *     6.1 (persistência) e o comportamento em docs/decisoes.md.
+ *     (respostas, etapa, lotes já revelados, rolagem exata do clique
+ *     em "saiba mais") fica no sessionStorage DESTA aba — some ao
+ *     fechar a aba, nunca vai a servidor — com um marcador leve por
+ *     etapa no histórico (History API), para voltar/avançar andarem
+ *     pelas perguntas e pelo resultado. Sem sessionStorage (ex.:
+ *     file:// restrito), o snapshot viaja no próprio marcador do
+ *     histórico. Restauração automática é SÓ no voltar/avançar do
+ *     navegador, pousando na posição exata salva; F5 e chegada por
+ *     link abrem a página do começo, no topo, e apenas OFERECEM
+ *     retomar o estado salvo, sem sequestrar tela nem rolagem
+ *     (feedback seguinte do Thiago, no mesmo dia: "só de dar um F5,
+ *     ele já me levou pro formulário automaticamente, e pulou o
+ *     começo da página. não pode"). Ver a seção 6.1 (persistência)
+ *     e o comportamento em docs/decisoes.md.
  *     Os únicos eventos externos são contagens agregadas no GA4 via
  *     window.gtag, se ele existir (ver dispararEvento).
  *
@@ -101,10 +108,13 @@
  * Como testar
  *   node app/testes/recomendador.test.js
  *   node app/testes/recomendador-ui.test.js
+ *   node app/testes/recomendador-navegacao.test.js
  *   (o motor é exportado para Node pelo guard no fim do arquivo;
  *   o segundo arquivo exercita a interface com DOM simulado, incl.
- *   revelar o próximo lote sem roubar a rolagem; abrir
- *   app/escolher-raca/index.html no navegador testa a interface real).
+ *   revelar o próximo lote sem roubar a rolagem; o terceiro cobre
+ *   F5/link abrindo no topo com oferta de retomada e o voltar
+ *   pousando no ponto exato; abrir app/escolher-raca/index.html no
+ *   navegador testa a interface real).
  */
 'use strict';
 
@@ -1593,6 +1603,18 @@ function recomendar(racas, respostas) {
  *    como degradação graciosa: voltar continua funcionando, só o
  *    refazer não alcança entradas antigas do histórico.
  *
+ *    Quem restaura automaticamente é só o voltar/avançar do
+ *    navegador (tipo de navegação back_forward, ou popstate dentro
+ *    da página): pousa na etapa e na rolagem exatas salvas. F5
+ *    (reload) e chegada por link (navigate) NÃO restauram sozinhos
+ *    — a página abre do começo, no topo, como qualquer página, e o
+ *    estado salvo vira um aviso discreto de retomada ("ver meu
+ *    resultado" / "continuar de onde parei" / "começar de novo").
+ *    Marcador nosso no histórico, sozinho, não prova retorno: ele
+ *    sobrevive ao F5, e foi ele (somado ao foco no título) que
+ *    sequestrava o recarregar. Sem evidência positiva de
+ *    voltar/avançar, nunca mover a rolagem sem ação da pessoa.
+ *
  *    Funções puras/testáveis: snapshotEstado monta o objeto
  *    serializável, restaurarSnapshot valida/normaliza o que voltou
  *    (dado adulterado ou de versão antiga vira null ou é saneado,
@@ -1759,6 +1781,10 @@ function criarPersistencia(storage) {
  *    Quem usa mouse/toque fica exatamente onde estava; quem ativa
  *    pelo teclado cai no título do primeiro card novo, com
  *    preventScroll — foco anda, rolagem não.
+ *    Carga da página (F5 ou link) nunca foca título nem rola: abre
+ *    no topo, no começo da página. Foco com rolagem é só para troca
+ *    de tela pedida pela pessoa (continuar, editar, refazer) e para
+ *    o retorno via voltar do navegador, que pousa onde ela estava.
  * ===================================================================== */
 function dispararEvento(nome, parametros) {
   try {
@@ -1812,12 +1838,38 @@ function iniciarInterface() {
     try { return window.sessionStorage; } catch (e) { return null; }
   })());
 
-  /* Rolagem é nossa: foco no título a cada pergunta e posição
-     restaurada no resultado; a restauração automática do navegador
-     brigaria com os dois. */
+  /* Oferta de retomada pendente (F5 ou chegada por link com estado
+     salvo nesta aba): o snapshot fica guardado aqui, fora do estado
+     vivo, até a pessoa escolher retomar ou começar de novo. Enquanto
+     a oferta está pendente, NADA sobrescreve o estado salvo — nem o
+     pagehide de um novo F5, nem a renderização inicial. Se a pessoa
+     simplesmente começar a responder a pergunta 1, isso é começar
+     de novo: a oferta é descartada e o estado novo passa a valer. */
+  var snapshotOferta = null;
+  var elementoOferta = null;
+
+  /* Rolagem é nossa: foco no título a cada troca de tela pedida e
+     posição exata restaurada no retorno via voltar; a restauração
+     automática do navegador brigaria com os dois — e no F5 ela
+     também tiraria a página do topo, que é onde ela tem que abrir. */
   try { window.history.scrollRestoration = 'manual'; } catch (e) { /* opcional */ }
 
+  function descartarOferta() {
+    snapshotOferta = null;
+    if (elementoOferta && elementoOferta.parentNode) {
+      elementoOferta.parentNode.removeChild(elementoOferta);
+    }
+    elementoOferta = null;
+  }
+
   function salvarEstado() {
+    if (snapshotOferta) {
+      var comecouDeNovo = estado.tela === 'resultado' || estado.passo > 0 ||
+        Object.keys(estado.respostas).length > 0;
+      if (!comecouDeNovo) return; /* preserva o estado salvo da oferta */
+      descartarOferta();
+      registrarHistorico(true);
+    }
     if (estado.tela === 'resultado') estado.rolagem = window.scrollY || 0;
     persistencia.salvar(estado);
   }
@@ -1887,10 +1939,74 @@ function iniciarInterface() {
     return !evento || !evento.detail;
   }
 
+  /* ---------- Aviso discreto de retomada ----------
+     F5 e chegada por link com estado salvo nesta aba: a página abre
+     do começo, no topo, com o formulário novo — e este aviso, logo
+     acima dele, oferece retomar. Nada é restaurado, focado ou
+     rolado sem o clique da pessoa. Retomar pousa exatamente onde
+     ela estava (resultado com a rolagem salva do "saiba mais", ou a
+     pergunta em andamento); começar de novo apaga o estado salvo. */
+  function criarOfertaRetomada() {
+    var snap = snapshotOferta;
+    var caixa = el('div', 'rec-retomar');
+    caixa.setAttribute('role', 'region');
+    caixa.setAttribute('aria-label', 'Formulário salvo nesta aba');
+    var texto = snap.tela === 'resultado'
+      ? 'Você tem um resultado salvo nesta aba.'
+      : 'Você tem um formulário em andamento nesta aba (pergunta ' +
+        (snap.passo + 1) + ' de ' + PERGUNTAS.length + ').';
+    caixa.appendChild(el('p', 'rec-retomar-texto', texto));
+
+    var acoes = el('div', 'rec-retomar-acoes');
+    var retomar = el('button', 'rec-btn',
+      snap.tela === 'resultado' ? 'Ver meu resultado' : 'Continuar de onde parei');
+    retomar.type = 'button';
+    retomar.addEventListener('click', function () {
+      var guardado = snapshotOferta;
+      descartarOferta();
+      aplicarSnapshot(guardado);
+      /* Clique da pessoa: pousar onde ela estava é o pedido. No
+         resultado, rolagem exata salva e foco no título sem rolar;
+         na pergunta, foco no título como em qualquer troca de tela.
+         Sem evento de conclusão novo no GA4: é o mesmo resultado. */
+      if (estado.tela === 'resultado' && estado.resultado) {
+        renderizarResultado({ restaurar: true, focoSemRolar: true });
+      } else {
+        estado.tela = 'pergunta';
+        renderizarPergunta();
+      }
+      salvarEstado();
+      registrarHistorico(true);
+    });
+    var recomecar = el('button', 'rec-btn rec-btn-alt', 'Começar de novo');
+    recomecar.type = 'button';
+    recomecar.addEventListener('click', function () {
+      descartarOferta();
+      estado.respostas = {}; estado.passo = 0; estado.resultado = null;
+      estado.mostrarAte = 5; estado.feedback = null;
+      estado.rolagem = 0; estado.eliminadasAbertas = false;
+      persistencia.limpar();
+      renderizarPergunta();
+      registrarHistorico(true);
+    });
+    acoes.appendChild(retomar);
+    acoes.appendChild(recomecar);
+    caixa.appendChild(acoes);
+    elementoOferta = caixa;
+    return caixa;
+  }
+
   /* ---------- Formulário passo a passo ---------- */
-  function renderizarPergunta() {
+  /* opcoes.semFoco: carga da página (F5, link, primeira visita) —
+     renderiza sem focar o título, para a página abrir no topo, no
+     começo, sem pular o cabeçalho. Troca de tela pedida pela pessoa
+     (continuar, voltar interno, editar, refazer, retomar) foca o
+     título como sempre. */
+  function renderizarPergunta(opcoes) {
     estado.tela = 'pergunta';
     raiz.textContent = '';
+    elementoOferta = null;
+    if (snapshotOferta) raiz.appendChild(criarOfertaRetomada());
     var pergunta = PERGUNTAS[estado.passo];
     var total = PERGUNTAS.length;
     var pct = Math.round(((estado.passo + 1) / total) * 100);
@@ -2003,7 +2119,7 @@ function iniciarInterface() {
 
     raiz.appendChild(caixa);
     atualizarContinuar();
-    focarTitulo(titulo);
+    if (!(opcoes && opcoes.semFoco)) focarTitulo(titulo);
 
     function atualizarContinuar() {
       /* Orçamento é opcional: sem seleção vale como 'pular'.
@@ -2154,8 +2270,10 @@ function iniciarInterface() {
     var saiba = el('a', 'rec-btn rec-btn-alt rec-saiba-mais', 'Saiba mais sobre ' + raca.nome);
     saiba.href = '../racas/' + encodeURIComponent(raca.slug) + '/';
     saiba.addEventListener('click', function () {
-      /* Salva a posição exata antes de sair: voltar da página da
-         raça tem que pousar neste mesmo ponto do resultado. */
+      /* Salva a posição EXATA de rolagem no momento do clique (e o
+         pagehide salva de novo ao sair): voltar da página da raça
+         tem que pousar neste mesmo ponto, com este card no mesmo
+         lugar da tela — não só "no resultado" em geral. */
       salvarEstado();
       dispararEvento('recomendador_saiba_mais', { raca: raca.slug });
     });
@@ -2164,10 +2282,14 @@ function iniciarInterface() {
   }
 
   /* ---------- Tela de resultado ---------- */
-  /* opcoes.restaurar: vindo do voltar/recarregar — sem foco forçado
-     no título (que puxaria a rolagem para o topo) e com a rolagem
-     restaurada para onde a pessoa estava. Sem opcoes, é chegada
-     nova: foco no título, como sempre. */
+  /* opcoes.restaurar: vindo do voltar do navegador ou do clique em
+     retomar — rolagem restaurada para a posição exata salva no
+     clique em "saiba mais", sem foco que puxe a tela para o título.
+     opcoes.focoSemRolar: retomar pelo aviso — o botão clicado some,
+     então o foco vai ao título com preventScroll e a rolagem pousa
+     no ponto salvo. Sem opcoes, é chegada nova ao resultado (fim do
+     formulário): foco no título, como sempre. Recarregar (F5) nunca
+     cai aqui sozinho: abre no topo e oferece retomar. */
   function renderizarResultado(opcoes) {
     var restaurar = !!(opcoes && opcoes.restaurar);
     estado.tela = 'resultado';
@@ -2393,11 +2515,15 @@ function iniciarInterface() {
     raiz.appendChild(feedback);
 
     if (restaurar) {
-      /* Pousa onde a pessoa estava. As fotos têm aspect-ratio no
-         CSS, então a altura da grade já nasce reservada e a
-         rolagem não pula quando elas carregam. */
-      var destino = estado.rolagem || 0;
-      window.requestAnimationFrame(function () { window.scrollTo(0, destino); });
+      /* Pousa EXATAMENTE onde a pessoa estava ao clicar em "saiba
+         mais" — mesmo ponto da página, card clicado no mesmo lugar
+         da tela. A rolagem é aplicada já, de forma síncrona, e não
+         no próximo frame: esperar um frame mostraria o topo antes
+         do salto. As fotos têm aspect-ratio no CSS, então a altura
+         da grade já nasce reservada e a posição não muda quando
+         elas carregam. */
+      if (opcoes && opcoes.focoSemRolar) focarSemRolar(titulo);
+      window.scrollTo(0, estado.rolagem || 0);
     } else {
       focarTitulo(titulo);
     }
@@ -2435,6 +2561,11 @@ function iniciarInterface() {
   window.addEventListener('popstate', function (evento) {
     var marcador = evento.state;
     if (!marcador || marcador.rcRecomendador !== 1) return;
+    /* Voltar/avançar decide pela pessoa: a oferta de retomada, se
+       estava pendente, deixa de existir — a etapa do histórico é o
+       destino. */
+    snapshotOferta = null;
+    elementoOferta = null;
     var snap = persistencia.carregar() || restaurarSnapshot(marcador.estado);
     if (snap) {
       aplicarSnapshot(snap);
@@ -2473,11 +2604,18 @@ function iniciarInterface() {
     timerRolagem = window.setTimeout(salvarEstado, 150);
   }, { passive: true });
 
-  /* Carga da página: restaura só quando a chegada é voltar/avançar
-     ou recarregar (marcador nosso no histórico ou tipo de
-     navegação). Chegada nova por link começa formulário novo e
-     limpa o estado anterior da aba — resultado velho não recebe
-     quem clicou em "Quero ter um cachorro" de novo. */
+  /* Carga da página — quem restaura automaticamente é SÓ o
+     voltar/avançar do navegador. F5 (reload) e chegada por link
+     (navigate) abrem a página do começo, no topo, sem focar o
+     formulário nem rolar para ele; havendo estado salvo nesta aba,
+     ele vira o aviso discreto de retomada acima da pergunta 1.
+     Marcador nosso no histórico NÃO é evidência de retorno: ele
+     sobrevive ao F5 — tratá-lo (e o reload) como restauração era o
+     defeito relatado pelo Thiago em 23/12/2026 ("só de dar um F5,
+     ele já me levou pro formulário automaticamente, e pulou o
+     começo da página"). Link clicado na página de uma raça também
+     é navegação comum: abre no topo e oferece retomar; só o botão
+     Voltar pousa direto no resultado, na posição exata salva. */
   var marcadorAtual = null;
   try {
     if (window.history.state && window.history.state.rcRecomendador === 1) {
@@ -2493,15 +2631,13 @@ function iniciarInterface() {
 
   var snapshotSalvo = persistencia.carregar() ||
     (marcadorAtual ? restaurarSnapshot(marcadorAtual.estado) : null);
-  /* Link de volta a partir da página de uma raça também é retorno
-     ao resultado, não chegada nova. */
-  var veioDePaginaDeRaca = !!document.referrer &&
-    /\/racas\/[^/?#]+\/?([?#].*)?$/.test(document.referrer);
-  var deveRestaurar = !!snapshotSalvo &&
-    (!!marcadorAtual || tipoNavegacao === 'back_forward' ||
-     tipoNavegacao === 'reload' || veioDePaginaDeRaca);
+  var temProgressoSalvo = !!snapshotSalvo &&
+    (snapshotSalvo.tela === 'resultado' || snapshotSalvo.passo > 0 ||
+     Object.keys(snapshotSalvo.respostas).length > 0);
 
-  if (deveRestaurar) {
+  if (tipoNavegacao === 'back_forward' && snapshotSalvo) {
+    /* Retorno pelo voltar/avançar: pousa na etapa e na rolagem
+       exatas de onde a pessoa saiu. */
     aplicarSnapshot(snapshotSalvo);
     if (marcadorAtual) {
       estado.passo = Math.max(0, Math.min(PERGUNTAS.length - 1,
@@ -2519,9 +2655,28 @@ function iniciarInterface() {
     renderizarEstadoAtual(true);
     salvarEstado();
     registrarHistorico(true);
+  } else if (temProgressoSalvo) {
+    /* F5 ou link com sessão em andamento: topo da página, pergunta
+       1 nova e aviso de retomada. O estado salvo fica intacto até a
+       pessoa escolher (salvarEstado preserva enquanto a oferta está
+       pendente); a profundidade do marcador é mantida para o voltar
+       interno continuar coerente se ela retomar. */
+    snapshotOferta = snapshotSalvo;
+    if (marcadorAtual) {
+      estado.profundidade = Math.max(0,
+        Math.floor(Number(marcadorAtual.profundidade)) || 0);
+    }
+    renderizarPergunta({ semFoco: true });
+    /* Com marcador nosso (F5), a entrada atual fica como está: ela
+       descreve a etapa salva e, sem sessionStorage, é onde o
+       snapshot da oferta mora — substituí-la apagaria a retomada.
+       Sem marcador (chegada por link), registra a etapa inicial. */
+    if (!marcadorAtual) registrarHistorico(true);
   } else {
+    /* Primeira visita (ou estado vazio/inutilizável): formulário
+       novo, página no topo, sem foco roubado. */
     persistencia.limpar();
-    renderizarPergunta();
+    renderizarPergunta({ semFoco: true });
     registrarHistorico(true);
   }
 }
