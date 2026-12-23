@@ -16,6 +16,16 @@
       futura e a página diz apenas que o modelo está em evolução
       para isso (feedback do Thiago em 23/12/2026: os 3 cards
       técnicos extensos ninguém lia e prejudicavam a UX).
+      Apresentação pré-perguntas (título, tagline, destaque, link
+      cruzado e título/intro da seção, marcados com
+      data-rec-apresentacao) só aparece nas etapas de pergunta:
+      no resultado ela some via atributo hidden (fora também da
+      árvore de acessibilidade), porque ali é completamente
+      desnecessária e empurrava os cards para baixo (feedback do
+      Thiago em 23/12/2026). O conteúdo continua no HTML para
+      indexação; só a exibição por etapa muda, em
+      js/recomendador.js (atualizarApresentacao). Fica só o logo
+      como topo mínimo.
     - ../css/recomendador.css: identidade visual (mesmos tokens da
       home) e estilos do módulo (classes rec-*).
     - ../js/recomendador-dados.js: base de raças gerada de
@@ -81,7 +91,7 @@
 <meta name="twitter:image" content="https://racacerta.com.br/og-image.png">
 <link rel="manifest" href="../site.webmanifest">
 <link rel="preconnect" href="https://www.googletagmanager.com">
-<link rel="stylesheet" href="../css/recomendador.css?v=f3975560">
+<link rel="stylesheet" href="../css/recomendador.css?v=c927ef85">
 <!--
   Dados estruturados (schema.org) para buscadores entenderem a página:
   WebApplication descreve a ferramenta gratuita; FAQPage espelha
@@ -103,15 +113,15 @@
 <body class="pagina-recomendador">
 <header><div class="wrap">
   <p class="logo"><a href="../">Raça<b>Certa</b></a></p>
-  <h1 class="tagline" style="font-size:clamp(1.6rem,4.5vw,2.4rem);color:var(--ink);font-weight:800">Qual a melhor raça de cachorro pra eu ter na minha casa?</h1>
-  <p class="tagline">Responda ao questionário abaixo sobre sua casa e sua rotina e veja quais raças combinam com você — com o porquê de cada indicação.</p>
-  <p class="metodo-destaque"><strong>Sem achismo: base oficial, conta explicada.</strong> Suas respostas são cruzadas com as fichas de 41 raças — padrões e fichas da FCI, CBKC, AKC e outros órgãos oficiais, com fontes em cada página. Percentual de regras transparentes e testadas, com o modelo em evolução para aprender com o feedback de quem usa.</p>
-  <a class="voltar-classificador" href="../">Já tem um cachorro? Descubra a raça pela foto →</a>
+  <h1 class="tagline" data-rec-apresentacao style="font-size:clamp(1.6rem,4.5vw,2.4rem);color:var(--ink);font-weight:800">Qual a melhor raça de cachorro pra eu ter na minha casa?</h1>
+  <p class="tagline" data-rec-apresentacao>Responda ao questionário abaixo sobre sua casa e sua rotina e veja quais raças combinam com você — com o porquê de cada indicação.</p>
+  <p class="metodo-destaque" data-rec-apresentacao><strong>Sem achismo: base oficial, conta explicada.</strong> Suas respostas são cruzadas com as fichas de 41 raças — padrões e fichas da FCI, CBKC, AKC e outros órgãos oficiais, com fontes em cada página. Percentual de regras transparentes e testadas, com o modelo em evolução para aprender com o feedback de quem usa.</p>
+  <a class="voltar-classificador" data-rec-apresentacao href="../">Já tem um cachorro? Descubra a raça pela foto →</a>
 </div></header>
 
 <section id="recomendador"><div class="wrap">
-  <h2>Descubra a raça certa para a sua casa</h2>
-  <p class="lead">Não existe “melhor raça” no abstrato: existe a raça que cabe no seu espaço, no seu tempo e na sua família. O percentual de cada card é <strong>compatibilidade com o que você respondeu</strong> — não é promessa de que vai dar certo, porque temperamento varia por indivíduo, criação e socialização. Se nenhuma raça combinar bem, a página avisa em vez de fingir um vencedor.</p>
+  <h2 data-rec-apresentacao>Descubra a raça certa para a sua casa</h2>
+  <p class="lead" data-rec-apresentacao>Não existe “melhor raça” no abstrato: existe a raça que cabe no seu espaço, no seu tempo e na sua família. O percentual de cada card é <strong>compatibilidade com o que você respondeu</strong> — não é promessa de que vai dar certo, porque temperamento varia por indivíduo, criação e socialização. Se nenhuma raça combinar bem, a página avisa em vez de fingir um vencedor.</p>
   <div id="rec-app">
     <p class="muted">Carregando o formulário…</p>
     <noscript><p>Este recomendador precisa de JavaScript para funcionar.</p></noscript>
@@ -149,6 +159,6 @@
 </div></footer>
 
 <script src="../js/recomendador-dados.js?v=ab7c904e" defer></script>
-<script src="../js/recomendador.js?v=88cbf369" defer></script>
+<script src="../js/recomendador.js?v=4d4e1cd1" defer></script>
 </body>
 </html>
