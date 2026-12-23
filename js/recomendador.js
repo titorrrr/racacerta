@@ -102,6 +102,13 @@
  *     ele já me levou pro formulário automaticamente, e pulou o
  *     começo da página. não pode"). Ver a seção 6.1 (persistência)
  *     e o comportamento em docs/decisoes.md.
+ *     A apresentação pré-perguntas (título, tagline, destaque de
+ *     metodologia, link cruzado e título/intro da seção, marcados
+ *     com data-rec-apresentacao no HTML) só aparece nas etapas de
+ *     pergunta: no resultado ela some via hidden, ficando só o logo
+ *     como topo mínimo — ali ela é completamente desnecessária e
+ *     empurrava os cards para baixo (feedback do Thiago em
+ *     23/12/2026). Ver atualizarApresentacao.
  *     Os eventos externos do módulo vão ao GA4 via window.gtag, se
  *     ele existir, sem as respostas do questionário (ver
  *     dispararEvento e docs/lgpd-e-coleta-futura.md).
@@ -2041,6 +2048,46 @@ function iniciarInterface() {
     return !evento || !evento.detail;
   }
 
+  /* ---------- Apresentação pré-perguntas por etapa ----------
+     Título principal, tagline, destaque "Sem achismo", link
+     cruzado para o classificador e título/intro da seção são
+     apresentação de ANTES das perguntas: no resultado, são
+     completamente desnecessários e empurravam adoção e cards
+     para baixo (feedback do Thiago em 23/12/2026, com print).
+     No resultado eles somem via atributo hidden — fora da vista
+     E da árvore de acessibilidade, não só visual — e voltam nas
+     etapas de pergunta (inclusive editar e refazer). Fica só o
+     logo como topo mínimo (body.rec-etapa-resultado encolhe o
+     cabeçalho no CSS). O conteúdo continua no HTML para
+     indexação; só a exibição por etapa muda. Se o foco estiver
+     dentro de um bloco que vai sumir (ex.: link cruzado focado
+     por teclado), ele é solto antes — foco preso em elemento
+     oculto deixaria a navegação por teclado órfã; quem chama
+     foca o título da nova etapa logo em seguida. */
+  function atualizarApresentacao(noResultado) {
+    if (document.body && document.body.classList) {
+      if (noResultado) document.body.classList.add('rec-etapa-resultado');
+      else document.body.classList.remove('rec-etapa-resultado');
+    }
+    if (typeof document.querySelectorAll !== 'function') return;
+    Array.prototype.forEach.call(
+      document.querySelectorAll('[data-rec-apresentacao]'),
+      function (no) {
+        if (noResultado) {
+          var ativo = document.activeElement;
+          if (ativo && ativo !== no &&
+              typeof no.contains === 'function' && no.contains(ativo) &&
+              typeof ativo.blur === 'function') {
+            ativo.blur();
+          }
+          if (ativo === no && typeof no.blur === 'function') no.blur();
+          no.hidden = true;
+        } else {
+          no.hidden = false;
+        }
+      });
+  }
+
   /* ---------- Aviso discreto de retomada ----------
      F5 e chegada por link com estado salvo nesta aba: a página abre
      do começo, no topo, com o formulário novo — e este aviso, logo
@@ -2106,6 +2153,9 @@ function iniciarInterface() {
      título como sempre. */
   function renderizarPergunta(opcoes) {
     estado.tela = 'pergunta';
+    /* Pergunta (inclusive editar/refazer/retomar): apresentação
+       pré-perguntas de volta, inteira. */
+    atualizarApresentacao(false);
     raiz.textContent = '';
     elementoOferta = null;
     if (snapshotOferta) raiz.appendChild(criarOfertaRetomada());
@@ -2446,11 +2496,18 @@ function iniciarInterface() {
      opcoes.focoSemRolar: retomar pelo aviso — o botão clicado some,
      então o foco vai ao título com preventScroll e a rolagem pousa
      no ponto salvo. Sem opcoes, é chegada nova ao resultado (fim do
-     formulário): foco no título, como sempre. Recarregar (F5) nunca
-     cai aqui sozinho: abre no topo e oferece retomar. */
+     formulário): pousa no topo da página (logo mínimo, título do
+     resultado, adoção e cards) com foco no título sem rolar —
+     focar rolando pararia no meio do cabeçalho. Recarregar (F5)
+     nunca cai aqui sozinho: abre no topo e oferece retomar. */
   function renderizarResultado(opcoes) {
     var restaurar = !!(opcoes && opcoes.restaurar);
     estado.tela = 'resultado';
+    /* Resultado (conclusão, voltar/avançar ou retomar):
+       apresentação pré-perguntas some antes de desenhar, para a
+       altura da página já nascer sem ela — a rolagem salva do
+       "saiba mais" foi medida neste mesmo layout enxuto. */
+    atualizarApresentacao(true);
     raiz.textContent = '';
     var res = estado.resultado;
 
@@ -2688,7 +2745,11 @@ function iniciarInterface() {
       if (opcoes && opcoes.focoSemRolar) focarSemRolar(titulo);
       window.scrollTo(0, estado.rolagem || 0);
     } else {
-      focarTitulo(titulo);
+      /* Chegada nova: topo da página, resultado começando logo
+         abaixo do logo mínimo; foco no título sem rolar, para a
+         tela não parar no meio do cabeçalho. */
+      window.scrollTo(0, 0);
+      focarSemRolar(titulo);
     }
   }
 
