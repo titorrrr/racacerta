@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!--
+  RaçaCerta — recomendador "Qual a melhor raça de cachorro pra eu ter
+  na minha casa?" (segundo módulo; o primeiro é o classificador por
+  foto, na home ../).
+
+  Estrutura:
+    - Este arquivo: página, textos (introdução honesta, metodologia,
+      FAQ) e SEO no mesmo padrão da home.
+    - ../css/recomendador.css: identidade visual (mesmos tokens da
+      home) e estilos do módulo (classes rec-*).
+    - ../js/recomendador-dados.js: base de raças gerada de
+      app/dados/racas.json como window.RC_RACAS (outra frente).
+    - ../js/recomendador.js: motor de pontuação + interface. O
+      <div id="rec-app"> abaixo é o contrato com esse script — não
+      renomear. Formulário e resultado rodam 100% no navegador:
+      nenhuma resposta sai do aparelho (desenho em
+      docs/mvp-recomendador.md).
+-->
+<html lang="pt-BR">
+<head>
+<!--
+  Google Analytics 4 (gtag.js) — conta/propriedade "RaçaCerta",
+  ID de medição G-PHYLZWSZH8.
+
+  Mede apenas visitas e uso agregados da página (quantas pessoas
+  acessam, de onde vêm, que aparelho usam), para acompanhar a
+  divulgação do projeto. NÃO recebe as respostas do formulário nem o
+  resultado: a recomendação continua rodando 100% no aparelho e as
+  respostas nunca saem do navegador. Os únicos eventos do módulo são
+  contagens agregadas (concluiu, pediu próximas 5, clicou em saiba
+  mais, concordou ou não com o resultado), sem perfil e sem resposta
+  atrelada a pessoa. Decisão registrada em docs/decisoes.md e no
+  desenho do recomendador (docs/mvp-recomendador.md, seção 9.1).
+-->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PHYLZWSZH8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-PHYLZWSZH8');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qual raça de cachorro combina com a sua casa? — RaçaCerta</title>
+<meta name="description" content="Responda 11 perguntas sobre sua casa e rotina e descubra quais raças de cachorro combinam com você, com percentual de compatibilidade explicado, pontos a favor e de atenção. Grátis, sem cadastro, tudo no navegador.">
+<meta property="og:title" content="RaçaCerta — Qual a melhor raça de cachorro pra eu ter na minha casa?">
+<meta property="og:description" content="Formulário curto, raças rankeadas por compatibilidade com a sua casa e rotina, com o porquê de cada indicação. Nada sai do seu navegador.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://racacerta.com.br/escolher-raca/">
+<meta property="og:image" content="https://racacerta.com.br/og-image.png">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://racacerta.com.br/escolher-raca/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0e6e5c">
+<meta property="og:site_name" content="RaçaCerta">
+<meta name="twitter:title" content="RaçaCerta — Qual a melhor raça de cachorro pra eu ter na minha casa?">
+<meta name="twitter:description" content="Descubra quais raças combinam com a sua casa e rotina: compatibilidade explicada, pontos a favor e de atenção, sem cadastro e sem enviar suas respostas.">
+<meta name="twitter:image" content="https://racacerta.com.br/og-image.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://www.googletagmanager.com">
+<link rel="stylesheet" href="../css/recomendador.css">
+<!--
+  Dados estruturados (schema.org) para buscadores entenderem a página:
+  WebApplication descreve a ferramenta gratuita; FAQPage espelha
+  exatamente as perguntas e respostas visíveis na seção #perguntas
+  (nunca prometer no código o que não está no texto da página).
+-->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"RaçaCerta — Qual raça combina com a sua casa","url":"https://racacerta.com.br/escolher-raca/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"pt-BR","description":"Recomendador de raças de cachorro a partir de 11 perguntas sobre casa, rotina e preferências, com percentual de compatibilidade explicado e cálculo 100% no navegador.","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"featureList":"11 perguntas; raças rankeadas por compatibilidade; pontos a favor e de atenção por raça; selo de presença no Brasil; respostas 100% no navegador"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Como funciona o recomendador de raças do RaçaCerta?","acceptedAnswer":{"@type":"Answer","text":"Você responde 11 perguntas sobre moradia, tempo que o cão fica sozinho, exercício, crianças, outros animais, alergia, pelo, latido, experiência, objetivo e orçamento (opcional). Raças incompatíveis com respostas críticas são eliminadas com o motivo explicado; as demais recebem uma nota de compatibilidade ponderada — rotina e espaço pesam mais — e aparecem em cards rankeados, 5 por vez, com pontos a favor e de atenção."}},
+{"@type":"Question","name":"O que significa o percentual de compatibilidade?","acceptedAnswer":{"@type":"Answer","text":"É o quanto a raça combina com o que você respondeu no formulário, numa escala de 0 a 100%. Não é probabilidade de dar certo nem garantia sobre um cão específico: temperamento varia por indivíduo, criação e socialização. Diferenças de até 2 pontos entre as primeiras são tratadas como empate técnico."}},
+{"@type":"Question","name":"Minhas respostas são enviadas para algum servidor?","acceptedAnswer":{"@type":"Answer","text":"Não. O cálculo roda 100% no seu navegador, sem cadastro, sem cookie de perfil e sem salvar suas respostas. Só contamos, de forma agregada e anônima, quantas pessoas concluem o formulário e se o resultado fez sentido para elas."}},
+{"@type":"Question","name":"E se nenhuma raça combinar bem comigo?","acceptedAnswer":{"@type":"Answer","text":"A página diz isso com todas as letras quando a melhor compatibilidade fica abaixo de 60%, em vez de coroar um vencedor fraco. Costuma indicar rotina apertada para um cachorro agora — por exemplo, mais de 8 horas sozinho por dia — ou respostas que vale rever."}},
+{"@type":"Question","name":"Vira-lata (SRD) entra na recomendação?","acceptedAnswer":{"@type":"Answer","text":"Entra. O SRD é o cão mais comum do Brasil e nunca é eliminado pelo porte, porque dá para escolher um indivíduo adulto do tamanho e temperamento que cabem na sua casa. Conhecer o cão adulto em ONG, feira de adoção ou lar temporário é a forma mais confiável de prever a convivência."}}
+]}]}
+</script>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="logo"><a href="../">Raça<b>Certa</b></a></p>
+  <h1 class="tagline" style="font-size:clamp(1.6rem,4.5vw,2.4rem);color:var(--ink);font-weight:800">Qual a melhor raça de cachorro pra eu ter na minha casa?</h1>
+  <p class="tagline">Responda 11 perguntas sobre sua casa e sua rotina e veja quais raças combinam com você — com o porquê de cada indicação, onde cada uma perde pontos e quais foram eliminadas. Tudo roda no seu navegador: suas respostas não saem do aparelho.</p>
+  <ul class="pills">
+    <li>11 perguntas</li><li>Compatibilidade explicada</li><li>Sem cadastro</li>
+    <li>Nada sai do navegador</li><li>Em português</li>
+  </ul>
+  <a class="voltar-classificador" href="../">Já tem um cachorro? Descubra a raça pela foto →</a>
+</div></header>
+
+<section id="recomendador"><div class="wrap">
+  <h2>Descubra a raça certa para a sua casa</h2>
+  <p class="lead">Não existe “melhor raça” no abstrato: existe a raça que cabe no seu espaço, no seu tempo e na sua família. O percentual de cada card é <strong>compatibilidade com o que você respondeu</strong> — não é promessa de que vai dar certo, porque temperamento varia por indivíduo, criação e socialização. Se nenhuma raça combinar bem, a página avisa em vez de fingir um vencedor.</p>
+  <div id="rec-app">
+    <p class="muted">Carregando o formulário…</p>
+    <noscript><p>Este recomendador precisa de JavaScript para calcular o resultado no seu navegador. Sem JavaScript, nada é calculado — e nenhuma resposta seria enviada, de qualquer forma.</p></noscript>
+  </div>
+</div></section>
+
+<section id="metodologia"><div class="wrap">
+  <h2>Como a conta é feita</h2>
+  <p class="lead">Regras transparentes, sem caixa-preta: primeiro eliminamos o incompatível, depois pontuamos o que sobrou. A mesma lógica que roda aqui é testada fora do navegador, com perfis conhecidos.</p>
+  <div class="cols">
+    <div class="card"><h3>1. Eliminação com motivo</h3><p class="muted">Apartamento pequeno elimina porte grande/gigante e energia máxima; alergia forte elimina quem solta muito pelo; bebê em casa elimina raça sem paciência com crianças (miniatura paciente, como Shih Tzu, não é eliminada só pelo tamanho); necessidade de silêncio elimina quem late muito; mais de 8 horas sozinho elimina quem sofre com solidão. As eliminadas ficam visíveis, com o motivo, para você conferir.</p></div>
+    <div class="card"><h3>2. Pontuação ponderada</h3><p class="muted">Cada característica comparável — espaço, energia, solidão, crianças, outros animais, pelo, latido, experiência, objetivo, custo e adaptação ao calor — vira uma nota de 0 a 1. Rotina e espaço pesam mais que o resto. Energia conta dos dois lados: cão agitado sem gasto destrói a casa; cão calmo forçado a correr sofre. Pergunta que não se aplica a você (sem crianças, orçamento pulado) sai da conta.</p></div>
+    <div class="card"><h3>3. Número honesto</h3><p class="muted">Diferença de até 2 pontos entre as primeiras é empate técnico, não ranking de precisão falsa. Cada card lista pontos a favor e de atenção gerados das maiores e menores notas, e um selo de presença no Brasil com fonte e data — incluindo o aviso explícito quando não localizamos canil oficial da raça no país, caso em que provavelmente seria preciso importar.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:16px">Limites que vale saber: as características são típicas da raça, não de um cão específico; filhote muda ao crescer; saúde e custo variam por linhagem e cidade. Antes de decidir, conheça cães adultos da raça (ou o SRD candidato) pessoalmente, converse com criador responsável ou ONG e, em dúvida de saúde, com um médico-veterinário.</p>
+</div></section>
+
+<section id="perguntas" class="faq"><div class="wrap">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Como funciona o recomendador de raças do RaçaCerta?</summary><p>Você responde 11 perguntas sobre moradia, tempo que o cão fica sozinho, exercício, crianças, outros animais, alergia, pelo, latido, experiência, objetivo e orçamento (opcional). Raças incompatíveis com respostas críticas são eliminadas com o motivo explicado; as demais recebem uma nota de compatibilidade ponderada — rotina e espaço pesam mais — e aparecem em cards rankeados, 5 por vez, com pontos a favor e de atenção.</p></details>
+  <details><summary>O que significa o percentual de compatibilidade?</summary><p>É o quanto a raça combina com o que você respondeu no formulário, numa escala de 0 a 100%. Não é probabilidade de dar certo nem garantia sobre um cão específico: temperamento varia por indivíduo, criação e socialização. Diferenças de até 2 pontos entre as primeiras são tratadas como empate técnico.</p></details>
+  <details><summary>Minhas respostas são enviadas para algum servidor?</summary><p>Não. O cálculo roda 100% no seu navegador, sem cadastro, sem cookie de perfil e sem salvar suas respostas. Só contamos, de forma agregada e anônima, quantas pessoas concluem o formulário e se o resultado fez sentido para elas.</p></details>
+  <details><summary>E se nenhuma raça combinar bem comigo?</summary><p>A página diz isso com todas as letras quando a melhor compatibilidade fica abaixo de 60%, em vez de coroar um vencedor fraco. Costuma indicar rotina apertada para um cachorro agora — por exemplo, mais de 8 horas sozinho por dia — ou respostas que vale rever.</p></details>
+  <details><summary>Vira-lata (SRD) entra na recomendação?</summary><p>Entra. O SRD é o cão mais comum do Brasil e nunca é eliminado pelo porte, porque dá para escolher um indivíduo adulto do tamanho e temperamento que cabem na sua casa. Conhecer o cão adulto em ONG, feira de adoção ou lar temporário é a forma mais confiável de prever a convivência.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <p><strong>RaçaCerta</strong> — formulário e resultado 100% no navegador. Nenhuma resposta é enviada para servidor algum. <a href="../">Identificar a raça pela foto</a></p>
+</div></footer>
+
+<script src="../js/recomendador-dados.js" defer></script>
+<script src="../js/recomendador.js" defer></script>
+</body>
+</html>
