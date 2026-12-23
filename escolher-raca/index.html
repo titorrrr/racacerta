@@ -50,27 +50,13 @@
 <html lang="pt-BR">
 <head>
 <!--
-  Google Analytics 4 (gtag.js) — conta/propriedade "RaçaCerta",
-  ID de medição G-PHYLZWSZH8.
-
-  Mede visitas e uso da página (páginas acessadas, origem,
-  aparelho e identificadores de medição), para acompanhar a
-  divulgação do projeto. Não recebe as respostas do questionário.
-  Os eventos do módulo registram conclusão, exibição do bloco de
-  adoção, pedido das próximas 5, raça clicada em "saiba mais" e
-  selo "Faz sentido pra mim" marcado/desmarcado em cada card
-  (raça, posição e ação, sem as respostas do questionário). Decisão registrada em
-  docs/decisoes.md, desenho do recomendador em
-  docs/mvp-recomendador.md (seção 9.1) e coleta futura em
-  docs/lgpd-e-coleta-futura.md.
+  Medição (Google Analytics 4, G-PHYLZWSZH8) SOB CONSENTIMENTO:
+  nenhum script do Google carrega nesta página antes do aceite da
+  categoria Analytics no banner de cookies (js/consentimento.js?v=7a219776,
+  LGPD fase 0, 23/12/2026). Quem injeta o gtag.js após o aceite é
+  esse módulo; recusar não bloqueia ferramenta nenhuma. Desenho em
+  docs/lgpd-e-coleta-futura.md e texto público em /privacidade/.
 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-PHYLZWSZH8"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-PHYLZWSZH8');
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qual raça de cachorro combina com a sua casa? — RaçaCerta</title>
@@ -91,8 +77,8 @@
 <meta name="twitter:description" content="Descubra quais raças combinam com a sua casa e rotina: compatibilidade explicada, pontos a favor e de atenção. Grátis e sem cadastro para usar.">
 <meta name="twitter:image" content="https://racacerta.com.br/og-image.png">
 <link rel="manifest" href="../site.webmanifest">
-<link rel="preconnect" href="https://www.googletagmanager.com">
 <link rel="stylesheet" href="../css/recomendador.css?v=ff6606d6">
+<link rel="stylesheet" href="../css/consentimento.css?v=e863d060">
 <!--
   Dados estruturados (schema.org) para buscadores entenderem a página:
   WebApplication descreve a ferramenta gratuita; FAQPage espelha
@@ -105,7 +91,7 @@
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Como funciona o recomendador de raças do RaçaCerta?","acceptedAnswer":{"@type":"Answer","text":"Você responde 18 perguntas sobre moradia (do apartamento pequeno à fazenda), clima da sua cidade, portes que você quer ver nas indicações (só esses portes entram no resultado, ou todos se você não tiver preferência), se o cão fica dentro ou fora de casa, tempo sozinho, exercício, crianças, outros animais, alergia, pelo, latido, experiência, condição de adestrar, objetivo, aparência, importância da longevidade, se você aceita o destaque de adoção de vira-lata (SRD) e orçamento (opcional) — várias aceitam mais de uma resposta, como ter bebê e criança maior, cachorro e gato, ou procurar companhia e alerta ao mesmo tempo. Raças incompatíveis com respostas críticas são eliminadas com o motivo explicado; as demais recebem uma nota de compatibilidade ponderada — rotina e espaço pesam mais — e aparecem em cards rankeados, 5 por vez, com pontos a favor e de atenção. O vira-lata (SRD) fica fora do ranking: para quem aceita adoção, ele aparece num bloco de destaque logo acima dos cards. As características de cada raça são sintetizadas dos padrões e fichas de órgãos oficiais (FCI, CBKC, AKC e outros), com as fontes na página de cada raça; o modelo está em evolução para aprender com o feedback de quem usa, mas hoje o percentual vem de regras transparentes e testadas."}},
 {"@type":"Question","name":"O que significa o percentual de compatibilidade?","acceptedAnswer":{"@type":"Answer","text":"É o quanto a raça combina com o que você respondeu no formulário, numa escala de 0 a 100%. Não é probabilidade de dar certo nem garantia sobre um cão específico: temperamento varia por indivíduo, criação e socialização. Diferenças de até 2 pontos entre as primeiras são tratadas como empate técnico."}},
-{"@type":"Question","name":"O que acontece com minhas respostas?","acceptedAnswer":{"@type":"Answer","text":"Na versão atual, o cálculo é feito no seu aparelho e as respostas ficam só nesta aba (sessionStorage), para você abrir a página de uma raça e voltar ao mesmo ponto do resultado; elas somem ao fechar a aba e não são enviadas ao RaçaCerta. O site usa o Google Analytics para medir visitas e eventos de uso, com identificadores de medição; esses eventos não incluem as respostas do questionário. Se você marcar o selo “Faz sentido pra mim” num card, o evento conta só a raça, a posição dela no ranking e se você marcou ou desmarcou — sem atrelar suas respostas."}},
+{"@type":"Question","name":"O que acontece com minhas respostas?","acceptedAnswer":{"@type":"Answer","text":"Na versão atual, o cálculo é feito no seu aparelho e as respostas ficam só nesta aba (sessionStorage), para você abrir a página de uma raça e voltar ao mesmo ponto do resultado; elas somem ao fechar a aba e não são enviadas ao RaçaCerta. O site só usa o Google Analytics para medir visitas e eventos de uso, com identificadores de medição, se você aceitar no banner de cookies; esses eventos não incluem as respostas do questionário. Se você marcar o selo “Faz sentido pra mim” num card, o evento conta só a raça, a posição dela no ranking e se você marcou ou desmarcou — sem atrelar suas respostas."}},
 {"@type":"Question","name":"E se nenhuma raça combinar bem comigo?","acceptedAnswer":{"@type":"Answer","text":"A página diz isso com todas as letras quando a melhor compatibilidade fica abaixo de 60%, em vez de coroar um vencedor fraco. Costuma indicar rotina apertada para um cachorro agora — por exemplo, mais de 8 horas sozinho por dia — ou respostas que vale rever."}},
 {"@type":"Question","name":"Vira-lata (SRD) entra na recomendação?","acceptedAnswer":{"@type":"Answer","text":"Ele não entra no ranking das raças: aparece num bloco de destaque de adoção logo acima do resultado, para quem aceita a ideia no formulário. O SRD é o cão mais comum do Brasil, e os abrigos e ONGs do país têm muitos esperando uma família. Adotando um adulto em ONG, feira de adoção ou lar temporário, você escolhe tamanho, temperamento e pelagem conhecendo o cão — a forma mais confiável de prever a convivência. Quem prefere só raças definidas não vê nem o destaque."}}
 ]}]}
@@ -150,16 +136,19 @@
   <h2>Perguntas frequentes</h2>
   <details><summary>Como funciona o recomendador de raças do RaçaCerta?</summary><p>Você responde <span data-total-perguntas>18</span> perguntas sobre moradia (do apartamento pequeno à fazenda), clima da sua cidade, portes que você quer ver nas indicações (só esses portes entram no resultado, ou todos se você não tiver preferência), se o cão fica dentro ou fora de casa, tempo sozinho, exercício, crianças, outros animais, alergia, pelo, latido, experiência, condição de adestrar, objetivo, aparência, importância da longevidade, se você aceita o destaque de adoção de vira-lata (SRD) e orçamento (opcional) — várias aceitam mais de uma resposta, como ter bebê e criança maior, cachorro e gato, ou procurar companhia e alerta ao mesmo tempo. Raças incompatíveis com respostas críticas são eliminadas com o motivo explicado; as demais recebem uma nota de compatibilidade ponderada — rotina e espaço pesam mais — e aparecem em cards rankeados, 5 por vez, com pontos a favor e de atenção. O vira-lata (SRD) fica fora do ranking: para quem aceita adoção, ele aparece num bloco de destaque logo acima dos cards. As características de cada raça são sintetizadas dos padrões e fichas de órgãos oficiais (FCI, CBKC, AKC e outros), com as fontes na página de cada raça; o modelo está em evolução para aprender com o feedback de quem usa, mas hoje o percentual vem de regras transparentes e testadas.</p></details>
   <details><summary>O que significa o percentual de compatibilidade?</summary><p>É o quanto a raça combina com o que você respondeu no formulário, numa escala de 0 a 100%. Não é probabilidade de dar certo nem garantia sobre um cão específico: temperamento varia por indivíduo, criação e socialização. Diferenças de até 2 pontos entre as primeiras são tratadas como empate técnico.</p></details>
-  <details><summary>O que acontece com minhas respostas?</summary><p>Na versão atual, o cálculo é feito no seu aparelho e as respostas ficam só nesta aba (sessionStorage), para você abrir a página de uma raça e voltar ao mesmo ponto do resultado; elas somem ao fechar a aba e não são enviadas ao RaçaCerta. O site usa o Google Analytics para medir visitas e eventos de uso, com identificadores de medição; esses eventos não incluem as respostas do questionário. Se você marcar o selo “Faz sentido pra mim” num card, o evento conta só a raça, a posição dela no ranking e se você marcou ou desmarcou — sem atrelar suas respostas.</p></details>
+  <details><summary>O que acontece com minhas respostas?</summary><p>Na versão atual, o cálculo é feito no seu aparelho e as respostas ficam só nesta aba (sessionStorage), para você abrir a página de uma raça e voltar ao mesmo ponto do resultado; elas somem ao fechar a aba e não são enviadas ao RaçaCerta. O site só usa o Google Analytics para medir visitas e eventos de uso, com identificadores de medição, se você aceitar no banner de cookies; esses eventos não incluem as respostas do questionário. Se você marcar o selo “Faz sentido pra mim” num card, o evento conta só a raça, a posição dela no ranking e se você marcou ou desmarcou — sem atrelar suas respostas.</p></details>
   <details><summary>E se nenhuma raça combinar bem comigo?</summary><p>A página diz isso com todas as letras quando a melhor compatibilidade fica abaixo de 60%, em vez de coroar um vencedor fraco. Costuma indicar rotina apertada para um cachorro agora — por exemplo, mais de 8 horas sozinho por dia — ou respostas que vale rever.</p></details>
   <details><summary>Vira-lata (SRD) entra na recomendação?</summary><p>Ele não entra no ranking das raças: aparece num bloco de destaque de adoção logo acima do resultado, para quem aceita a ideia no formulário. O SRD é o cão mais comum do Brasil, e os abrigos e ONGs do país têm muitos esperando uma família. Adotando um adulto em ONG, feira de adoção ou lar temporário, você escolhe tamanho, temperamento e pelagem conhecendo o cão — a forma mais confiável de prever a convivência. Quem prefere só raças definidas não vê nem o destaque.</p></details>
 </div></section>
 
 <footer><div class="wrap">
   <p><strong>RaçaCerta</strong> — recomendador de raças para a sua casa. <a href="../">Identificar a raça pela foto</a></p>
+  <p><a href="../privacidade/">Privacidade e cookies</a> ·
+  <button type="button" data-rc-abrir-preferencias>Preferências de cookies</button></p>
 </div></footer>
 
+<script src="../js/consentimento.js?v=7a219776" data-base="../" defer></script>
 <script src="../js/recomendador-dados.js?v=ab7c904e" defer></script>
-<script src="../js/recomendador.js?v=9a251bd8" defer></script>
+<script src="../js/recomendador.js?v=95499179" defer></script>
 </body>
 </html>
