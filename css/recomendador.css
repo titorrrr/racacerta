@@ -107,19 +107,28 @@ h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 10px}
    clara de disclosure — chevron que gira ao abrir, caixa inteira
    clicável pelo summary, foco visível e área de toque de 48px.
    O <details> nativo já expõe expandido/recolhido ao leitor de
-   tela; o chevron é reforço visual, nunca o único sinal. */
+   tela; o chevron é reforço visual, nunca o único sinal.
+   Estado aberto (feedback de 23/12/2026, com print): título do
+   summary centrado também aberto e conteúdo com respiro digno —
+   antes eram só 16px de margem e o título colado à esquerda,
+   com cara de layout desconfigurado ao abrir. O chevron é
+   absoluto à direita e o summary reserva padding dos dois lados,
+   então ele nunca sobrepõe nem descentra o título. */
 .metodologia-detalhe,.faq details,.rec-eliminadas{
+  --disclosure-respiro:clamp(22px,4.5vw,38px);
   background:var(--surface);border:1px solid var(--line);
-  border-radius:14px;padding:0}
+  border-radius:14px;padding:0;overflow:hidden}
 .metodologia-detalhe summary,.faq summary,.rec-eliminadas summary{
-  font-weight:700;cursor:pointer;min-height:48px;list-style:none;
-  display:flex;align-items:center;gap:12px;padding:10px 14px 10px 16px}
+  position:relative;font-weight:700;cursor:pointer;min-height:52px;
+  list-style:none;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:14px 54px}
 .metodologia-detalhe summary::-webkit-details-marker,
 .faq summary::-webkit-details-marker,
 .rec-eliminadas summary::-webkit-details-marker{display:none}
 .metodologia-detalhe summary::after,.faq summary::after,
-.rec-eliminadas summary::after{content:"";flex:none;width:10px;height:10px;
-  margin-left:auto;border-right:2px solid var(--accent);
+.rec-eliminadas summary::after{content:"";position:absolute;right:22px;
+  top:50%;width:10px;height:10px;margin-top:-8px;
+  border-right:2px solid var(--accent);
   border-bottom:2px solid var(--accent);transform:rotate(45deg);
   transition:transform .2s ease}
 .metodologia-detalhe[open]>summary::after,.faq details[open]>summary::after,
@@ -129,22 +138,38 @@ h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 10px}
 .metodologia-detalhe summary:focus-visible,.faq summary:focus-visible,
 .rec-eliminadas summary:focus-visible{outline:3px solid var(--amber);
   outline-offset:-3px}
+/* Aberto: respiro interno generoso e consistente nos quatro lados;
+   o summary ganha ar em cima e o conteúdo não encosta nas bordas. */
+.metodologia-detalhe[open],.faq details[open],.rec-eliminadas[open]{
+  padding-bottom:clamp(22px,3.5vw,30px)}
+.metodologia-detalhe[open]>summary,.faq details[open]>summary,
+.rec-eliminadas[open]>summary{padding-top:20px;padding-bottom:6px}
 .metodologia-detalhe>:not(summary),.faq details>:not(summary),
-.rec-eliminadas>:not(summary){margin-inline:16px}
+.rec-eliminadas>:not(summary){
+  margin-inline:var(--disclosure-respiro)}
 .metodologia-detalhe>:last-child,.faq details>:last-child,
-.rec-eliminadas>:last-child{margin-bottom:14px}
+.rec-eliminadas>:last-child{margin-bottom:0}
+@media(max-width:640px){
+  .metodologia-detalhe,.faq details,.rec-eliminadas{
+    --disclosure-respiro:20px}
+  .metodologia-detalhe summary,.faq summary,.rec-eliminadas summary{
+    padding-inline:46px}
+  .metodologia-detalhe summary::after,.faq summary::after,
+  .rec-eliminadas summary::after{right:18px}
+}
 /* Detalhamento técnico recolhido: fora da vista principal, presente
    no HTML. Fechado, a caixa encolhe até o título (feedback de
    23/12/2026: estava grande demais para o texto); aberto, volta à
-   largura de leitura, sempre centrado. */
+   largura de leitura, sempre centrado nos dois estados. */
 .metodologia-detalhe{width:fit-content;
   max-width:min(var(--leitura),100%);margin-inline:auto}
 .metodologia-detalhe[open]{width:min(var(--leitura),100%)}
-.metodologia-detalhe summary h2{font-size:1.1rem;margin:0}
-.metodologia-detalhe h3{margin:18px 0 6px}
-.metodologia-detalhe p{margin:10px 0 2px;color:var(--muted)}
+.metodologia-detalhe summary h2{font-size:1.1rem;margin:0;text-align:center}
+.metodologia-detalhe h3{margin:24px 0 8px;font-size:1.08rem}
+.metodologia-detalhe p{margin:12px 0 0;color:var(--muted)}
+.metodologia-detalhe>summary+p{margin-top:10px}
 .faq details{max-width:var(--leitura);margin:0 auto 10px}
-.faq p{margin:10px 0 2px;color:var(--muted)}
+.faq p{margin:12px 0 0;color:var(--muted)}
 footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center}
 .voltar-classificador{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;
   padding:10px 18px;border-radius:999px;border:1px solid var(--accent);
@@ -316,8 +341,9 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 #rec-app{overflow-anchor:none}
 .rec-fim-lista{margin:20px auto 0;font-weight:700;color:var(--accent-ink);text-align:center}
 .rec-eliminadas{margin:22px auto 0;max-width:var(--leitura)}
-.rec-eliminadas-lista{margin:12px 0 4px;padding-left:20px}
-.rec-eliminadas-lista>li{margin-bottom:12px}
+.rec-eliminadas-lista{margin-block:14px 0;padding-left:20px}
+.rec-eliminadas-lista>li{margin-bottom:14px}
+.rec-eliminadas-lista>li:last-child{margin-bottom:0}
 .rec-eliminada-score{color:var(--muted)}
 /* Disclaimer do selo por raça (feedback de 23/12/2026): bloquinho
    discreto logo acima dos cards (e abaixo da adoção), centrado na
