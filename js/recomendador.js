@@ -2398,7 +2398,68 @@ function iniciarInterface() {
       card.appendChild(placeholder);
     }
 
-    card.appendChild(el('h3', 'rec-card-nome', raca.nome));
+    /* Cabeçalho do card: nome e selo de feedback lado a lado.
+       Feedback visual do Thiago (23/12/2026, com print do rodapé):
+       o selo estava grande demais e escondido no fim do card,
+       competindo com o "saiba mais". Agora é uma pílula compacta
+       e forte logo ao lado do nome — visível antes da leitura do
+       card, sem empurrar o conteúdo. Nome longo pode quebrar em
+       mais de uma linha no mobile; o selo não encolhe nem some. */
+    var cabecalho = el('div', 'rec-card-cabecalho');
+    cabecalho.appendChild(el('h3', 'rec-card-nome', raca.nome));
+
+    /* Selo por raça (feedback do Thiago, 23/12/2026): no lugar da
+       pergunta global "esse resultado fez sentido?", cada card tem
+       o seu "Faz sentido" ligável/desligável — sinal por raça,
+       matéria-prima futura para aprimorar o algoritmo. Hoje o
+       clique vira só evento GA4 agregado (raça, posição, ação),
+       sem respostas do questionário; ligar o sinal ao perfil só
+       com consentimento e desenho LGPD aprovado (ver
+       docs/decisoes.md e docs/lgpd-e-coleta-futura.md). Estado na
+       aba (sessionStorage), restaurado no voltar/retomar sem
+       re-disparar evento; atualização no lugar, sem roubar
+       rolagem nem foco. Cards das próximas 5 nascem com o selo,
+       porque ele faz parte de renderizarCard. O texto visível é
+       curto ("♥ Faz sentido"); o rótulo acessível continua
+       completo e nomeando a raça. */
+    var marcado = estado.racasFazemSentido.indexOf(raca.slug) !== -1;
+    var seloSentido = el('button', 'rec-selo-sentido');
+    seloSentido.type = 'button';
+    var iconeSentido = el('span', 'rec-selo-sentido-icone');
+    iconeSentido.setAttribute('aria-hidden', 'true');
+    seloSentido.appendChild(iconeSentido);
+    seloSentido.appendChild(document.createTextNode('Faz sentido'));
+    function pintarSeloSentido() {
+      seloSentido.setAttribute('aria-pressed', marcado ? 'true' : 'false');
+      seloSentido.setAttribute('aria-label', marcado
+        ? 'Desmarcar ' + raca.nome + ' como raça que faz sentido para mim'
+        : 'Marcar ' + raca.nome + ' como raça que faz sentido para mim');
+      if (marcado) seloSentido.classList.add('rec-selo-sentido-marcado');
+      else seloSentido.classList.remove('rec-selo-sentido-marcado');
+      iconeSentido.textContent = marcado ? '✓' : '♥';
+    }
+    pintarSeloSentido();
+    seloSentido.addEventListener('click', function () {
+      marcado = !marcado;
+      if (marcado) {
+        if (estado.racasFazemSentido.indexOf(raca.slug) === -1) {
+          estado.racasFazemSentido.push(raca.slug);
+        }
+      } else {
+        estado.racasFazemSentido = estado.racasFazemSentido
+          .filter(function (slug) { return slug !== raca.slug; });
+      }
+      pintarSeloSentido();
+      dispararEvento('recomendador_faz_sentido', {
+        raca: raca.slug,
+        posicao: item.posicao,
+        acao: marcado ? 'marcar' : 'desmarcar'
+      });
+      salvarEstado();
+    });
+    cabecalho.appendChild(seloSentido);
+    card.appendChild(cabecalho);
+
     var meta = [ROTULO_PORTE[raca.porte] || raca.porte, formatarPeso(raca)]
       .filter(Boolean).join(' · ');
     card.appendChild(el('p', 'rec-card-meta', meta));
@@ -2472,56 +2533,15 @@ function iniciarInterface() {
       card.appendChild(selo);
     }
 
-    /* Selo por raça (feedback do Thiago, 23/12/2026): no lugar da
-       pergunta global "esse resultado fez sentido?", cada card tem
-       o seu "Faz sentido pra mim" ligável/desligável — sinal por
-       raça, matéria-prima futura para aprimorar o algoritmo.
-       Hoje o clique vira só evento GA4 agregado (raça, posição,
-       ação), sem respostas do questionário; ligar o sinal ao
-       perfil só com consentimento e desenho LGPD aprovado (ver
-       docs/decisoes.md e docs/lgpd-e-coleta-futura.md). Estado na
-       aba (sessionStorage), restaurado no voltar/retomar sem
-       re-disparar evento; atualização no lugar, sem roubar
-       rolagem nem foco. Cards das próximas 5 nascem com o selo,
-       porque ele faz parte de renderizarCard. */
-    var marcado = estado.racasFazemSentido.indexOf(raca.slug) !== -1;
-    var seloSentido = el('button', 'rec-selo-sentido');
-    seloSentido.type = 'button';
-    var checkSentido = el('span', 'rec-selo-sentido-check');
-    checkSentido.setAttribute('aria-hidden', 'true');
-    seloSentido.appendChild(checkSentido);
-    seloSentido.appendChild(document.createTextNode('Faz sentido pra mim'));
-    function pintarSeloSentido() {
-      seloSentido.setAttribute('aria-pressed', marcado ? 'true' : 'false');
-      seloSentido.setAttribute('aria-label', marcado
-        ? 'Desmarcar ' + raca.nome + ' como raça que faz sentido para mim'
-        : 'Marcar ' + raca.nome + ' como raça que faz sentido para mim');
-      if (marcado) seloSentido.classList.add('rec-selo-sentido-marcado');
-      else seloSentido.classList.remove('rec-selo-sentido-marcado');
-      checkSentido.textContent = marcado ? '✓ ' : '';
-    }
-    pintarSeloSentido();
-    seloSentido.addEventListener('click', function () {
-      marcado = !marcado;
-      if (marcado) {
-        if (estado.racasFazemSentido.indexOf(raca.slug) === -1) {
-          estado.racasFazemSentido.push(raca.slug);
-        }
-      } else {
-        estado.racasFazemSentido = estado.racasFazemSentido
-          .filter(function (slug) { return slug !== raca.slug; });
-      }
-      pintarSeloSentido();
-      dispararEvento('recomendador_faz_sentido', {
-        raca: raca.slug,
-        posicao: item.posicao,
-        acao: marcado ? 'marcar' : 'desmarcar'
-      });
-      salvarEstado();
-    });
-    card.appendChild(seloSentido);
-
-    var saiba = el('a', 'rec-btn rec-btn-alt rec-saiba-mais', 'Saiba mais sobre ' + raca.nome);
+    /* "Saiba mais" padronizado (feedback visual do Thiago,
+       23/12/2026): texto visível igual em todos os cards — antes
+       o nome da raça fazia o botão quebrar em duas linhas em
+       nomes longos — com fundo forte no verde do "Ver as
+       próximas", uma linha só e 100% centralizado (CSS). O
+       rótulo acessível continua nomeando a raça, para leitor de
+       tela e navegação por links não perderem o destino. */
+    var saiba = el('a', 'rec-btn rec-saiba-mais', 'Saiba mais sobre esta raça');
+    saiba.setAttribute('aria-label', 'Saiba mais sobre ' + raca.nome);
     saiba.href = '../racas/' + encodeURIComponent(raca.slug) + '/';
     saiba.addEventListener('click', function () {
       /* Salva a posição EXATA de rolagem no momento do clique (e o
@@ -2702,17 +2722,29 @@ function iniciarInterface() {
     /* Disclaimer do selo por raça (feedback do Thiago,
        23/12/2026): logo acima dos cards e abaixo do bloco de
        adoção quando ele aparece (sem SRD, direto acima dos
-       cards). Curto e direto, sem prometer rede neural já ativa:
-       hoje cada clique conta só raça e posição, sem guardar as
-       respostas, para ajudar a aprimorar o algoritmo de seleção.
-       Sem cards (ranking vazio), o aviso não aparece: não há
-       selo para clicar. */
+       cards). Na revisão visual do mesmo dia, ele pediu BEM mais
+       destaque — bloco próprio, cor forte e chamativa e símbolo
+       de atenção — porque o bloquinho discreto anterior passava
+       despercebido. Curto e direto, sem prometer rede neural já
+       ativa: hoje cada clique conta só raça e posição, sem
+       guardar as respostas, para ajudar a aprimorar o algoritmo
+       de seleção. Sem cards (ranking vazio), o aviso não
+       aparece: não há selo para clicar. */
     if (res.resultados.length) {
-      raiz.appendChild(el('p', 'rec-selo-aviso',
-        'Ajude a aprimorar as indicações: clique em “Faz sentido pra mim” ' +
-        'nas raças que combinam com você. Cada clique conta só a raça e a ' +
-        'posição dela, sem guardar suas respostas — e ajuda a melhorar o ' +
-        'algoritmo de seleção.'));
+      var avisoSelo = el('aside', 'rec-selo-aviso');
+      avisoSelo.setAttribute('aria-label', 'Atenção: ajude a aprimorar as indicações');
+      var iconeAviso = el('span', 'rec-selo-aviso-icone', '⚠');
+      iconeAviso.setAttribute('aria-hidden', 'true');
+      avisoSelo.appendChild(iconeAviso);
+      var textosAviso = el('div', 'rec-selo-aviso-textos');
+      textosAviso.appendChild(el('strong', 'rec-selo-aviso-titulo',
+        'Atenção: ajude a aprimorar as indicações'));
+      textosAviso.appendChild(el('p', 'rec-selo-aviso-texto',
+        'Clique em “♥ Faz sentido” nas raças que combinam com você. ' +
+        'Cada clique conta só a raça e a posição dela, sem guardar ' +
+        'suas respostas — e ajuda a melhorar o algoritmo de seleção.'));
+      avisoSelo.appendChild(textosAviso);
+      raiz.appendChild(avisoSelo);
     }
 
     var grade = el('div', 'rec-grade');
