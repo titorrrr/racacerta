@@ -34,11 +34,11 @@
  *   confiança da 1ª raça + dominância dela sobre a 2ª (p1/(p1+p2)).
  *   O selo mostra o acerto medido em 2.985 fotos de teste nunca vistas,
  *   por faixa de confiança (sempre com a 1ª raça >= 2,5x a 2ª):
- *   >=90% -> 98,8% | 80-90% -> 95,6% | 70-80% -> 89,9% | 60-70% -> 81,1%.
- *   (Fase 5: entrada 224x224, ensemble de 5 cabeças sobre EfficientNetB0
+ *   >=90% -> 98,4% | 80-90% -> 94,9% | 70-80% -> 90,6% | 60-70% -> 80,0%.
+ *   (Fase 5.1: entrada 224x224, ensemble de 5 cabeças sobre EfficientNetB0
  *   congelada, TTA por espelhamento — média da foto e do seu espelho.
  *   Medido no mesmo teste separado de 2.985 fotos da fase 4:
- *   top-1 72,3%, top-5 93,2%.)
+ *   top-1 72,2%, top-5 93,1%.)
  *   No vídeo, o selo continua sendo esse, calibrado em fotos: ainda não há
  *   conjunto de vídeos rotulados para calibrar um número próprio de vídeo.
  *
@@ -77,10 +77,10 @@
   function ratioTxt(r){return r>=10?'mais de 10×':(Math.round(r*10)/10).toString().replace('.',',')+'×';}
   // Faixas calibradas (teste de 2.985 fotos nunca vistas; 1a raca >=2,5x a 2a):
   function tierFor(top){
-    if(top>=0.9) return {pct:'98,8%',faixa:'confiança de 90% ou mais',forca:'praticamente comprova a raça do ponto de vista visual'};
-    if(top>=0.8) return {pct:'95,6%',faixa:'confiança entre 80% e 90%',forca:'praticamente comprova a raça do ponto de vista visual'};
-    if(top>=0.7) return {pct:'89,9%',faixa:'confiança entre 70% e 80%',forca:'é um indício muito forte da raça do ponto de vista visual'};
-    return {pct:'81,1%',faixa:'confiança entre 60% e 70%',forca:'é um indício forte da raça do ponto de vista visual'};
+    if(top>=0.9) return {pct:'98,4%',faixa:'confiança de 90% ou mais',forca:'praticamente comprova a raça do ponto de vista visual'};
+    if(top>=0.8) return {pct:'94,9%',faixa:'confiança entre 80% e 90%',forca:'praticamente comprova a raça do ponto de vista visual'};
+    if(top>=0.7) return {pct:'90,6%',faixa:'confiança entre 70% e 80%',forca:'é um indício muito forte da raça do ponto de vista visual'};
+    return {pct:'80,0%',faixa:'confiança entre 60% e 70%',forca:'é um indício forte da raça do ponto de vista visual'};
   }
   function showProof(tier,extra){
     var proof=$('clf-proof'); if(!proof) return;
@@ -203,7 +203,7 @@
     return loading;
   }
   // Recorta o quadrado central da fonte (foto, quadro de video ou camera)
-  // num canvas 224x224 — o tamanho de entrada do modelo da fase 5
+  // num canvas 224x224 — o tamanho de entrada do modelo da fase 5.1
   // (a fase 4 usava 160x160; 224 é a resolução nativa da EfficientNetB0
   // e foi o maior ganho isolado medido: +6,9 pontos de top-1 no teste).
   function centerCropCanvas(source,w,h){
