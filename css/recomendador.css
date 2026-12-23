@@ -17,7 +17,7 @@
  *   cards usando a largura disponível. Na página do recomendador
  *   (body.pagina-recomendador), o contêiner vai até 2048px para a
  *   grade caber mais cards em telas largas/ultrawide; texto corrido,
- *   formulário, adoção, eliminadas, feedback, metodologia e FAQ
+ *   formulário, adoção, eliminadas, selo por raça, metodologia e FAQ
  *   ficam em colunas centradas de leitura (820px, adoção 1180px),
  *   sem esticar parágrafo em ultrawide. Título/introdução do
  *   resultado são centrados; texto longo dentro dos blocos continua
@@ -199,7 +199,7 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .rec-btn:disabled{opacity:.45;cursor:not-allowed}
 .rec-privacidade{color:var(--muted);font-size:.9rem;margin:14px 0 0}
 
-/* --- Resultado: avisos, grade de cards, eliminadas, feedback --- */
+/* --- Resultado: avisos, grade de cards, eliminadas, selo por raça --- */
 /* Bloco de destaque de adoção (SRD fora do ranking, decisão de
    23/12/2026): centrado acima da grade, com teto próprio para não
    esticar em ultrawide, fundo quente para não parecer um card de
@@ -224,6 +224,18 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .rec-resultado-titulo:focus{outline:none}
 .rec-resultado-intro{color:var(--muted);max-width:var(--leitura);
   margin:0 auto 18px;text-align:center}
+/* Recorte de porte aplicado (feedback de 23/12/2026): aviso
+   discreto e centrado logo abaixo da intro, com o caminho para
+   editar as respostas no mesmo lugar — quem marcou portes
+   específicos entende por que a lista encolheu. */
+.rec-recorte-porte{color:var(--muted);font-weight:600;text-align:center;
+  max-width:var(--leitura);margin:-8px auto 18px}
+.rec-recorte-editar{font:inherit;font-weight:700;color:var(--accent-ink);
+  background:none;border:0;padding:4px 2px;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
+.rec-recorte-editar:hover{color:var(--accent)}
+.rec-recorte-editar:focus-visible{outline:3px solid var(--amber);
+  outline-offset:2px;border-radius:6px}
 .rec-aviso{border-radius:14px;padding:14px 18px;margin:0 auto 16px;
   font-weight:600;max-width:var(--leitura)}
 .rec-aviso-bemestar,.rec-aviso-fraco{background:var(--warn-bg);color:var(--warn)}
@@ -307,12 +319,22 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 .rec-eliminadas-lista{margin:12px 0 4px;padding-left:20px}
 .rec-eliminadas-lista>li{margin-bottom:12px}
 .rec-eliminada-score{color:var(--muted)}
-.rec-feedback{margin:26px auto 0;background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--radius);padding:18px;max-width:var(--leitura)}
-.rec-feedback-pergunta{font-weight:700;margin:0 0 12px;text-align:center}
-.rec-feedback-botoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.rec-feedback-sel{background:var(--accent) !important;color:#fff !important}
-.rec-feedback-obrigado{color:var(--muted);margin:12px 0 0;text-align:center}
+/* Disclaimer do selo por raça (feedback de 23/12/2026): bloquinho
+   discreto logo acima dos cards (e abaixo da adoção), centrado na
+   coluna de leitura, sem competir com os cards. */
+.rec-selo-aviso{color:var(--muted);font-weight:600;text-align:center;
+  max-width:var(--leitura);margin:0 auto 16px}
+/* Selo "Faz sentido pra mim" por card: botão-pílula com estado
+   ligado/desligado claro (check + fundo de destaque quando
+   marcado), área de toque confortável e foco visível. */
+.rec-selo-sentido{align-self:flex-start;min-height:44px;padding:10px 16px;
+  border-radius:999px;border:2px solid var(--accent);background:var(--surface);
+  color:var(--accent-ink);font:inherit;font-weight:700;cursor:pointer}
+.rec-selo-sentido:hover{background:var(--accent-soft)}
+.rec-selo-sentido-marcado{background:var(--accent);color:#fff}
+.rec-selo-sentido-marcado:hover{background:var(--accent)}
+.rec-selo-sentido:focus-visible{outline:3px solid var(--amber);
+  outline-offset:2px}
 
 /* Movimento reduzido: barras aparecem prontas, sem deslizar. */
 @media(prefers-reduced-motion:reduce){
@@ -321,7 +343,7 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
   .rec-eliminadas summary::after{transition:none}
 }
 @media print{
-  .rec-acoes,.rec-proximas,.rec-feedback,.voltar-classificador{display:none}
+  .rec-acoes,.rec-proximas,.rec-selo-aviso,.rec-selo-sentido,.voltar-classificador{display:none}
   .rec-card{break-inside:avoid}
 }
 
