@@ -1875,9 +1875,40 @@ function formatarPeso(raca) {
   return num(raca.pesoKg[0]) + '–' + num(raca.pesoKg[1]) + ' kg';
 }
 
+/* Total de perguntas exibido na página: fonte única é PERGUNTAS.
+   O HTML traz o número estático (SEO e leitura sem JavaScript) e
+   esta sincronização o reescreve a partir de PERGUNTAS.length ao
+   carregar — tagline, selo, FAQ visível (marcados com
+   data-total-perguntas), meta description e JSON-LD. Assim, uma
+   pergunta nova não deixa contador para trás: progresso ("Pergunta
+   X de N"), aviso de retomada e textos da página derivam todos da
+   mesma lista. O teste do motor ainda confere o HTML estático e o
+   ?v= (hash do conteúdo) dos assets, para HTML novo nunca rodar
+   com JS velho em cache — foi assim que a página chegou a dizer
+   "18 perguntas" abrindo em "Pergunta 1 de 17" (23/12/2026). */
+function sincronizarTotalPerguntas(doc) {
+  if (!doc || typeof doc.querySelectorAll !== 'function') return;
+  var total = String(PERGUNTAS.length);
+  function corrigir(texto) {
+    return String(texto).replace(/\d+ perguntas/g, total + ' perguntas');
+  }
+  Array.prototype.forEach.call(
+    doc.querySelectorAll('[data-total-perguntas]'),
+    function (no) { no.textContent = total; });
+  Array.prototype.forEach.call(
+    doc.querySelectorAll('meta[name="description"]'),
+    function (no) {
+      if (no.content) no.content = corrigir(no.content);
+    });
+  Array.prototype.forEach.call(
+    doc.querySelectorAll('script[type="application/ld+json"]'),
+    function (no) { no.textContent = corrigir(no.textContent); });
+}
+
 function iniciarInterface() {
   var raiz = document.getElementById('rec-app');
   if (!raiz) return; /* página sem o módulo: motor continua utilizável */
+  sincronizarTotalPerguntas(document);
 
   var racas = (typeof window !== 'undefined' && Array.isArray(window.RC_RACAS))
     ? window.RC_RACAS : [];
@@ -2826,7 +2857,8 @@ var RCRecomendador = {
   snapshotEstado: snapshotEstado,
   restaurarSnapshot: restaurarSnapshot,
   criarPersistencia: criarPersistencia,
-  primeiraPerguntaSemResposta: primeiraPerguntaSemResposta
+  primeiraPerguntaSemResposta: primeiraPerguntaSemResposta,
+  sincronizarTotalPerguntas: sincronizarTotalPerguntas
 };
 if (typeof window !== 'undefined') window.RCRecomendador = RCRecomendador;
 if (typeof module !== 'undefined' && module.exports) module.exports = RCRecomendador;
