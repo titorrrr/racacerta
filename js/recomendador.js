@@ -20,7 +20,12 @@
  *   a pessoa aceita SRD nas indicações; e a decisão seguinte, no
  *   mesmo dia, tirou o SRD do ranking de vez: ele aparece num bloco
  *   de destaque de adoção logo acima dos cards — sem posição, sem
- *   barrinha e sem "saiba mais" — para quem aceita adoção),
+ *   barrinha e sem "saiba mais" — para quem aceita adoção; e o
+ *   feedback seguinte transformou porte preferido em filtro real:
+ *   portes específicos marcados mostram só raças desses portes; e
+ *   o seguinte trocou a pergunta global de feedback por um selo
+ *   "Faz sentido pra mim" em cada card, sinal por raça para
+ *   aprimorar o algoritmo),
  *   ordenar as raças da base por compatibilidade com o que a pessoa
  *   respondeu, explicando em português de leigo por que cada raça
  *   entrou (pontos a favor), onde ela perde pontos (atenções) e quais
@@ -67,7 +72,11 @@
  *       opcional; ausente ou 'pular' = sem pontuação de custo;
  *       aceitaSrd ausente = 'tanto-faz': o bloco de destaque de
  *       adoção aparece; 'nao' esconde até o bloco. O SRD nunca entra
- *       no ranking, responda a pessoa o que responder).
+ *       no ranking, responda a pessoa o que responder;
+ *       portePreferido com portes específicos = recorte real do
+ *       resultado: só raças desses portes são avaliadas e aparecem
+ *       (cards, próximas 5 e eliminadas); 'sem-preferencia' ou
+ *       ausência = todos os portes).
  *       Perguntas de múltipla escolha (portePreferido, criancas,
  *       outrosAnimais, alergia, objetivo e aparencia — feedbacks do
  *       Thiago em 23/12/2026) chegam como ARRAY de valores; o motor
@@ -116,7 +125,10 @@
  * Saídas
  *   - recomendar(racas, respostas) devolve
  *     { resultados, eliminadas, melhorScore, totalEmpateTecnico,
- *       mostrarAdocao }. O SRD (porte 'variavel') nunca entra em
+ *       mostrarAdocao, portesSelecionados }. portesSelecionados é
+ *     a lista de portes específicos marcados (recorte aplicado)
+ *     ou null quando todos os portes entram. O SRD (porte
+ *     'variavel') nunca entra em
  *     resultados nem em eliminadas: mostrarAdocao diz à interface
  *     se o bloco de destaque de adoção aparece acima dos cards
  *     (aceitaSrd 'sim'/'tanto-faz'/ausente) ou não ('nao').
@@ -156,9 +168,10 @@ var PERGUNTAS = [
        quintal pequeno não é campo, cobertura com terraço não é
        apartamento apertado e chácara/sítio/fazenda muda o jogo para
        trabalho, pastoreio, guarda e cão de fora. Moradia é CONTEXTO
-       de espaço, não prisão de porte: quem decide o porte desejado é
-       a pergunta seguinte, e filtro duro de porte só dispara na
-       combinação inviável de verdade (ver motivosEliminacao). */
+       de espaço, não prisão de porte: quem recorta os portes que
+       aparecem é a pergunta seguinte; dentro do recorte, filtro
+       duro por moradia só dispara na combinação inviável de
+       verdade (ver motivosEliminacao). */
     id: 'moradia',
     titulo: 'Onde você mora?',
     ajuda: 'Pense no espaço real que o cachorro vai ter no dia a dia — quintal pequeno e fazenda são mundos diferentes.',
@@ -206,14 +219,19 @@ var PERGUNTAS = [
     ]
   },
   {
-    /* Porte PREFERIDO (segundo feedback, 23/12/2026): quem tem quintal
-       pode querer um pequeno; quem mora em apartamento pode ter
-       espaço e rotina para um grande. A preferência declarada pesa na
-       ordenação; divergência com as condições vira atenção explicada
-       no card, não eliminação silenciosa. */
+    /* Porte como FILTRO real (feedback do Thiago, 23/12/2026: "se
+       eu selecionei que prefiro cães de porte grande e gigante,
+       acho que ele não deveria sequer me mostrar cães de outros
+       portes"). Antes era preferência suave na pontuação — e quem
+       marcava grande+gigante ainda via pequeno no ranking, o que
+       quebra a confiança na resposta dada. Agora a pergunta diz a
+       verdade nova: portes específicos marcados recortam a
+       avaliação inteira (cards, próximas 5 e eliminadas); só
+       "sem preferência" mostra todos. Dentro do recorte, espaço
+       e rotina continuam pontuando e eliminando o inviável. */
     id: 'portePreferido',
-    titulo: 'Qual porte você prefere?',
-    ajuda: 'Marque todos que você teria com prazer. É preferência, não promessa: o resultado cruza isso com o seu espaço e a sua rotina e avisa quando os dois brigam.',
+    titulo: 'Quais portes você quer ver nas indicações?',
+    ajuda: 'Marque todos que você teria com prazer: só raças dos portes marcados entram no resultado. Se tamanho não importa, marque que não tem preferência e veja todos os portes.',
     multipla: true,
     opcoes: [
       { valor: 'mini', rotulo: 'Mini', descricao: 'Até uns 7 kg: colo, bolsa de transporte, apartamento' },
@@ -221,7 +239,7 @@ var PERGUNTAS = [
       { valor: 'medio', rotulo: 'Médio', descricao: 'Uns 14–27 kg: o meio-termo clássico' },
       { valor: 'grande', rotulo: 'Grande', descricao: 'Uns 27–45 kg: presença, força e espaço' },
       { valor: 'gigante', rotulo: 'Gigante', descricao: 'Acima de uns 45 kg: um urso gentil (ou nem tão gentil)' },
-      { valor: 'sem-preferencia', rotulo: 'Não tenho preferência de porte', descricao: 'O que combinar com a minha vida está ótimo', exclusiva: true }
+      { valor: 'sem-preferencia', rotulo: 'Não tenho preferência de porte', descricao: 'Mostra raças de todos os portes: o que combinar com a minha vida está ótimo', exclusiva: true }
     ]
   },
   {
@@ -453,9 +471,11 @@ var PERGUNTAS = [
  *    ninguém perde ponto por uma característica que não vive.
  *
  *    Rotina e espaço pesam mais (energia, espaço, solidão = 44 de
- *    ~146): é o que decide se o cão cabe na vida real da pessoa.
- *    Preferência declarada (porte, aparência) ordena com peso
- *    moderado, sem atropelar rotina e bem-estar. Clima pesa 8 (era
+ *    ~136): é o que decide se o cão cabe na vida real da pessoa.
+ *    Porte não pontua mais: virou recorte do resultado (só os
+ *    portes marcados aparecem), então pontuar de novo seria
+ *    redundante. Aparência ordena com peso moderado, sem
+ *    atropelar rotina e bem-estar. Clima pesa 8 (era
  *    bônus leve de 3 quando não havia pergunta de temperatura): com
  *    a cidade declarada, tolerância a calor/frio × exposição
  *    dentro/fora é bem-estar, não detalhe — mas continua abaixo de
@@ -471,7 +491,6 @@ var PERGUNTAS = [
  * ===================================================================== */
 var PESOS = {
   espaco: 14,        // porte × moradia (contexto, não prisão)
-  portePreferido: 10, // porte da raça × porte que a pessoa prefere
   dentroFora: 8,     // onde o cão vive × pelo, calor, solidão, porte
   energia: 16,       // energia da raça × exercício oferecido (dois lados)
   solidao: 14,       // tolerância a ficar sozinho × horas sozinho
@@ -759,22 +778,39 @@ function parcialEspaco(raca, r) {
   return clamp01(nota);
 }
 
-/* Porte preferido: preferência declarada ordena, não elimina.
-   Distância entre portes vizinhos perde pouco (quem quer pequeno
-   costuma aceitar médio); distância grande perde muito (quem quer
-   mini não quer gigante, e vice-versa). Sem preferência, a dimensão
-   sai da conta. SRD pontua alto: o indivíduo é escolhível no porte
-   desejado, com o critério de adotar adulto de tamanho conhecido. */
-var ORDEM_PORTE = { mini: 0, pequeno: 1, medio: 2, grande: 3, gigante: 4 };
-function parcialPortePreferido(raca, r) {
-  var prefs = (Array.isArray(r.portePreferido) ? r.portePreferido : [r.portePreferido])
-    .filter(function (v) { return ORDEM_PORTE[v] !== undefined; });
-  if (prefs.length === 0) return null;
-  if (raca.porte === 'variavel') return 0.85;
-  var distancia = Math.min.apply(null, prefs.map(function (v) {
-    return Math.abs(ORDEM_PORTE[v] - ORDEM_PORTE[raca.porte]);
-  }));
-  return [1.00, 0.65, 0.35, 0.18, 0.10][distancia];
+/* Recorte de porte (feedback do Thiago, 23/12/2026): portes
+   específicos marcados são filtro real, não preferência suave.
+   Devolve a lista de portes que entram na avaliação, na ordem da
+   pergunta, ou null quando todos entram ("sem preferência",
+   resposta antiga sem a pergunta ou marcação vazia/inválida já
+   saneada pela normalização). Quem chama (recomendar) filtra as
+   candidatas ANTES de avaliar: raça de outro porte não aparece
+   nos cards, nas próximas 5 nem nas eliminadas — e não recebe
+   score, porque não foi avaliada para esta pessoa. Por isso não
+   existe mais dimensão portePreferido no soft score: dentro do
+   recorte ela seria redundante (todas tirariam a mesma nota) e
+   fora dele ninguém aparece para ser punido. */
+var PORTES_VALIDOS = ['mini', 'pequeno', 'medio', 'grande', 'gigante'];
+function portesSelecionados(respostasBrutas) {
+  var r = normalizarRespostas(respostasBrutas);
+  var marcados = PORTES_VALIDOS.filter(function (v) {
+    return tem(r, 'portePreferido', v);
+  });
+  return marcados.length ? marcados : null;
+}
+/* "grande e gigante" a partir da lista de portes do recorte. */
+function listaPortes(portes) {
+  var nomes = (portes || []).map(function (v) {
+    return ROTULO_PORTE[v].replace('porte ', '');
+  });
+  if (nomes.length <= 1) return nomes[0] || '';
+  return nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+}
+/* Texto discreto do recorte aplicado, exibido no resultado para a
+   pessoa entender por que a lista encolheu. Sem recorte, ''. */
+function formatarRecortePorte(portes) {
+  if (!Array.isArray(portes) || portes.length === 0) return '';
+  return 'Mostrando só porte ' + listaPortes(portes) + ', como você escolheu.';
 }
 
 /* Dentro/fora de casa: onde o cão vive de verdade.
@@ -1133,7 +1169,6 @@ function parcialLongevidade(raca, r) {
 /* Mapa dimensão → função parcial, na ordem de leitura do card. */
 var PARCIAIS = {
   espaco: parcialEspaco,
-  portePreferido: parcialPortePreferido,
   dentroFora: parcialDentroFora,
   energia: parcialEnergia,
   solidao: parcialSolidao,
@@ -1182,19 +1217,6 @@ var TEXTOS = {
       }
       if (raca.porte === 'grande' || raca.porte === 'gigante') return 'É um cão ' + (raca.porte === 'gigante' ? 'gigante' : 'grande') + ': precisa de espaço para circular, deitar e descansar.';
       return 'Confira se há um canto tranquilo para ele descansar longe da circulação.';
-    }
-  },
-  portePreferido: {
-    pro: function (raca) {
-      if (raca.porte === 'variavel') return 'Dá para adotar um SRD adulto exatamente no porte que você prefere.';
-      return 'É do porte que você prefere: ' + ROTULO_PORTE[raca.porte].replace('porte ', '') + '.';
-    },
-    atencao: function (raca, r) {
-      var prefs = (Array.isArray(r.portePreferido) ? r.portePreferido : [r.portePreferido])
-        .filter(function (v) { return ORDEM_PORTE[v] !== undefined; })
-        .map(function (v) { return ROTULO_PORTE[v].replace('porte ', ''); });
-      return 'O porte dele (' + ROTULO_PORTE[raca.porte].replace('porte ', '') +
-        ') foge da sua preferência (' + prefs.join(', ') + '): pense se o dia a dia — colo, carro, ração, força na guia — combina com esse tamanho.';
     }
   },
   dentroFora: {
@@ -1476,8 +1498,9 @@ function montarProsEAtencoes(raca, respostas, parciais) {
   /* Atenções de honestidade que entram mesmo quando a dimensão pontua
      bem (segundo feedback, 23/12/2026): focinho curto sempre avisa o
      custo de saúde; guarda forte sem adestramento sempre avisa o
-     risco; porte longe da preferência sempre é dito com todas as
-     letras. Entram na frente e respeitam o teto de 2 atenções. */
+     risco. Porte não entra aqui: é recorte do resultado, e raça de
+     outro porte nem aparece. Entram na frente e respeitam o teto
+     de 2 atenções. */
   var forcadas = [];
   if ((raca.aparencia || []).indexOf('focinho-curto') !== -1 &&
       parciais.aparencia !== null && tem(respostas, 'aparencia', 'focinho-curto')) {
@@ -1486,9 +1509,6 @@ function montarProsEAtencoes(raca, respostas, parciais) {
   if (raca.guarda >= 4 &&
       (respostas.adestramento === 'sem-condicoes' || respostas.adestramento === 'basico')) {
     forcadas.push('adestramento');
-  }
-  if (parciais.portePreferido !== null && parciais.portePreferido <= 0.35) {
-    forcadas.push('portePreferido');
   }
   /* Clima em zona de risco (nota <= 0,35: pelo denso em cidade muito
      quente, pelo curto fora de casa no frio de serra ou na geada)
@@ -1626,8 +1646,20 @@ function recomendar(racas, respostas) {
      porte 'variavel' é só o SRD na base. A contagem de raças
      exibidas se ajusta sozinha (a UI conta resultados.length). */
   var normalizadas = normalizarRespostas(respostas);
+  /* Recorte de porte (feedback do Thiago, 23/12/2026): portes
+     específicos marcados filtram as candidatas antes da avaliação.
+     Raça de outro porte não aparece em lugar nenhum do resultado
+     — nem nos cards, nem nas próximas 5, nem nas eliminadas — e
+     a contagem exibida é só a do recorte. "Sem preferência" ou
+     resposta antiga sem a pergunta: todos os portes, como antes.
+     Combinação impossível dentro do recorte (ex.: apartamento
+     pequeno + só gigante) devolve resultados vazio e melhorScore
+     null: a UI diz isso com todas as letras e oferece editar as
+     respostas, sem fingir vencedor nem mostrar porte não pedido. */
+  var portes = portesSelecionados(normalizadas);
   var candidatas = (racas || []).filter(function (raca) {
-    return raca.porte !== 'variavel';
+    if (raca.porte === 'variavel') return false;
+    return portes === null || portes.indexOf(raca.porte) !== -1;
   });
   var avaliadas = candidatas.map(function (raca) { return avaliarRaca(raca, respostas); });
   function ordenar(a, b) {
@@ -1656,7 +1688,11 @@ function recomendar(racas, respostas) {
     /* Bloco de destaque de adoção acima dos cards: aparece para
        quem aceita SRD ('sim'/'tanto-faz'/resposta antiga) e some
        para quem disse 'nao' — sem card escondido nem sermão. */
-    mostrarAdocao: normalizadas.aceitaSrd !== 'nao'
+    mostrarAdocao: normalizadas.aceitaSrd !== 'nao',
+    /* Recorte de porte aplicado (lista) ou null = todos os
+       portes. A UI usa para o aviso discreto no resultado e para
+       a mensagem honesta de ranking vazio. */
+    portesSelecionados: portes
   };
 }
 
@@ -1728,7 +1764,8 @@ function snapshotEstado(estado) {
     passo: estado.passo,
     tela: estado.tela,
     mostrarAte: estado.mostrarAte,
-    feedback: estado.feedback || null,
+    racasFazemSentido: Array.isArray(estado.racasFazemSentido)
+      ? estado.racasFazemSentido.slice() : [],
     rolagem: estado.rolagem || 0,
     eliminadasAbertas: !!estado.eliminadasAbertas
   };
@@ -1785,8 +1822,19 @@ function restaurarSnapshot(bruto) {
     passo: passo,
     tela: tela,
     mostrarAte: mostrarAte,
-    feedback: ['sim', 'mais-ou-menos', 'nao'].indexOf(obj.feedback) !== -1
-      ? obj.feedback : null,
+    /* Feedback por raça: slugs marcados no selo de cada card.
+       Estado antigo com feedback global ('sim'/'mais-ou-menos'/
+       'nao') é ignorado sem quebrar a restauração — a pergunta
+       global saiu do resultado (feedback do Thiago, 23/12/2026).
+       Slug fora do padrão, duplicado ou excesso é saneado. */
+    racasFazemSentido: (Array.isArray(obj.racasFazemSentido)
+      ? obj.racasFazemSentido : [])
+      .filter(function (slug, i, lista) {
+        return typeof slug === 'string' &&
+          /^[a-z0-9][a-z0-9-]*$/.test(slug) &&
+          lista.indexOf(slug) === i;
+      })
+      .slice(0, 500),
     rolagem: rolagem,
     eliminadasAbertas: !!obj.eliminadasAbertas
   };
@@ -1839,7 +1887,10 @@ function criarPersistencia(storage) {
  *                                     na restauração pelo voltar)
  *      recomendador_proximas5        (pediu o lote seguinte)
  *      recomendador_saiba_mais       { raca: slug }
- *      recomendador_feedback         { resposta: 'sim'|'mais-ou-menos'|'nao' }
+ *      recomendador_faz_sentido      { raca: slug, posicao: N,
+ *                                      acao: 'marcar'|'desmarcar' }
+ *                                     (selo por card; sem respostas
+ *                                     do questionário atreladas)
  *    Se window.gtag não existir (bloqueador, file://, teste), nada
  *    acontece — a ferramenta funciona igual.
  *
@@ -1852,8 +1903,8 @@ function criarPersistencia(storage) {
  *    Decisão de UX: selecionar NÃO avança sozinho (seta do teclado
  *    explorando opções não pode pular de pergunta); o avanço é pelo
  *    botão "Continuar", grande e sempre no mesmo lugar.
- *    No resultado, revelar o próximo lote e responder ao feedback
- *    são atualizações NO LUGAR, sem re-renderizar a tela (feedback
+ *    No resultado, revelar o próximo lote e marcar o selo de uma
+ *    raça são atualizações NO LUGAR, sem re-renderizar a tela (feedback
  *    do Thiago em 23/12/2026: "ver as próximas 5" voltava ao topo).
  *    Quem usa mouse/toque fica exatamente onde estava; quem ativa
  *    pelo teclado cai no título do primeiro card novo, com
@@ -1937,7 +1988,7 @@ function iniciarInterface() {
     tela: 'pergunta',      /* 'pergunta' | 'resultado' */
     mostrarAte: 5,         /* cards visíveis: 5 por vez (desenho, 8.1) */
     resultado: null,
-    feedback: null,
+    racasFazemSentido: [], /* slugs marcados no selo por card */
     rolagem: 0,            /* scrollY do resultado, p/ voltar no lugar */
     eliminadasAbertas: false,
     profundidade: 0        /* entradas nossas empilhadas no histórico */
@@ -2132,7 +2183,7 @@ function iniciarInterface() {
     recomecar.addEventListener('click', function () {
       descartarOferta();
       estado.respostas = {}; estado.passo = 0; estado.resultado = null;
-      estado.mostrarAte = 5; estado.feedback = null;
+      estado.mostrarAte = 5; estado.racasFazemSentido = [];
       estado.rolagem = 0; estado.eliminadasAbertas = false;
       persistencia.limpar();
       renderizarPergunta();
@@ -2290,7 +2341,7 @@ function iniciarInterface() {
       } else {
         estado.resultado = recomendar(racas, estado.respostas);
         estado.mostrarAte = 5;
-        estado.feedback = null;
+        estado.racasFazemSentido = [];
         estado.eliminadasAbertas = false;
         estado.rolagem = 0;
         dispararEvento('recomendador_concluido');
@@ -2421,6 +2472,55 @@ function iniciarInterface() {
       card.appendChild(selo);
     }
 
+    /* Selo por raça (feedback do Thiago, 23/12/2026): no lugar da
+       pergunta global "esse resultado fez sentido?", cada card tem
+       o seu "Faz sentido pra mim" ligável/desligável — sinal por
+       raça, matéria-prima futura para aprimorar o algoritmo.
+       Hoje o clique vira só evento GA4 agregado (raça, posição,
+       ação), sem respostas do questionário; ligar o sinal ao
+       perfil só com consentimento e desenho LGPD aprovado (ver
+       docs/decisoes.md e docs/lgpd-e-coleta-futura.md). Estado na
+       aba (sessionStorage), restaurado no voltar/retomar sem
+       re-disparar evento; atualização no lugar, sem roubar
+       rolagem nem foco. Cards das próximas 5 nascem com o selo,
+       porque ele faz parte de renderizarCard. */
+    var marcado = estado.racasFazemSentido.indexOf(raca.slug) !== -1;
+    var seloSentido = el('button', 'rec-selo-sentido');
+    seloSentido.type = 'button';
+    var checkSentido = el('span', 'rec-selo-sentido-check');
+    checkSentido.setAttribute('aria-hidden', 'true');
+    seloSentido.appendChild(checkSentido);
+    seloSentido.appendChild(document.createTextNode('Faz sentido pra mim'));
+    function pintarSeloSentido() {
+      seloSentido.setAttribute('aria-pressed', marcado ? 'true' : 'false');
+      seloSentido.setAttribute('aria-label', marcado
+        ? 'Desmarcar ' + raca.nome + ' como raça que faz sentido para mim'
+        : 'Marcar ' + raca.nome + ' como raça que faz sentido para mim');
+      if (marcado) seloSentido.classList.add('rec-selo-sentido-marcado');
+      else seloSentido.classList.remove('rec-selo-sentido-marcado');
+      checkSentido.textContent = marcado ? '✓ ' : '';
+    }
+    pintarSeloSentido();
+    seloSentido.addEventListener('click', function () {
+      marcado = !marcado;
+      if (marcado) {
+        if (estado.racasFazemSentido.indexOf(raca.slug) === -1) {
+          estado.racasFazemSentido.push(raca.slug);
+        }
+      } else {
+        estado.racasFazemSentido = estado.racasFazemSentido
+          .filter(function (slug) { return slug !== raca.slug; });
+      }
+      pintarSeloSentido();
+      dispararEvento('recomendador_faz_sentido', {
+        raca: raca.slug,
+        posicao: item.posicao,
+        acao: marcado ? 'marcar' : 'desmarcar'
+      });
+      salvarEstado();
+    });
+    card.appendChild(seloSentido);
+
     var saiba = el('a', 'rec-btn rec-btn-alt rec-saiba-mais', 'Saiba mais sobre ' + raca.nome);
     saiba.href = '../racas/' + encodeURIComponent(raca.slug) + '/';
     saiba.addEventListener('click', function () {
@@ -2511,11 +2611,35 @@ function iniciarInterface() {
     raiz.textContent = '';
     var res = estado.resultado;
 
+    /* Editar respostas empilha etapa: voltar do navegador retorna
+       ao resultado, avançar volta à edição. Usado pelo aviso de
+       recorte de porte e pelo botão no fim do resultado. */
+    function editarRespostas() {
+      estado.passo = 0;
+      renderizarPergunta();
+      empilharEtapa();
+    }
+
     var titulo = el('h2', 'rec-resultado-titulo', 'Raças que combinam com a sua casa');
     raiz.appendChild(titulo);
     raiz.appendChild(el('p', 'rec-resultado-intro',
       'O percentual é compatibilidade com o que você respondeu — não é promessa de que vai dar certo. ' +
       'Cada card mostra por que a raça entrou e onde ela perde pontos.'));
+
+    /* Recorte de porte visível, de forma discreta (feedback do
+       Thiago, 23/12/2026): quem marcou portes específicos precisa
+       entender por que a lista encolheu — e ter o caminho de volta
+       a um clique, sem caçar o botão no fim da página. */
+    if (res.portesSelecionados) {
+      var recorte = el('p', 'rec-recorte-porte');
+      recorte.appendChild(document.createTextNode(
+        formatarRecortePorte(res.portesSelecionados) + ' '));
+      var editarRecorte = el('button', 'rec-recorte-editar', 'Editar respostas');
+      editarRecorte.type = 'button';
+      editarRecorte.addEventListener('click', editarRespostas);
+      recorte.appendChild(editarRecorte);
+      raiz.appendChild(recorte);
+    }
 
     /* Alerta de bem-estar: cão de fora (segundo feedback, 23/12/2026).
        Fora de casa só é recomendação com abrigo, sombra, água e
@@ -2538,10 +2662,26 @@ function iniciarInterface() {
       raiz.appendChild(bemEstar);
     }
 
-    /* Nenhuma raça forte: dizer com todas as letras (desenho, 7.2). */
+    /* Nenhuma raça forte: dizer com todas as letras (desenho, 7.2).
+       Ranking vazio dentro do recorte de porte (ex.: apartamento
+       pequeno + só gigante) é dito como o que é — combinação que
+       não fecha — sem fingir vencedor nem mostrar porte que a
+       pessoa não pediu; o caminho é editar as respostas. */
     if (res.melhorScore === null) {
-      raiz.appendChild(el('p', 'rec-aviso rec-aviso-fraco',
-        'Nenhuma raça da base passou nos seus filtros. Vale rever as respostas — ou olhar as eliminadas abaixo para entender o que pesou.'));
+      var textoVazio;
+      if (res.portesSelecionados && res.eliminadas.length) {
+        textoVazio = 'Nenhuma raça de porte ' + listaPortes(res.portesSelecionados) +
+          ' passou nos seus filtros. Não mostramos outros portes porque foi o que você escolheu: ' +
+          'vale editar as respostas para ampliar os portes ou rever o que pesou — ' +
+          'as raças desse recorte que ficaram fora estão abaixo, com os motivos.';
+      } else if (res.portesSelecionados) {
+        textoVazio = 'Nenhuma raça de porte ' + listaPortes(res.portesSelecionados) +
+          ' para mostrar dentro desse recorte. Não mostramos outros portes porque foi o que você escolheu: ' +
+          'vale editar as respostas para ampliar os portes.';
+      } else {
+        textoVazio = 'Nenhuma raça da base passou nos seus filtros. Vale rever as respostas — ou olhar as eliminadas abaixo para entender o que pesou.';
+      }
+      raiz.appendChild(el('p', 'rec-aviso rec-aviso-fraco', textoVazio));
     } else if (res.melhorScore < 60) {
       raiz.appendChild(el('p', 'rec-aviso rec-aviso-fraco',
         'Nenhuma raça combinou forte com as suas respostas (a melhor ficou em ' + res.melhorScore + '%). ' +
@@ -2557,6 +2697,22 @@ function iniciarInterface() {
       raiz.appendChild(el('p', 'rec-empate-nota',
         'As ' + res.totalEmpateTecnico + ' primeiras estão em empate técnico (diferença de até ' +
         MARGEM_EMPATE_TECNICO + ' pontos): combinam igualmente com você — a escolha entre elas é estilo de vida, não precisão do ranking.'));
+    }
+
+    /* Disclaimer do selo por raça (feedback do Thiago,
+       23/12/2026): logo acima dos cards e abaixo do bloco de
+       adoção quando ele aparece (sem SRD, direto acima dos
+       cards). Curto e direto, sem prometer rede neural já ativa:
+       hoje cada clique conta só raça e posição, sem guardar as
+       respostas, para ajudar a aprimorar o algoritmo de seleção.
+       Sem cards (ranking vazio), o aviso não aparece: não há
+       selo para clicar. */
+    if (res.resultados.length) {
+      raiz.appendChild(el('p', 'rec-selo-aviso',
+        'Ajude a aprimorar as indicações: clique em “Faz sentido pra mim” ' +
+        'nas raças que combinam com você. Cada clique conta só a raça e a ' +
+        'posição dela, sem guardar suas respostas — e ajuda a melhorar o ' +
+        'algoritmo de seleção.'));
     }
 
     var grade = el('div', 'rec-grade');
@@ -2661,13 +2817,7 @@ function iniciarInterface() {
     var acoes = el('div', 'rec-acoes');
     var editar = el('button', 'rec-btn rec-btn-alt', 'Editar respostas');
     editar.type = 'button';
-    editar.addEventListener('click', function () {
-      /* Editar empilha etapa: voltar do navegador retorna ao
-         resultado, avançar volta à edição. */
-      estado.passo = 0;
-      renderizarPergunta();
-      empilharEtapa();
-    });
+    editar.addEventListener('click', editarRespostas);
     var refazer = el('button', 'rec-btn rec-btn-alt', 'Refazer do zero');
     refazer.type = 'button';
     refazer.addEventListener('click', function () {
@@ -2676,7 +2826,7 @@ function iniciarInterface() {
          vazio. Entradas antigas do histórico não têm respostas
          (só o marcador da etapa), então voltar não as ressuscita. */
       estado.respostas = {}; estado.passo = 0; estado.resultado = null;
-      estado.mostrarAte = 5; estado.feedback = null;
+      estado.mostrarAte = 5; estado.racasFazemSentido = [];
       estado.rolagem = 0; estado.eliminadasAbertas = false;
       persistencia.limpar();
       renderizarPergunta();
@@ -2685,54 +2835,6 @@ function iniciarInterface() {
     acoes.appendChild(editar);
     acoes.appendChild(refazer);
     raiz.appendChild(acoes);
-
-    /* Feedback agregado (desenho, 9.1): só o clique vira evento GA4,
-       sem nenhuma resposta do formulário atrelada. */
-    var feedback = el('div', 'rec-feedback');
-    feedback.appendChild(el('p', 'rec-feedback-pergunta', 'Esse resultado fez sentido para você?'));
-    var opcoesFb = [
-      { valor: 'sim', rotulo: 'Sim' },
-      { valor: 'mais-ou-menos', rotulo: 'Mais ou menos' },
-      { valor: 'nao', rotulo: 'Não' }
-    ];
-    var botoes = el('div', 'rec-feedback-botoes');
-    var botoesFb = [];
-    var obrigado = null;
-    function mostrarObrigado() {
-      if (obrigado) return;
-      obrigado = el('p', 'rec-feedback-obrigado',
-        'Obrigado! Contamos só o total de respostas, sem guardar o seu formulário.');
-      feedback.appendChild(obrigado);
-    }
-    opcoesFb.forEach(function (op) {
-      var b = el('button', 'rec-btn rec-btn-alt', op.rotulo);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', estado.feedback === op.valor ? 'true' : 'false');
-      if (estado.feedback === op.valor) b.classList.add('rec-feedback-sel');
-      b.addEventListener('click', function () {
-        if (estado.feedback === op.valor) return;
-        estado.feedback = op.valor;
-        dispararEvento('recomendador_feedback', { resposta: op.valor });
-        /* Atualização no lugar, sem re-renderizar o resultado:
-           re-desenhar focava o título e jogava a pessoa ao topo
-           (mesmo defeito do "próximas 5", feedback de 23/12/2026).
-           Só o estado visual dos botões e o agradecimento mudam;
-           foco e rolagem ficam onde estavam. */
-        botoesFb.forEach(function (outro) {
-          var selecionado = outro === b;
-          outro.setAttribute('aria-pressed', selecionado ? 'true' : 'false');
-          if (selecionado) outro.classList.add('rec-feedback-sel');
-          else outro.classList.remove('rec-feedback-sel');
-        });
-        mostrarObrigado();
-        salvarEstado();
-      });
-      botoesFb.push(b);
-      botoes.appendChild(b);
-    });
-    feedback.appendChild(botoes);
-    if (estado.feedback) mostrarObrigado();
-    raiz.appendChild(feedback);
 
     if (restaurar) {
       /* Pousa EXATAMENTE onde a pessoa estava ao clicar em "saiba
@@ -2759,7 +2861,7 @@ function iniciarInterface() {
     estado.passo = snap.passo;
     estado.tela = snap.tela;
     estado.mostrarAte = snap.mostrarAte;
-    estado.feedback = snap.feedback;
+    estado.racasFazemSentido = (snap.racasFazemSentido || []).slice();
     estado.rolagem = snap.rolagem;
     estado.eliminadasAbertas = snap.eliminadasAbertas;
     /* Resultado recalculado, nunca salvo pronto: mesmo ranking,
@@ -2795,7 +2897,7 @@ function iniciarInterface() {
       aplicarSnapshot(snap);
     } else {
       /* Estado apagado (refazer do zero): voltar não ressuscita. */
-      estado.respostas = {}; estado.resultado = null; estado.feedback = null;
+      estado.respostas = {}; estado.resultado = null; estado.racasFazemSentido = [];
       estado.mostrarAte = 5; estado.rolagem = 0; estado.eliminadasAbertas = false;
     }
     /* Sem snapshot (refazer apagou), a etapa do marcador não vale:
@@ -2916,6 +3018,8 @@ var RCRecomendador = {
   formatarVidaAnos: formatarVidaAnos,
   formatarOrigem: formatarOrigem,
   normalizarRespostas: normalizarRespostas,
+  portesSelecionados: portesSelecionados,
+  formatarRecortePorte: formatarRecortePorte,
   motivosEliminacao: motivosEliminacao,
   avaliarRaca: avaliarRaca,
   recomendar: recomendar,
