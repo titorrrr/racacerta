@@ -22,23 +22,13 @@
 <html lang="pt-BR">
 <head>
 <!--
-  Google Analytics 4 (gtag.js) — conta/propriedade "RaçaCerta",
-  ID de medição G-PHYLZWSZH8.
-
-  Mede visitas e uso da página (páginas acessadas, origem,
-  aparelho e identificadores de medição), para acompanhar a
-  divulgação do projeto. Não recebe foto, vídeo nem resultado da
-  análise atual. Decisão registrada em docs/decisoes.md e desenho
-  de coleta futura em docs/lgpd-e-coleta-futura.md. Instalado só no
-  RaçaCerta; o site do Akita Americano (site/) não tem Analytics.
+  Medição (Google Analytics 4, G-PHYLZWSZH8) SOB CONSENTIMENTO:
+  nenhum script do Google carrega nesta página antes do aceite da
+  categoria Analytics no banner de cookies (js/consentimento.js?v=7a219776,
+  LGPD fase 0, 23/12/2026). Quem injeta o gtag.js após o aceite é
+  esse módulo; recusar não bloqueia ferramenta nenhuma. Desenho em
+  docs/lgpd-e-coleta-futura.md e texto público em /privacidade/.
 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-PHYLZWSZH8"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-PHYLZWSZH8');
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaçaCerta — Descubra a raça do seu cachorro por foto, grátis</title>
@@ -59,7 +49,7 @@
 <meta name="twitter:description" content="Descubra a raça do seu cachorro por foto, vídeo ou câmera: 330 raças, dois modos de análise e confiança calibrada em testes.">
 <meta name="twitter:image" content="https://racacerta.com.br/og-image.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preconnect" href="https://www.googletagmanager.com">
+<link rel="stylesheet" href="css/consentimento.css?v=e863d060">
 <!--
   Dados estruturados (schema.org) para buscadores entenderem a página:
   WebApplication descreve a ferramenta gratuita; FAQPage espelha
@@ -74,7 +64,7 @@
 {"@type":"Question","name":"O RaçaCerta funciona com vira-lata (SRD)?","acceptedAnswer":{"@type":"Answer","text":"Funciona como leitura de semelhança visual: o resultado mostra com quais raças os traços do seu cão mais se parecem. Percentuais não são composição genética — um vira-lata pode parecer com raças que não estão na ancestralidade dele. Resultado espalhado entre várias raças costuma indicar mistura. Para composição genética real, só teste de DNA."}},
 {"@type":"Question","name":"A análise é um teste de DNA ou comprova pedigree?","acceptedAnswer":{"@type":"Answer","text":"Não. É uma estimativa estatística a partir de padrões visuais, calibrada em 2.985 fotos de teste. Ela não substitui teste genético, pedigree nem avaliação de especialista."}},
 {"@type":"Question","name":"Ainda não tenho cachorro. Qual raça combina com a minha casa?","acceptedAnswer":{"@type":"Answer","text":"Use o recomendador do RaçaCerta: responda sobre moradia, rotina, crianças, outros animais, alergia e experiência, e veja as raças populares no Brasil rankeadas pelo quanto combinam com as suas respostas, com pontos a favor e de atenção. Grátis e sem cadastro para usar."}},
-{"@type":"Question","name":"Preciso instalar aplicativo ou pagar?","acceptedAnswer":{"@type":"Answer","text":"Não. O RaçaCerta é gratuito e sem cadastro para usar. Na versão atual, a análise da foto, do vídeo ou da câmera é feita no aparelho e a imagem analisada não é enviada ao RaçaCerta; o site usa o Google Analytics para medir visitas e uso, sem receber a imagem nem o resultado."}},
+{"@type":"Question","name":"Preciso instalar aplicativo ou pagar?","acceptedAnswer":{"@type":"Answer","text":"Não. O RaçaCerta é gratuito e sem cadastro para usar. Na versão atual, a análise da foto, do vídeo ou da câmera é feita no aparelho e a imagem analisada não é enviada ao RaçaCerta; o site só usa o Google Analytics para medir visitas e uso se você aceitar no banner de cookies, sem receber a imagem nem o resultado."}},
 {"@type":"Question","name":"Por que o resultado às vezes vem espalhado entre várias raças?","acceptedAnswer":{"@type":"Answer","text":"Confiança espalhada costuma indicar mistura de raças, raça fora das 330 do modelo, foto atípica (pose, luz, filhote) ou raças muito parecidas entre si. Nesses casos, um vídeo de vários ângulos tende a concentrar melhor o resultado."}}
 ]}]}
 </script>
@@ -317,14 +307,17 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
   <details><summary>O RaçaCerta funciona com vira-lata (SRD)?</summary><p>Funciona como leitura de semelhança visual: o resultado mostra com quais raças os traços do seu cão mais se parecem. Percentuais não são composição genética — um vira-lata pode parecer com raças que não estão na ancestralidade dele. Resultado espalhado entre várias raças costuma indicar mistura. Para composição genética real, só teste de DNA.</p></details>
   <details><summary>A análise é um teste de DNA ou comprova pedigree?</summary><p>Não. É uma estimativa estatística a partir de padrões visuais, calibrada em 2.985 fotos de teste. Ela não substitui teste genético, pedigree nem avaliação de especialista.</p></details>
   <details><summary>Ainda não tenho cachorro. Qual raça combina com a minha casa?</summary><p>Use o <a href="escolher-raca/">recomendador do RaçaCerta</a>: responda sobre moradia, rotina, crianças, outros animais, alergia e experiência, e veja as raças populares no Brasil rankeadas pelo quanto combinam com as suas respostas, com pontos a favor e de atenção. Grátis e sem cadastro para usar.</p></details>
-  <details><summary>Preciso instalar aplicativo ou pagar?</summary><p>Não. O RaçaCerta é gratuito e sem cadastro para usar. Na versão atual, a análise da foto, do vídeo ou da câmera é feita no aparelho e a imagem analisada não é enviada ao RaçaCerta; o site usa o Google Analytics para medir visitas e uso, sem receber a imagem nem o resultado.</p></details>
+  <details><summary>Preciso instalar aplicativo ou pagar?</summary><p>Não. O RaçaCerta é gratuito e sem cadastro para usar. Na versão atual, a análise da foto, do vídeo ou da câmera é feita no aparelho e a imagem analisada não é enviada ao RaçaCerta; o site só usa o Google Analytics para medir visitas e uso se você aceitar no banner de cookies, sem receber a imagem nem o resultado.</p></details>
   <details><summary>Por que o resultado às vezes vem espalhado entre várias raças?</summary><p>Confiança espalhada costuma indicar mistura de raças, raça fora das 330 do modelo, foto atípica (pose, luz, filhote) ou raças muito parecidas entre si. Nesses casos, um vídeo de vários ângulos tende a concentrar melhor o resultado.</p></details>
 </div></section>
 
 <footer><div class="wrap">
   <p><strong>RaçaCerta</strong> — identificação de raças por foto, vídeo e câmera e recomendador de raças para a sua casa.</p>
+  <p><a href="privacidade/">Privacidade e cookies</a> ·
+  <button type="button" data-rc-abrir-preferencias>Preferências de cookies</button></p>
 </div></footer>
 
+<script src="js/consentimento.js?v=7a219776" data-base="" defer></script>
 <script src="js/classificador.js" defer></script>
 </body>
 </html>
