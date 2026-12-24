@@ -26,6 +26,18 @@
  *     e seleção de raças), sem afirmar treino de rede neural com
  *     esses dados. Nenhuma informação coletada nesta fase será
  *     usada para envio de anúncios.
+ *   - Aprimorar os algoritmos (fase 1 de coleta, 23/12/2026):
+ *     desligada por padrão, separada do Analytics. É a coleta do
+ *     próprio RaçaCerta (js/coleta.js): com aceite, guarda as
+ *     respostas do questionário, o ranking exibido, os selos
+ *     "faz sentido", os cliques em "saiba mais" e o tempo nas
+ *     páginas de raça, ligados por um código anônimo gerado no
+ *     navegador (sem nome nem e-mail), para treinar a futura rede
+ *     de recomendação. O efeito da categoria é ativar/parar essa
+ *     coleta; revogar apaga o código neste navegador e para os
+ *     envios. O GA4 NÃO recebe as respostas — quem recebe é só
+ *     esta coleta, e só com este aceite. O ranking continua sendo
+ *     o das regras: a coleta é matéria-prima, não a rede no ar.
  *   Não há categoria de marketing/publicidade porque ela ainda não
  *   existe no site. A arquitetura já é configurável: CATEGORIAS
  *   descreve cada categoria (id, rótulo, descrição, obrigatória ou
@@ -50,11 +62,21 @@
  *
  * Saídas / efeitos
  *   - window.RCConsentimento = { analyticsPermitido(),
- *     categoriaPermitida(id), abrirPreferencias(),
- *     registrarEvento(nome, parametros), escolhaAtual(),
- *     CATEGORIAS, VERSAO_TEXTO }. Quem emite evento de uso
- *     (hoje js/recomendador.js) passa por registrarEvento: sem
- *     aceite de analytics, o evento é descartado em silêncio.
+ *     algoritmosPermitido(), categoriaPermitida(id),
+ *     abrirPreferencias(), registrarEvento(nome, parametros),
+ *     escolhaAtual(), CATEGORIAS, VERSAO_TEXTO }. Quem emite
+ *     evento de uso (hoje js/recomendador.js) passa por
+ *     registrarEvento: sem aceite de analytics, o evento é
+ *     descartado em silêncio. A coleta própria tem porta própria
+ *     (window.RCColeta.registrar, em js/coleta.js), que consulta
+ *     categoriaPermitida('algoritmos') a cada chamada.
+ *   - Aceite de "Aprimorar os algoritmos": efeito chama
+ *     RCColeta.ativar() (gera o código anônimo, se não existir);
+ *     revogação chama RCColeta.parar() (apaga o código e a fila
+ *     neste navegador). A central de preferências mostra o código
+ *     enquanto a categoria está aceita, para a pessoa poder
+ *     informá-lo ao pedir a eliminação dos eventos já recebidos
+ *     pelo canal de privacidade.
  *   - Aceite de analytics: injeta o gtag.js uma única vez e
  *     configura a medição. Revogação depois do aceite: liga
  *     ga-disable-<ID>, para de registrar eventos e apaga os
@@ -93,7 +115,7 @@
    finalidade, as categorias ou o texto mudarem de forma relevante:
    escolha guardada com versão antiga não vale como consentimento
    para o texto novo e o banner pergunta de novo. */
-var VERSAO_TEXTO = '2026-12-23.2';
+var VERSAO_TEXTO = '2026-12-23.3';
 var CHAVE_ESCOLHA = 'racacerta-consentimento';
 /* Sem expiração curta por decisão do Thiago em 23/12/2026: a
    escolha vale enquanto o armazenamento do navegador existir e a
@@ -102,8 +124,8 @@ var CHAVE_ESCOLHA = 'racacerta-consentimento';
 var VALIDADE_MESES = null;
 var GA_ID = 'G-PHYLZWSZH8';
 
-/* Categorias configuráveis do banner/central. Hoje só existem as
-   duas reais abaixo; finalidade futura entra como novo item
+/* Categorias configuráveis do banner/central. Hoje existem as
+   três reais abaixo; finalidade futura entra como novo item
    opcional nesta lista (desligado por padrão), com efeito próprio
    registrado no gerenciador, política atualizada e VERSAO_TEXTO
    nova — sem refazer banner, central nem formato da escolha. */
@@ -123,6 +145,18 @@ var CATEGORIAS = [
       'entender o uso e aprimorar a inteligência dos algoritmos ' +
       'do RaçaCerta. Nenhuma informação coletada será usada para ' +
       'envio de anúncios.',
+    obrigatoria: false
+  },
+  {
+    id: 'algoritmos',
+    rotulo: 'Aprimorar os algoritmos',
+    descricao: '— coleta do próprio RaçaCerta, separada do Google: ' +
+      'guarda as suas respostas do questionário, o ranking exibido, ' +
+      'os selos “faz sentido”, os cliques em “saiba mais” e o tempo ' +
+      'nas páginas de raça, ligados por um código anônimo (sem nome ' +
+      'nem e-mail), para treinar a futura rede de recomendação. ' +
+      'Hoje o ranking ainda é por regras; esta coleta é a ' +
+      'matéria-prima dela.',
     obrigatoria: false
   }
 ];
@@ -159,10 +193,11 @@ function normalizarCategorias(entrada, categorias) {
    válida e decisão booleana para CADA categoria opcional
    configurada. Não há expiração por tempo: ela continua valendo
    enquanto estiver guardada no navegador e a versão for a mesma.
-   O formato legado {analytics: bool} vale para a lista de hoje;
-   se uma categoria nova entrar, escolha antiga sem decisão para
-   ela não vale e o modal pergunta de novo — contemplar a
-   finalidade não é consentimento antecipado. Qualquer desvio
+   Escolha antiga sem decisão booleana para alguma categoria
+   opcional atual não vale: foi assim que a entrada de "Aprimorar
+   os algoritmos" (versão 2026-12-23.3) fez o modal voltar para
+   quem só tinha decidido o Analytics — contemplar a finalidade
+   não é consentimento antecipado. Qualquer desvio
    (JSON quebrado, versão antiga, data inválida) = sem escolha,
    nunca presumir aceite. */
 function escolhaValida(escolha, agora, categorias) {
@@ -240,6 +275,7 @@ function criarGerenciador(env) {
   var gtagCarregado = false;
   var banner = null;          /* overlay/modal do banner/central */
   var painelPersonalizar = null;
+  var linhaCodigoColeta = null; /* código anônimo da coleta própria */
   var caixas = {};            /* id da categoria -> checkbox */
   var ultimoAcionador = null; /* quem abriu pelo rodapé (foco volta) */
   var fundoBloqueado = false;
@@ -253,6 +289,30 @@ function criarGerenciador(env) {
 
   function analyticsPermitido() {
     return categoriaPermitida('analytics');
+  }
+
+  function algoritmosPermitido() {
+    return categoriaPermitida('algoritmos');
+  }
+
+  /* --- Coleta própria: efeito da categoria algoritmos ------------
+     O módulo js/coleta.js expõe window.RCColeta e é consultado na
+     hora do efeito (nunca presumido): sem ele na página, o efeito
+     é vazio e nada coleta. Ativar gera o código anônimo; revogar
+     apaga o código e a fila neste navegador. */
+
+  function ativarColeta() {
+    try {
+      var coleta = janela.RCColeta;
+      if (coleta && typeof coleta.ativar === 'function') coleta.ativar();
+    } catch (e) { /* coleta nunca pode quebrar o consentimento */ }
+  }
+
+  function pararColeta() {
+    try {
+      var coleta = janela.RCColeta;
+      if (coleta && typeof coleta.parar === 'function') coleta.parar();
+    } catch (e) { /* idem */ }
   }
 
   /* --- GA4: só existe depois do aceite -------------------------- */
@@ -329,19 +389,22 @@ function criarGerenciador(env) {
   /* --- Escolha --------------------------------------------------- */
 
   /* Efeito de cada categoria opcional ao permitir/revogar. Hoje
-     só analytics tem efeito (carregar/parar o GA4); categoria
-     futura registra o seu em env.efeitosCategoria[id] ou na
-     própria definição (aoPermitir/aoRevogar), sem tocar no
-     banner, na central nem no formato da escolha. */
+     analytics (carregar/parar o GA4) e algoritmos (ativar/parar a
+     coleta própria) têm efeito embutido; categoria futura
+     registra o seu em env.efeitosCategoria[id] ou na própria
+     definição (aoPermitir/aoRevogar), sem tocar no banner, na
+     central nem no formato da escolha. */
   function aplicarEfeito(categoria, permitido, eraPermitido) {
     var efeito = (env.efeitosCategoria &&
       env.efeitosCategoria[categoria.id]) || null;
     var permitir = (efeito && efeito.permitir) ||
       categoria.aoPermitir ||
-      (categoria.id === 'analytics' ? carregarGtag : null);
+      (categoria.id === 'analytics' ? carregarGtag :
+        categoria.id === 'algoritmos' ? ativarColeta : null);
     var revogar = (efeito && efeito.revogar) ||
       categoria.aoRevogar ||
-      (categoria.id === 'analytics' ? pararAnalytics : null);
+      (categoria.id === 'analytics' ? pararAnalytics :
+        categoria.id === 'algoritmos' ? pararColeta : null);
     if (permitido) {
       if (permitir) permitir();
     } else if ((eraPermitido ||
@@ -493,11 +556,15 @@ function criarGerenciador(env) {
     texto.setAttribute('id', 'rc-cons-texto');
     texto.appendChild(documento.createTextNode(
       'Usamos cookies necessários para o site funcionar e guardar ' +
-      'a sua escolha. Com a sua permissão, coletamos dados de uso ' +
-      'pelo Google Analytics principalmente para entender como o ' +
-      'site é usado e aprimorar a inteligência dos algoritmos do ' +
-      'RaçaCerta, como a recomendação e a seleção de raças — sem ' +
-      'foto, sem vídeo e sem as respostas do questionário. ' +
+      'a sua escolha. Com a sua permissão, duas coletas separadas ' +
+      'podem acontecer: o Google Analytics mede visitas e uso, ' +
+      'principalmente para entender o site e aprimorar a ' +
+      'inteligência dos algoritmos do RaçaCerta; e a coleta do ' +
+      'próprio RaçaCerta (categoria “Aprimorar os algoritmos”, com ' +
+      'aceite próprio nas Preferências) guarda as respostas do ' +
+      'questionário, o ranking exibido e os selos “faz sentido” ' +
+      'com um código anônimo, para treinar a futura rede de ' +
+      'recomendação — sem foto e sem vídeo. ' +
       'Nenhuma informação coletada será usada para envio de ' +
       'anúncios. Escolha uma opção para continuar: recusar libera ' +
       'o site inteiro, sem perda de função. Detalhes na '));
@@ -534,6 +601,15 @@ function criarGerenciador(env) {
       linha.appendChild(textoCategoria);
       painelPersonalizar.appendChild(linha);
     });
+
+    /* Código anônimo da coleta própria, visível na central só
+       enquanto a categoria está aceita: é o que a pessoa informa
+       ao pedir a eliminação dos eventos já recebidos pelo canal
+       de privacidade (sem ele, não há como saber quais eventos
+       são os dela — o código não identifica ninguém). */
+    linhaCodigoColeta = el('p', 'rc-cons-coleta-id');
+    linhaCodigoColeta.hidden = true;
+    painelPersonalizar.appendChild(linhaCodigoColeta);
 
     var salvar = botao('Salvar preferências', 'rc-cons-salvar',
       function () {
@@ -594,11 +670,36 @@ function criarGerenciador(env) {
     return banner;
   }
 
+  /* Mostra/esconde a linha do código anônimo conforme a
+     categoria algoritmos e o módulo de coleta presente. */
+  function atualizarCodigoColeta() {
+    if (!linhaCodigoColeta) return;
+    var id = null;
+    try {
+      var coleta = janela.RCColeta;
+      if (algoritmosPermitido() && coleta &&
+          typeof coleta.identificador === 'function') {
+        id = coleta.identificador();
+      }
+    } catch (e) { id = null; }
+    if (id) {
+      linhaCodigoColeta.textContent =
+        'Seu código anônimo da coleta “Aprimorar os algoritmos”: ' +
+        id + '. Informe esse código ao pedir a eliminação dos seus ' +
+        'eventos pelo canal da política de privacidade.';
+      linhaCodigoColeta.hidden = false;
+    } else {
+      linhaCodigoColeta.textContent = '';
+      linhaCodigoColeta.hidden = true;
+    }
+  }
+
   function abrirBanner(opcoes) {
     if (!banner) construirBanner();
     opcionais.forEach(function (c) {
       if (caixas[c.id]) caixas[c.id].checked = categoriaPermitida(c.id);
     });
+    atualizarCodigoColeta();
     painelPersonalizar.hidden = !(opcoes && opcoes.personalizar);
     banner.hidden = false;
     bloquearFundo();
@@ -648,6 +749,7 @@ function criarGerenciador(env) {
     iniciar: iniciar,
     categoriaPermitida: categoriaPermitida,
     analyticsPermitido: analyticsPermitido,
+    algoritmosPermitido: algoritmosPermitido,
     registrarEvento: registrarEvento,
     abrirPreferencias: abrirPreferencias,
     definirEscolha: definirEscolha,
@@ -684,6 +786,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   RCConsentimento = {
     categoriaPermitida: gerenciador.categoriaPermitida,
     analyticsPermitido: gerenciador.analyticsPermitido,
+    algoritmosPermitido: gerenciador.algoritmosPermitido,
     registrarEvento: gerenciador.registrarEvento,
     abrirPreferencias: gerenciador.abrirPreferencias,
     escolhaAtual: gerenciador.escolhaAtual,

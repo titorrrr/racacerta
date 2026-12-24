@@ -24,9 +24,12 @@
 <!--
   Medição (Google Analytics 4, G-PHYLZWSZH8) SOB CONSENTIMENTO:
   nenhum script do Google carrega nesta página antes do aceite da
-  categoria Analytics no banner de cookies (js/consentimento.js?v=7a219776,
+  categoria Analytics no banner de cookies (js/consentimento.js?v=f242aac9,
   LGPD fase 0, 23/12/2026). Quem injeta o gtag.js após o aceite é
-  esse módulo; recusar não bloqueia ferramenta nenhuma. Desenho em
+  esse módulo; recusar não bloqueia ferramenta nenhuma. A coleta
+  própria (js/coleta.js, LGPD fase 1) só envia eventos de quem
+  aceita a categoria "Aprimorar os algoritmos", com código
+  anônimo — pipeline separado do GA4. Desenho em
   docs/lgpd-e-coleta-futura.md e texto público em /privacidade/.
 -->
 <meta charset="utf-8">
@@ -49,7 +52,7 @@
 <meta name="twitter:description" content="Descubra a raça do seu cachorro por foto, vídeo ou câmera: 330 raças, dois modos de análise e confiança calibrada em testes.">
 <meta name="twitter:image" content="https://racacerta.com.br/og-image.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="css/consentimento.css?v=e863d060">
+<link rel="stylesheet" href="css/consentimento.css?v=bd5e5112">
 <!--
   Dados estruturados (schema.org) para buscadores entenderem a página:
   WebApplication descreve a ferramenta gratuita; FAQPage espelha
@@ -258,11 +261,11 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
 <div id="clf-results"><p class="muted">As cinco raças mais prováveis, entre as 330 que o modelo conhece, aparecem aqui com os percentuais.</p></div>
 <div class="clf-meter" id="clf-meter"><div class="clf-meter-head"><span id="clf-meter-label">Conformidade visual</span><b id="clf-meter-val">0%</b></div><div class="clf-meter-bar"><i id="clf-meter-fill" style="width:0%"></i></div><p class="small muted" style="margin:6px 0 0">Medidor de conformidade: combina o percentual da raça declarada, a dominância dela sobre a melhor concorrente e a posição dela no ranking das 330.</p></div>
 <div id="clf-badge"></div>
-<div class="clf-proof" id="clf-proof" role="status"><b id="clf-proof-pct">98,4%</b><span id="clf-proof-txt">de acerto em testes com fotos de padrão semelhante — padrão típico de cão de raça pura</span></div>
+<div class="clf-proof" id="clf-proof" role="status"><b id="clf-proof-pct">99,0%</b><span id="clf-proof-txt">de acerto em testes com fotos de padrão semelhante — padrão típico de cão de raça pura</span></div>
 <div class="clf-method">
 <h4>Método do Índice de Dominância Relativa</h4>
 <p>Comparamos <strong>330 raças</strong> e medimos a concentração do resultado: a confiança da primeira raça combinada com a dominância dela sobre a segunda opção. Por exemplo, 63% contra 22% dá 74% de dominância relativa.</p>
-<p>Validamos o método em <strong>2.985 fotos</strong> que o modelo nunca tinha visto, e o selo acima mostra o acerto medido na <strong>faixa de resultado parecida com a da sua foto</strong> (sempre com a primeira raça pelo menos 2,5 vezes mais provável que a segunda): confiança de 90% ou mais, <strong>98,4%</strong> de acerto; entre 80% e 90%, <strong>94,9%</strong>; entre 70% e 80%, <strong>90,6%</strong>; entre 60% e 70%, <strong>80,0%</strong>. Quanto maior a concentração, maior o acerto — por isso um resultado de 96% não mostra o mesmo número que um de 63%.</p>
+<p>Validamos o método em <strong>2.985 fotos</strong> que o modelo nunca tinha visto, e o selo acima mostra o acerto medido na <strong>faixa de resultado parecida com a da sua foto</strong> (sempre com a primeira raça pelo menos 2,5 vezes mais provável que a segunda): confiança de 90% ou mais, <strong>99,0%</strong> de acerto; entre 80% e 90%, <strong>94,7%</strong>; entre 70% e 80%, <strong>90,7%</strong>; entre 60% e 70%, <strong>82,2%</strong>. Quanto maior a concentração, maior o acerto — por isso um resultado de 96% não mostra o mesmo número que um de 63%.</p>
 <p><strong>Conclusão:</strong> quando uma foto atinge esse padrão, ela se comporta como as fotos de cães de raça pura daquela raça nos testes — é a confirmação visual e estatística de que o cão na foto representa aquela raça. Resultado espalhado, ao contrário, costuma indicar mistura ou raça fora do modelo.</p>
 <p><strong>Os dois modos:</strong> em “Não sei a raça”, o método lê a concentração do ranking inteiro. Em “Sei a raça”, a raça é declarada antes da análise e o método gira em torno dela: posição entre as 330, percentual, dominância sobre a melhor concorrente e o medidor de conformidade. Se outra raça liderar, isso não prova que a declaração esteja errada — mistura, variação dentro da raça ou foto atípica também espalham o resultado.</p>
 </div>
@@ -277,9 +280,9 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
   <p class="lead">Modelo treinado com transferência de aprendizado sobre uma base combinada de várias fontes públicas, limpa por deduplicação exata e perceptual e remoção de conflitos de rótulo. Avaliação em teste separado, com fotos que o modelo nunca viu.</p>
   <div class="nums">
     <div class="card"><b>330</b>raças reconhecidas<br><span class="small muted">322 da lista FCI + 8 de outros órgãos</span></div>
-    <div class="card"><b>39.204</b>imagens de treino<br><span class="small muted">34.801 limpas + 4.358 das raças com menos acervo + 45 Akitas Americanos de fontes autorizadas</span></div>
-    <div class="card"><b>93,1%</b>top-5 no teste separado<br><span class="small muted">2.985 fotos nunca vistas · top-1 de 72,2%</span></div>
-    <div class="card"><b>98,4%</b>de acerto na faixa mais forte<br><span class="small muted">selo calibrado por faixa de resultado</span></div>
+    <div class="card"><b>39.241</b>imagens de treino<br><span class="small muted">34.801 limpas + 4.358 das raças com menos acervo + 82 Akitas Americanos de fontes autorizadas</span></div>
+    <div class="card"><b>93,1%</b>top-5 no teste separado<br><span class="small muted">2.985 fotos nunca vistas · top-1 de 71,6%</span></div>
+    <div class="card"><b>99,0%</b>de acerto na faixa mais forte<br><span class="small muted">selo calibrado por faixa de resultado</span></div>
   </div>
   <p class="small muted" style="margin-top:16px">Projeto prático nascido nas primeiras aulas de uma pós-graduação em Engenharia de IA Aplicada, a partir de uma aula de Teachable Machine — e crescido bem além dela. Percentuais são semelhança visual entre as raças conhecidas, não composição genética: não substituem pedigree nem avaliação de especialista.</p>
 </div></section>
@@ -290,7 +293,7 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
   <p class="lead">O RaçaCerta é um identificador de raça de cachorro gratuito e online: você envia uma foto, um vídeo ou usa a câmera, e uma rede neural treinada com dezenas de milhares de imagens compara os traços visíveis do cão — formato da cabeça e das orelhas, focinho, pelagem, porte e proporções do corpo — com <strong>330 raças</strong> reconhecidas. O resultado mostra as cinco raças mais prováveis, com percentuais.</p>
   <div class="cols">
     <div class="card"><h3>1. Foto boa, resultado melhor</h3><p class="muted">Cão inteiro no quadro, de perfil e de frente, boa luz e fundo simples. Filhotes mudam muito ao crescer, então o resultado neles é mais incerto. Um vídeo curto de vários ângulos reduz o erro de uma foto única.</p></div>
-    <div class="card"><h3>2. Confiança que dá para ler</h3><p class="muted">Em vez de um percentual solto, o selo mostra o acerto medido em testes para resultados parecidos com o seu: de 80,0% a 98,4% conforme a concentração do ranking. Resultado espalhado é sinal de mistura — e a página diz isso, em vez de fingir certeza.</p></div>
+    <div class="card"><h3>2. Confiança que dá para ler</h3><p class="muted">Em vez de um percentual solto, o selo mostra o acerto medido em testes para resultados parecidos com o seu: de 82,2% a 99,0% conforme a concentração do ranking. Resultado espalhado é sinal de mistura — e a página diz isso, em vez de fingir certeza.</p></div>
     <div class="card"><h3>3. Grátis e sem cadastro para usar</h3><p class="muted">Envie uma foto ou um vídeo, ou ligue a câmera, e veja o resultado explicado — sem instalar aplicativo.</p></div>
   </div>
 </div></section>
@@ -317,7 +320,8 @@ footer{padding:26px 0 44px;color:var(--muted);font-size:.92rem;text-align:center
   <button type="button" data-rc-abrir-preferencias>Preferências de cookies</button></p>
 </div></footer>
 
-<script src="js/consentimento.js?v=7a219776" data-base="" defer></script>
+<script src="js/consentimento.js?v=f242aac9" data-base="" defer></script>
+<script src="js/coleta.js?v=650ae82e" data-base="" defer></script>
 <script src="js/classificador.js" defer></script>
 </body>
 </html>

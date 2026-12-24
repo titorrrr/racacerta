@@ -1897,6 +1897,20 @@ function criarPersistencia(storage) {
  *    analytics no banner (js/consentimento.js) e dispararEvento
  *    descarta o evento sem esse aceite.
  *
+ *    Coleta própria (LGPD fase 1, 23/12/2026) — pipeline SEPARADO
+ *    do GA4, pela porta dispararColeta (js/coleta.js): só sai de
+ *    quem aceitou a categoria "Aprimorar os algoritmos" no banner,
+ *    com código anônimo e sem identificação. É ela — não o GA4 —
+ *    que guarda o que a futura rede de recomendação precisa:
+ *      recomendador_concluido   { respostas (cópia), ranking:
+ *                                 [{raca, posicao, score}],
+ *                                 mostrarAdocao, versaoRegras }
+ *      recomendador_faz_sentido { raca, posicao, acao }
+ *      recomendador_saiba_mais  { raca }
+ *    Sem esse aceite, dispararColeta descarta em silêncio, igual
+ *    ao GA4. O ranking exibido continua sendo o das regras: a
+ *    coleta é matéria-prima de treino futuro, não a rede no ar.
+ *
  *    Acessibilidade: opções são radios/checkboxes de verdade (teclado
  *    nativo; múltipla escolha usa checkbox com "marque todas que se
  *    aplicam" e opção exclusiva desmarcando as demais), barra de
@@ -1932,6 +1946,36 @@ function dispararEvento(nome, parametros) {
       window.gtag('event', nome, parametros || {});
     }
   } catch (e) { /* medição nunca pode quebrar a ferramenta */ }
+}
+
+/* Porta única da coleta própria (js/coleta.js): sem aceite da
+   categoria "Aprimorar os algoritmos", sem o módulo na página ou
+   com o endpoint ainda vazio, o evento é descartado em silêncio
+   lá dentro — aqui só encaminhamos. NUNCA usar esta porta para
+   evento do GA4 nem vice-versa: são pipelines e consentimentos
+   separados. */
+function dispararColeta(nome, dados) {
+  try {
+    if (typeof window === 'undefined') return;
+    if (window.RCColeta &&
+        typeof window.RCColeta.registrar === 'function') {
+      window.RCColeta.registrar(nome, dados || {});
+    }
+  } catch (e) { /* coleta nunca pode quebrar a ferramenta */ }
+}
+
+/* Versão das regras/dados que geraram o ranking (fonte única:
+   window.RC_META de js/recomendador-dados.js). Vai junto do
+   evento de conclusão da coleta própria para o feedback de uma
+   versão nunca contaminar o treino da seguinte. */
+function versaoRegras() {
+  try {
+    if (typeof window !== 'undefined' && window.RC_META &&
+        window.RC_META.versao) {
+      return 'regras-' + window.RC_META.versao;
+    }
+  } catch (e) { /* sem meta, segue com o marcador abaixo */ }
+  return 'regras-desconhecida';
 }
 
 /* Criação de elemento só com textContent para dado vindo da base
@@ -2327,9 +2371,25 @@ function iniciarInterface() {
     acoes.appendChild(voltar);
     acoes.appendChild(continuar);
     caixa.appendChild(acoes);
-    caixa.appendChild(el('p', 'rec-privacidade',
+    /* Nota de privacidade sob as ações: o estado nesta aba é o
+       comportamento padrão. Quem aceitou a categoria "Aprimorar
+       os algoritmos" no banner precisa ler aqui também que as
+       respostas são enviadas à coleta própria — prometer "fica
+       tudo nesta aba" para essa pessoa seria mentira. */
+    var notaPrivacidade =
       'Suas respostas ficam guardadas nesta aba para você poder voltar ' +
-      'da página de uma raça sem perder o resultado; somem ao fechar a aba.'));
+      'da página de uma raça sem perder o resultado; somem ao fechar a aba.';
+    try {
+      if (typeof window !== 'undefined' && window.RCConsentimento &&
+          window.RCConsentimento.categoriaPermitida('algoritmos')) {
+        notaPrivacidade +=
+          ' Como você aceitou a categoria “Aprimorar os algoritmos”, ' +
+          'elas também são enviadas ao RaçaCerta com um código anônimo ' +
+          'para treinar a futura recomendação — detalhes na política ' +
+          'de privacidade, e revogável nas preferências de cookies.';
+      }
+    } catch (e) { /* sem módulo de consentimento, vale a nota padrão */ }
+    caixa.appendChild(el('p', 'rec-privacidade', notaPrivacidade));
 
     raiz.appendChild(caixa);
     atualizarContinuar();
@@ -2360,6 +2420,24 @@ function iniciarInterface() {
         if (estado.resultado.mostrarAdocao) {
           dispararEvento('recomendador_adocao_exibido');
         }
+        /* Coleta própria (só com aceite da categoria algoritmos):
+           o exemplo completo de treino — respostas + ranking que
+           a pessoa viu + versão das regras. Cópia profunda das
+           respostas: o objeto do estado continua editável ("editar
+           respostas") e o evento precisa congelar o que gerou
+           ESTE ranking. */
+        dispararColeta('recomendador_concluido', {
+          respostas: JSON.parse(JSON.stringify(estado.respostas)),
+          ranking: estado.resultado.resultados.map(function (item) {
+            return {
+              raca: item.raca.slug,
+              posicao: item.posicao,
+              score: Math.round(item.score * 10) / 10
+            };
+          }),
+          mostrarAdocao: !!estado.resultado.mostrarAdocao,
+          versaoRegras: versaoRegras()
+        });
         renderizarResultado();
         empilharEtapa();
       }
@@ -2467,6 +2545,13 @@ function iniciarInterface() {
         posicao: item.posicao,
         acao: marcado ? 'marcar' : 'desmarcar'
       });
+      /* Mesmo selo na coleta própria (consentimento separado):
+         é o rótulo por raça que a futura rede aprende. */
+      dispararColeta('recomendador_faz_sentido', {
+        raca: raca.slug,
+        posicao: item.posicao,
+        acao: marcado ? 'marcar' : 'desmarcar'
+      });
       salvarEstado();
     });
     cabecalho.appendChild(seloSentido);
@@ -2562,6 +2647,7 @@ function iniciarInterface() {
          lugar da tela — não só "no resultado" em geral. */
       salvarEstado();
       dispararEvento('recomendador_saiba_mais', { raca: raca.slug });
+      dispararColeta('recomendador_saiba_mais', { raca: raca.slug });
     });
     card.appendChild(saiba);
     return card;

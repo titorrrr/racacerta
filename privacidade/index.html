@@ -32,7 +32,7 @@
 <meta property="og:locale" content="pt_BR">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/recomendador.css">
-<link rel="stylesheet" href="../css/consentimento.css?v=e863d060">
+<link rel="stylesheet" href="../css/consentimento.css?v=bd5e5112">
 <style>
 /* Artigo de leitura: coluna centrada, texto à esquerda, tabelas
    roláveis no mobile — mesmo padrão das páginas de raça. */
@@ -101,6 +101,26 @@
     medição com a sua conta Google nem com um identificador nosso.
     Esses eventos podem estar associados ao identificador do Google
     Analytics; por isso não chamamos isso de dado anônimo.</li>
+    <li><strong>Coleta própria para aprimorar os algoritmos, só com
+    a sua permissão separada.</strong> Se você aceitar a categoria
+    “Aprimorar os algoritmos” no modal de cookies — ela é
+    independente do Analytics e nasce desligada —, o próprio
+    RaçaCerta guarda, com um código anônimo gerado no seu navegador
+    (sem nome, e-mail ou cadastro): as suas respostas do
+    questionário do recomendador, o ranking de raças exibido para
+    você (raças, posições e percentuais), os selos “Faz sentido
+    pra mim” que você marcar ou desmarcar, os cliques em “saiba
+    mais” e o tempo de permanência nas páginas de raça, junto da
+    versão das regras que gerou o ranking. É esse material — e não
+    o Google Analytics — que vai treinar a futura rede de
+    recomendação. Hoje o ranking continua sendo calculado por
+    regras transparentes e testadas: a coleta é a matéria-prima,
+    não uma rede já no ar. O código anônimo fica guardado no seu
+    navegador (<code>localStorage</code>) e aparece nas
+    preferências de cookies enquanto a categoria estiver aceita,
+    para você poder informá-lo ao pedir a eliminação dos seus
+    eventos. Revogar a categoria apaga o código no navegador e
+    para os envios na hora.</li>
     <li><strong>Registros técnicos da hospedagem.</strong> Como
     qualquer site, o servidor que entrega as páginas pode registrar
     endereço IP, data/hora e navegador, para funcionamento e
@@ -111,8 +131,8 @@
     uma raça e voltar ao mesmo ponto do resultado. Somem ao fechar
     a aba e não são enviadas ao RaçaCerta.</li>
     <li><strong>A sua escolha de cookies.</strong> Guardamos no seu
-    navegador (<code>localStorage</code>) se você aceitou ou recusou
-    o Analytics, com a versão do texto e a data. Enquanto esse
+    navegador (<code>localStorage</code>) quais categorias você
+    aceitou ou recusou, com a versão do texto e a data. Enquanto esse
     armazenamento for preservado e a versão continuar a mesma, o
     modal não reaparece. Ele volta se você apagar os dados de
     navegação/armazenamento do site ou se a política e o texto de
@@ -138,6 +158,15 @@
     aparelho/navegador, origem, localização aproximada,
     identificador pseudônimo</td><td>Consentimento — só com o seu
     aceite no modal, revogável a qualquer momento</td></tr>
+    <tr><td>Treinar e avaliar a futura rede de recomendação de
+    raças (hoje o ranking é por regras; a coleta é a
+    matéria-prima)</td>
+    <td>Coleta própria: respostas do questionário, ranking
+    exibido, selos “Faz sentido”, cliques em “saiba mais”, tempo
+    nas páginas de raça e versão das regras, ligados por código
+    anônimo</td><td>Consentimento — só com o seu aceite da
+    categoria “Aprimorar os algoritmos”, revogável a qualquer
+    momento</td></tr>
     <tr><td>Segurança e funcionamento da hospedagem</td>
     <td>Registros técnicos (IP, horário, navegador)</td>
     <td>Legítimo interesse e, quando aplicável, obrigação
@@ -172,6 +201,13 @@
     Google Analytics com identificador pseudônimo</td><td>Até 2
     anos, conforme o padrão do Google; ao revogar, paramos a
     coleta e apagamos esses cookies no melhor esforço</td></tr>
+    <tr><td><code>racacerta-coleta-id</code>
+    (localStorage)</td><td>Aprimorar os algoritmos — só com
+    aceite</td><td>Código anônimo que liga os eventos da coleta
+    própria (respostas, ranking e selos) à mesma pessoa, sem
+    identificar quem ela é</td><td>Enquanto a categoria estiver
+    aceita e o armazenamento do navegador for preservado; ao
+    revogar, é apagado na hora</td></tr>
   </table></div>
   <p>Na primeira visita, o modal de cookies fica no meio da tela e
   pede uma escolha: Sim, Não ou Preferências. Recusar desbloqueia
@@ -190,6 +226,13 @@
   provedor de <strong>hospedagem</strong> do site, nos registros
   técnicos de funcionamento e segurança. Não compartilhamos dados
   com canis, anunciantes nem parceiros comerciais.</p>
+  <p>Com a <strong>Cloudflare</strong>, apenas se você aceitar a
+  categoria “Aprimorar os algoritmos”: os eventos da coleta própria
+  são recebidos e guardados na infraestrutura dela, que atua como
+  nosso provedor de recebimento e banco de dados, sem usar esses
+  dados para fins próprios. Como a rede da Cloudflare é global, os
+  eventos podem ser processados fora do Brasil (transferência
+  internacional).</p>
   <p>Na conta do Google Analytics, o compartilhamento para produtos
   e serviços do Google está desligado; estão ligados o suporte
   técnico, as recomendações para a empresa (nome da opção na conta
@@ -216,6 +259,14 @@
     atividade; relatórios agregados padrão não são afetados por
     esses prazos. Ao revogar o consentimento, paramos de coletar
     na hora.</li>
+    <li>Eventos da coleta própria (“Aprimorar os algoritmos”):
+    guardamos os eventos brutos por até 24 meses, para treinar e
+    avaliar versões da recomendação; depois disso, são apagados ou
+    transformados em estatísticas agregadas sem o código anônimo.
+    Ao revogar a categoria, paramos de coletar na hora e apagamos
+    o código no seu navegador; os eventos já recebidos são
+    eliminados a pedido pelo canal de privacidade, informando o
+    código exibido nas preferências de cookies.</li>
     <li>Registros técnicos da hospedagem: pelo prazo do provedor,
     para segurança e funcionamento.</li>
   </ul>
@@ -236,12 +287,20 @@
   documento desnecessário. Se entender que não atendemos bem, você
   pode reclamar à Autoridade Nacional de Proteção de Dados
   (ANPD).</p>
+  <p>Sobre a coleta própria (“Aprimorar os algoritmos”): como o
+  código é anônimo e não sabemos quem é quem, para localizar e
+  eliminar os eventos de uma pessoa precisamos que ela informe o
+  código exibido nas preferências de cookies deste navegador.
+  Sem o código, a revogação já garante que nada novo será
+  coletado daquele navegador.</p>
 
   <h2>Crianças e adolescentes</h2>
   <p>As ferramentas podem ser usadas sem cadastro e sem enviar dados
   de crianças. O questionário pergunta apenas se há crianças na casa,
-  em faixa ampla, sem nome, idade exata ou foto — e a resposta fica
-  só nesta aba.</p>
+  em faixa ampla, sem nome, idade exata ou foto. Sem o aceite da
+  categoria “Aprimorar os algoritmos”, a resposta fica só nesta
+  aba; com o aceite, ela entra na coleta própria descrita acima,
+  ligada só ao código anônimo — nunca a uma criança identificada.</p>
 
   <h2>Capacidades mantidas e usos futuros contemplados</h2>
   <p>A configuração atual do Google Analytics foi mantida
@@ -258,11 +317,16 @@
   por 14 meses com o prazo reiniciado a cada nova atividade
   (dados de evento, 2 meses). Google Signals e User-ID seguem
   desligados e não há conta do Google Ads vinculada.</p>
-  <p>Os usos futuros prováveis já contemplados neste desenho são:
-  publicidade e remarketing (inclusive Google Ads e
+  <p>Um uso que era futuro já virou realidade com aceite próprio:
+  o uso das respostas e do feedback para treinar a recomendação
+  é a categoria “Aprimorar os algoritmos”, descrita na seção “O
+  que coletamos hoje” — finalidade ativa, mas que só coleta de
+  quem aceita essa categoria; quem aceitou só o Analytics não
+  participa dela.</p>
+  <p>Os usos futuros prováveis ainda contemplados neste desenho
+  são: publicidade e remarketing (inclusive Google Ads e
   personalização de anúncios), cadastro e perfil salvo do
-  recomendador, uso do feedback e das respostas para melhorar a
-  recomendação e treinar modelos, doação de fotos e vídeos para
+  recomendador, doação de fotos e vídeos para
   o acervo do classificador e contato com interessados em
   ninhadas, inclusive compartilhamento com canis ou institutos
   escolhidos pela pessoa. <strong>Hoje nenhum desses usos está
@@ -286,13 +350,15 @@
 
   <h2>Mudanças nesta política</h2>
   <p>Se a coleta mudar — por exemplo, publicidade e remarketing,
-  cadastro, perfil salvo, feedback para treino, doação de fotos
+  cadastro, perfil salvo, doação de fotos
   para melhorar o modelo ou contato com canis — esta página será
   atualizada antes, com as novas finalidades e escolhas separadas
   para você aceitar ou recusar, e a coleta nova só começa depois
   dessa nova escolha. Mudança relevante no texto de
   consentimento faz o modal perguntar de novo, mesmo para quem já
-  tinha escolhido antes.</p>
+  tinha escolhido antes. Foi o que aconteceu quando a categoria
+  “Aprimorar os algoritmos” entrou: a política foi atualizada e
+  o modal voltou a perguntar a quem já tinha escolhido.</p>
 </main>
 
 <footer><div class="wrap">
@@ -303,6 +369,7 @@
   cookies</button></p>
 </div></footer>
 
-<script src="../js/consentimento.js?v=7a219776" data-base="../" defer></script>
+<script src="../js/consentimento.js?v=f242aac9" data-base="../" defer></script>
+<script src="../js/coleta.js?v=650ae82e" data-base="../" defer></script>
 </body>
 </html>

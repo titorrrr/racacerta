@@ -72,6 +72,13 @@
   color:var(--rc-cons-accent-ink)}
 .rc-cons-salvar{justify-self:center;flex:none;min-width:min(320px,100%);
   background:var(--rc-cons-accent);color:#fff}
+/* Código anônimo da coleta própria (fase 1): aparece na central
+   só com a categoria "Aprimorar os algoritmos" aceita, para a
+   pessoa poder informá-lo ao pedir a eliminação dos eventos. */
+.rc-cons-coleta-id{margin:0;padding:12px 16px;border:1px dashed
+  var(--rc-cons-line);border-radius:14px;color:var(--rc-cons-muted);
+  font-size:.92rem;word-break:break-all}
+.rc-cons-coleta-id[hidden]{display:none}
 .rc-cons-btn:hover{filter:brightness(1.06)}
 .rc-cons-btn:focus-visible,.rc-cons-categoria input:focus-visible{
   outline:3px solid var(--rc-cons-amber);outline-offset:2px}
