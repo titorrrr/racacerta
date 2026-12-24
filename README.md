@@ -21,11 +21,11 @@ casa e a rotina de quem quer ter um cachorro.
   de certeza é a concentração do resultado (confiança da 1ª raça +
   dominância dela sobre a 2ª). O selo mostra o **acerto medido** em
   teste separado de 2.985 fotos nunca vistas, por faixa de resultado:
-  98,4% / 95,7% / 88,1% / 84,8%.
+  98,9% / 94,2% / 89,4% / 77,4%.
 - Responsivo de mobile a ultrawide, em português brasileiro.
 
-Números do modelo: 39.959 imagens de treino, top-1 de 71,9% e
-top-5 de 93,5% no teste separado. Percentuais são semelhança visual
+Números do modelo (fase 5.5, EfficientNetV2B2): 40.156 imagens,
+top-1 de 75,8% e top-5 de 94,5% no teste separado. Percentuais são semelhança visual
 entre as 330 raças conhecidas — não são composição genética e não
 substituem pedigree nem avaliação de especialista.
 
@@ -43,8 +43,11 @@ racacerta/
 ├── .nojekyll             Diz ao GitHub Pages para servir os arquivos como estão
 └── js/
     ├── classificador.js    Lógica completa (dois modos, dominância, vídeo)
-    ├── modelo-parte1.js    Pesos do modelo, parte 1 de 2 (~13 MB)
-    ├── modelo-parte2.js    Pesos do modelo, parte 2 de 2 (~13 MB)
+    ├── modelo-parte1.js    Pesos do modelo, parte 1 de 5 (~16 MB)
+    ├── modelo-parte2.js    Pesos do modelo, parte 2 de 5 (~16 MB)
+    ├── modelo-parte3.js    Pesos do modelo, parte 3 de 5 (~16 MB)
+    ├── modelo-parte4.js    Pesos do modelo, parte 4 de 5 (~16 MB)
+    ├── modelo-parte5.js    Pesos do modelo, parte 5 de 5 (~8 MB)
     └── tf.min.js           Biblioteca TensorFlow.js (terceiro)
 ```
 
@@ -56,11 +59,11 @@ classifica nada. Todos os caminhos são relativos, então a página
 funciona no domínio próprio, na subpasta `/racacerta/` do Pages e
 também aberta como arquivo local (`file://`).
 
-**Por que os pesos estão fatiados em duas partes?** O modelo gerado
-(`modelo.js`) tem ~26 MB, acima do limite de 25 MiB por arquivo do
-upload pelo navegador do GitHub. `modelo-parte1.js` e
-`modelo-parte2.js` (~13 MB cada) carregam em ordem e remontam o JSON
-original caractere a caractere. Para regenerar depois de retreinar:
+**Por que os pesos estão fatiados em cinco partes?** O modelo gerado
+(`modelo.js`) tem ~71 MB, acima do limite de 25 MiB por arquivo do
+upload pelo navegador do GitHub. `modelo-parte1.js` a
+`modelo-parte5.js` (quatro de ~16 MB e uma de ~8 MB) carregam em ordem
+e remontam o JSON original caractere a caractere. Para regenerar depois de retreinar:
 `python3 modelo/fatiar_modelo.py --entrada <modelo.js> --saida-dir
 <pasta js deste repo>`, no repositório de desenvolvimento.
 

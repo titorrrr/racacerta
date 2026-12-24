@@ -4,8 +4,8 @@
  * O que faz:
  *   Classifica a raça de um cão entre as 330 que o modelo conhece. Na
  *   versão atual, a análise roda no navegador do visitante
- *   (TensorFlow.js + pesos embutidos em js/modelo-parte1.js, parte2.js
- *   e parte3.js, carregados sob demanda) e a imagem analisada não é
+ *   (TensorFlow.js + pesos embutidos em js/modelo-parte1.js ... parte5.js,
+ *   carregados sob demanda) e a imagem analisada não é
  *   enviada ao RaçaCerta; a página funciona aberta como arquivo local
  *   (file://). Coleta futura consentida, se entrar, muda esta cópia e
  *   segue docs/lgpd-e-coleta-futura.md — não prometer o contrário.
@@ -36,18 +36,18 @@
  *   confiança da 1ª raça + dominância dela sobre a 2ª (p1/(p1+p2)).
  *   O selo mostra o acerto medido em 2.985 fotos de teste nunca vistas,
  *   por faixa de confiança (sempre com a 1ª raça >= 2,5x a 2ª):
- *   >=90% -> 98,3% | 80-90% -> 96,5% | 70-80% -> 89,1% | 60-70% -> 78,6%.
- *   (Fase 5.3: entrada 224x224, ensemble de 5 cabeças sobre EfficientNetB0
+ *   >=90% -> 98,9% | 80-90% -> 94,2% | 70-80% -> 89,4% | 60-70% -> 77,4%.
+ *   (Fase 5.5: entrada 224x224, ensemble de 5 cabeças sobre EfficientNetV2B2
  *   congelada, TTA por espelhamento — média da foto e do seu espelho.
  *   Medido no mesmo teste separado de 2.985 fotos da fase 4:
- *   top-1 72,2%, top-5 93,4%.)
+ *   top-1 75,8%, top-5 94,5%.)
  *   No vídeo, o selo continua sendo esse, calibrado em fotos: ainda não há
  *   conjunto de vídeos rotulados para calibrar um número próprio de vídeo.
  *
  * Dependências: js/tf.min.js e os pesos fatiados em
- * js/modelo-parte1.js + js/modelo-parte2.js, locais e carregados sob
- * demanda por ensureModel(). O modelo original (modelo.js, ~44 MB)
- * foi fatiado em três partes porque o upload pelo navegador
+ * js/modelo-parte1.js ... js/modelo-parte5.js, locais e carregados sob
+ * demanda por ensureModel(). O modelo original (modelo.js, ~71 MB)
+ * foi fatiado em cinco partes porque o upload pelo navegador
  * do GitHub limita cada arquivo a 25 MiB; carregadas em ordem, as
  * partes remontam o JSON original (ver modelo/fatiar_modelo.py no
  * repositório de desenvolvimento).
@@ -79,10 +79,10 @@
   function ratioTxt(r){return r>=10?'mais de 10×':(Math.round(r*10)/10).toString().replace('.',',')+'×';}
   // Faixas calibradas (teste de 2.985 fotos nunca vistas; 1a raca >=2,5x a 2a):
   function tierFor(top){
-    if(top>=0.9) return {pct:'98,3%',faixa:'confiança de 90% ou mais',forca:'praticamente comprova a raça do ponto de vista visual'};
-    if(top>=0.8) return {pct:'96,5%',faixa:'confiança entre 80% e 90%',forca:'praticamente comprova a raça do ponto de vista visual'};
-    if(top>=0.7) return {pct:'89,1%',faixa:'confiança entre 70% e 80%',forca:'é um indício muito forte da raça do ponto de vista visual'};
-    return {pct:'78,6%',faixa:'confiança entre 60% e 70%',forca:'é um indício forte da raça do ponto de vista visual'};
+    if(top>=0.9) return {pct:'98,9%',faixa:'confiança de 90% ou mais',forca:'praticamente comprova a raça do ponto de vista visual'};
+    if(top>=0.8) return {pct:'94,2%',faixa:'confiança entre 80% e 90%',forca:'praticamente comprova a raça do ponto de vista visual'};
+    if(top>=0.7) return {pct:'89,4%',faixa:'confiança entre 70% e 80%',forca:'é um indício muito forte da raça do ponto de vista visual'};
+    return {pct:'77,4%',faixa:'confiança entre 60% e 70%',forca:'é um indício forte da raça do ponto de vista visual'};
   }
   function showProof(tier,extra){
     var proof=$('clf-proof'); if(!proof) return;
@@ -178,22 +178,26 @@
   function ensureModel(){
     if(model) return Promise.resolve(model);
     if(loading) return loading;
-    // Progresso por etapas (parte 1/2/3), nao por bytes: o carregador
+    // Progresso por etapas (parte 1..5), nao por bytes: o carregador
     // via <script> nao expoe bytes baixados, e trocar para fetch
     // quebraria o uso via file://. Os percentuais acompanham o tamanho
-    // de cada parte (~16+16+12 MB) para a barra andar de forma honesta.
-    updateBusy('Baixando o modelo de IA (primeira vez, ~44 MB)…',2);
-    // Pesos fatiados em tres partes (limite de 25 MiB por arquivo no
+    // de cada parte (~16+16+16+16+8 MB) para a barra andar de forma honesta.
+    updateBusy('Baixando o modelo de IA (primeira vez, ~71 MB)…',2);
+    // Pesos fatiados em cinco partes (limite de 25 MiB por arquivo no
     // upload pelo navegador do GitHub): carregar EM ORDEM, remontar o
     // JSON e liberar a string grande depois do parse.
     loading=loadScript('js/tf.min.js').then(function(){registerNormalization();
-      updateBusy('Baixando o modelo de IA (primeira vez, ~44 MB) — parte 1 de 3…',5);
+      updateBusy('Baixando o modelo de IA (primeira vez, ~71 MB) — parte 1 de 5…',4);
       return loadScript('js/modelo-parte1.js');})
-    .then(function(){updateBusy('Baixando o modelo de IA (primeira vez, ~44 MB) — parte 2 de 3…',40);
+    .then(function(){updateBusy('Baixando o modelo de IA (primeira vez, ~71 MB) — parte 2 de 5…',25);
       return loadScript('js/modelo-parte2.js');})
-    .then(function(){updateBusy('Baixando o modelo de IA (primeira vez, ~44 MB) — parte 3 de 3…',75);
-      return loadScript('js/modelo-parte3.js');}).then(function(){
-      updateBusy('Montando o modelo de IA…',92);
+    .then(function(){updateBusy('Baixando o modelo de IA (primeira vez, ~71 MB) — parte 3 de 5…',47);
+      return loadScript('js/modelo-parte3.js');})
+    .then(function(){updateBusy('Baixando o modelo de IA (primeira vez, ~71 MB) — parte 4 de 5…',69);
+      return loadScript('js/modelo-parte4.js');})
+    .then(function(){updateBusy('Baixando o modelo de IA (primeira vez, ~71 MB) — parte 5 de 5…',90);
+      return loadScript('js/modelo-parte5.js');}).then(function(){
+      updateBusy('Montando o modelo de IA…',96);
       var p=JSON.parse(window.AKITA_MODEL_JSON);
       window.AKITA_MODEL_JSON=null;
       var bin=atob(p.weights_b64); var buf=new ArrayBuffer(bin.length); var view=new Uint8Array(buf);
@@ -205,9 +209,11 @@
     return loading;
   }
   // Recorta o quadrado central da fonte (foto, quadro de video ou camera)
-  // num canvas 224x224 — o tamanho de entrada do modelo da fase 5.1
-  // (a fase 4 usava 160x160; 224 é a resolução nativa da EfficientNetB0
-  // e foi o maior ganho isolado medido: +6,9 pontos de top-1 no teste).
+  // num canvas 224x224 — o tamanho de entrada do modelo desde a fase 5.1
+  // (a fase 4 usava 160x160; a subida para 224 foi o maior ganho isolado
+  // medido: +6,9 pontos de top-1 no teste. A fase 5.5 mantém 224 com a
+  // EfficientNetV2B2, cuja resolução nativa seria 260 — 224 preserva a
+  // comparabilidade com todas as fases anteriores).
   function centerCropCanvas(source,w,h){
     var size=Math.min(w,h), sx=(w-size)/2, sy=(h-size)/2;
     var c=document.createElement('canvas');c.width=224;c.height=224;
@@ -311,7 +317,7 @@
   $('clf-start').addEventListener('click',function(){
     if(busy) return; // clique repetido durante a analise: ignorar
     if(mode==='known'&&declaredIdx<0){setStatus('Escolha primeiro a raça declarada na lista.');return;}
-    var downloadTxt='Baixando o modelo de IA (primeira vez, ~44 MB)…';
+    var downloadTxt='Baixando o modelo de IA (primeira vez, ~71 MB)…';
     if(stream){
       // Ao vivo: o bloqueio cobre so a preparacao (download do modelo).
       // Depois a interface libera — inclusive "Desligar a camera" — e o
