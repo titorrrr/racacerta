@@ -21,11 +21,11 @@ casa e a rotina de quem quer ter um cachorro.
   de certeza é a concentração do resultado (confiança da 1ª raça +
   dominância dela sobre a 2ª). O selo mostra o **acerto medido** em
   teste separado de 2.985 fotos nunca vistas, por faixa de resultado:
-  97,2% / 94,7% / 86,3% / 76,1%.
+  98,4% / 95,7% / 88,1% / 84,8%.
 - Responsivo de mobile a ultrawide, em português brasileiro.
 
-Números do modelo: base limpa de 34.801 imagens, top-1 de 64,4% e
-top-5 de 88,8% no teste separado. Percentuais são semelhança visual
+Números do modelo: 39.959 imagens de treino, top-1 de 71,9% e
+top-5 de 93,5% no teste separado. Percentuais são semelhança visual
 entre as 330 raças conhecidas — não são composição genética e não
 substituem pedigree nem avaliação de especialista.
 
