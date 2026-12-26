@@ -1,6 +1,6 @@
 # RaçaCerta — Qual é a raça desse cachorro?
 
-Identificação de **330 raças de cães** por foto, vídeo ou câmera,
+Identificação de **370 raças de cães** por foto, vídeo ou câmera,
 com confiança calibrada em testes e recomendador de raças para a
 casa e a rotina de quem quer ter um cachorro.
 
@@ -12,21 +12,21 @@ casa e a rotina de quem quer ter um cachorro.
 
 - **Dois modos, com declaração antes da análise:** *não sei a raça*
   (descoberta: as 5 raças mais prováveis) e *sei a raça*
-  (confirmação: posição da raça declarada entre as 330, dominância
+  (confirmação: posição da raça declarada entre as 370, dominância
   sobre a melhor concorrente e medidor de conformidade).
 - **Foto, vídeo e câmera:** upload, arrastar no desktop/notebook,
   vídeo com análise multi-quadros (até 28 quadros combinados) e
   câmera ao vivo.
-- **Método do Índice de Dominância Relativa:** com 330 raças, o sinal
+- **Método do Índice de Dominância Relativa:** com 370 raças, o sinal
   de certeza é a concentração do resultado (confiança da 1ª raça +
   dominância dela sobre a 2ª). O selo mostra o **acerto medido** em
   teste separado de 2.985 fotos nunca vistas, por faixa de resultado:
-  98,9% / 94,2% / 89,4% / 77,4%.
+  99,4% / 96,3% / 92,7% / 83,8%.
 - Responsivo de mobile a ultrawide, em português brasileiro.
 
-Números do modelo (fase 5.5, EfficientNetV2B2): 40.156 imagens,
-top-1 de 75,8% e top-5 de 94,5% no teste separado. Percentuais são semelhança visual
-entre as 330 raças conhecidas — não são composição genética e não
+Números do modelo (fase 6, EfficientNetV2B2): 107.033 imagens,
+top-1 de 75,6% e top-5 de 94,4% no teste separado. Percentuais são semelhança visual
+entre as 370 raças conhecidas — não são composição genética e não
 substituem pedigree nem avaliação de especialista.
 
 ## Estrutura deste repositório
@@ -82,5 +82,5 @@ republica sozinho em poucos minutos.
 
 Projeto prático da pós-graduação em Engenharia de IA Aplicada
 (disciplina Fundamentos de IA e LLMs para Programadores), nascido da
-aula de Teachable Machine e crescido além dela: de 5 para 330 raças,
+aula de Teachable Machine e crescido além dela: de 5 para 370 raças,
 com metodologia própria de leitura de confiança.
